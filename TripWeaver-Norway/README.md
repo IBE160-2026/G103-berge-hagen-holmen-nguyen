@@ -1,3 +1,18 @@
+# G103 — Team Alpha Omega
+
+Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
+
+## Team
+
+- Bjornar Berge
+- Tomas Hagen
+- Lars Skaufel Holmen
+- Nhatphong Nguyen
+
+## Project
+
+TripWeaver Norway is the final MVP developed by the group. The repository also contains planning, AI-process, testing and quality-assurance documentation.
+
 # TripWeaver Norway
 
 Plan a Norway trip by describing it. TripWeaver reads your request, checks live weather, daylight, timetables, flights and places, builds a day-by-day plan, and opens each booking on the provider’s own site with your details filled in.
@@ -14,26 +29,26 @@ On macOS or Linux, install Node.js 18 or newer and run `node server/server.js --
 
 ## What works without any keys
 
-| Data | Source |
-| --- | --- |
-| Weather forecast, sunrise and sunset, weather warnings | MET Norway (yr.no data) |
-| 16-day outlook and typical weather for later dates | Open-Meteo |
-| Maps | OpenStreetMap, Kartverket topographic map |
-| Hotels, restaurants, sights, activity providers | OpenStreetMap (Overpass, Nominatim) |
-| Trains, buses, boats, domestic flights | Entur journey planner |
-| Live airport boards | Avinor |
-| Northern lights forecast | NOAA Space Weather Prediction Center |
-| Exchange rates | Norges Bank |
-| Destination photos and text | Wikimedia Commons, Wikipedia |
-| Driving routes | OSRM |
+| Data                                                   | Source                                    |
+| ------------------------------------------------------ | ----------------------------------------- |
+| Weather forecast, sunrise and sunset, weather warnings | MET Norway (yr.no data)                   |
+| 16-day outlook and typical weather for later dates     | Open-Meteo                                |
+| Maps                                                   | OpenStreetMap, Kartverket topographic map |
+| Hotels, restaurants, sights, activity providers        | OpenStreetMap (Overpass, Nominatim)       |
+| Trains, buses, boats, domestic flights                 | Entur journey planner                     |
+| Live airport boards                                    | Avinor                                    |
+| Northern lights forecast                               | NOAA Space Weather Prediction Center      |
+| Exchange rates                                         | Norges Bank                               |
+| Destination photos and text                            | Wikimedia Commons, Wikipedia              |
+| Driving routes                                         | OSRM                                      |
 
 ## Optional keys (Settings page)
 
-| Key | Adds |
-| --- | --- |
-| Anthropic, OpenAI or a local model (LM Studio, Ollama, llama.cpp) | Understands any free-text request and chat edit. Without a key, the built-in planner handles common requests. |
-| Google Maps Platform | Google map, ratings and opening hours from Google Places. If the key fails, the app falls back to OpenStreetMap automatically. |
-| SerpApi | Live hotel and flight prices from Google Hotels and Google Flights (free plan: 250 searches a month). |
+| Key                                                               | Adds                                                                                                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Anthropic, OpenAI or a local model (LM Studio, Ollama, llama.cpp) | Understands any free-text request and chat edit. Without a key, the built-in planner handles common requests.                  |
+| Google Maps Platform                                              | Google map, ratings and opening hours from Google Places. If the key fails, the app falls back to OpenStreetMap automatically. |
+| SerpApi                                                           | Live hotel and flight prices from Google Hotels and Google Flights (free plan: 250 searches a month).                          |
 
 Keys are stored only on this PC in `config\settings.json`. You can also put them in a `.env` file next to the launcher (see `.env.example`).
 
@@ -66,3 +81,27 @@ public\                the web app (HTML, CSS, JavaScript, fonts, photos, Leafle
 - Map library: Leaflet (BSD 2-Clause), `public\vendor\leaflet\LICENSE`
 - Photos: Wikimedia Commons authors, listed in `public\img\destinations\CREDITS.md` and shown on each destination page
 - Weather data: MET Norway (CC BY 4.0). Map data: © OpenStreetMap contributors (ODbL). Transport data: Entur (NLOD). Flight data: Avinor.
+
+## Project documentation
+
+### Planning
+
+- `productbrief.md`
+- `docs/planning/prd.md`
+- `docs/planning/architecture.md`
+- `docs/planning/epics-and-stories.md`
+- `docs/planning/ux-design.md`
+
+### AI process
+
+- `docs/process/ai-log.md`
+- `docs/process/ai-decisions.md`
+- `docs/process/traceability.md`
+
+### Testing and validation
+
+- `docs/testing/functional-scope-validation.md`
+- `docs/testing/qa-test-report.md`
+- `docs/testing/ux-validation.md`
+- `docs/testing/code-architecture-review.md`
+- `docs/testing/evidence/`
