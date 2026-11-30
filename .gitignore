@@ -5,3 +5,6 @@ data/trips/
 runtime/node.exe
 .DS_Store
 *.log
+
+TripWeaver-Norway/data/cache/
+TripWeaver-Norway/runtime/node.exe
