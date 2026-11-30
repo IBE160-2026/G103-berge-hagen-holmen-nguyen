@@ -8,3 +8,8 @@ runtime/node.exe
 
 TripWeaver-Norway/data/cache/
 TripWeaver-Norway/runtime/node.exe
+
+# TripWeaver runtime data
+TripWeaver-Norway/data/cache/
+TripWeaver-Norway/data/trips/
+TripWeaver-Norway/config/settings.json
