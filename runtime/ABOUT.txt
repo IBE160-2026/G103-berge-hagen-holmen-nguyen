@@ -1,0 +1,1 @@
+Official Node.js v24.22.3 (LTS) for Windows x64 from https://nodejs.org/dist/v24.22.3/ - SHA-256 of node-v24.22.3-win-x64.zip: e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f
