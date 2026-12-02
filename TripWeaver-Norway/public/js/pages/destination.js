@@ -1,10 +1,11 @@
 // Destination: photo, live forecast, daylight this week, northern lights, getting there, nearby places.
 import { api } from '../api.js';
-import { html, mount, $, $$, fmtDate, today, addDays, errorBox, hhmm, dur, scene } from '../ui.js';
+import { html, raw, mount, $, $$, fmtDate, today, addDays, errorBox, hhmm, dur, photo, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { lightBand, daylightText, legend } from '../lightband.js';
 import { hourlyChart, forecastTable, kpChart, kpLegend } from '../charts.js';
 import { createMap } from '../map.js';
+import { aiOn, researchLog, runAI, sourceLinks, aiMeta, connectCard } from '../ai.js';
 
 const TABS = [
   { id: 'stay', label: 'Stay', cats: ['hotel'] },
@@ -21,7 +22,7 @@ export async function render(main, [id]) {
   const north = d.lat >= 62;
   mount(main, html`<div class="page">
     <section class="dest-hero">
-      ${d.image ? html`<img src="${d.image}" alt="${d.name}">` : scene(d)}
+      ${photo(d.image, d, { alt: d.name, lazy: false })}
       ${c ? html`<span class="credit">Photo: ${c.artist || 'Wikimedia Commons'}${c.license ? `, ${c.license}` : ''} ${c.descUrl ? html`<a href="${c.descUrl}" target="_blank" rel="noopener">source</a>` : ''}</span>` : ''}
       <div class="tx"><div><span style="color:#cfd9e6">${d.region}, ${d.area}</span><h1>${d.name}</h1><p class="tag">${d.tagline}</p></div>
         <button class="btn big" id="planHere">${icon('sparkle')}Plan a trip here</button></div>
@@ -32,6 +33,9 @@ export async function render(main, [id]) {
           <ul class="highlights">${d.highlights.map(h => html`<li>${h}</li>`)}</ul>
           ${d.wiki?.extract ? html`<div class="divider"></div><p class="small quiet">${d.wiki.extract.slice(0, 420)}${d.wiki.extract.length > 420 ? '…' : ''} <a href="${d.wiki.url}" target="_blank" rel="noopener">Wikipedia</a></p>` : ''}
         </section>
+        <section class="panel" id="insider"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>Insider guide</h3><p class="sub" style="margin:0">What is open and on, where to eat, and what locals would tell you, researched for the month you pick.</p></div>
+          <div class="row" style="gap:8px">${raw('<select class="input" id="igMonth" style="height:34px;width:auto" aria-label="Month"></select>')}${aiOn() ? html`<button class="btn small" type="button" id="igGo">${icon('sparkle')}Write it</button>` : ''}</div></div>
+          <div id="igLog" style="margin-top:12px"></div><div id="igBody"></div></section>
         <section class="panel"><h3>Weather</h3><p class="sub">Next 48 hours and 10 days from MET Norway (yr.no data).</p>
           <div id="hourly">${'' }<div class="skel" style="height:200px"></div></div><div class="divider"></div><div id="daily"><div class="skel" style="height:240px"></div></div>
           <p class="source" id="wxSrc" style="margin-top:10px"></p></section>
@@ -52,6 +56,39 @@ export async function render(main, [id]) {
     sessionStorage.setItem('prefill', `Three days in ${d.name}: ${d.highlights.slice(0, 3).join(', ').toLowerCase()}.`);
     location.hash = '#/';
   });
+
+  // insider guide (AI), cached per month
+  const months = Array.from({ length: 7 }, (_, i) => { const t = new Date(); t.setUTCDate(1); t.setUTCMonth(t.getUTCMonth() + i); return t.toISOString().slice(0, 7); });
+  mount($('#igMonth'), html`${months.map(m => html`<option value="${m}">${new Date(m + '-01T12:00:00Z').toLocaleString('en-GB', { month: 'long', year: 'numeric' })}</option>`)}`);
+  const igRender = g => mount($('#igBody'), html`
+    ${g.intro ? html`<p style="margin-top:12px;font-size:16.5px">${g.intro}</p>` : ''}
+    ${g.season ? html`<p style="margin-top:10px"><b>This month:</b> ${g.season}</p>` : ''}
+    ${g.highlights?.length ? html`<div class="ig-cards">${g.highlights.map(h => html`<div class="ig-card"><b>${h.url ? html`<a href="${h.url}" target="_blank" rel="noopener" class="ext">${h.name}</a>` : h.name}</b><p class="small">${h.why || ''}</p>${h.when ? html`<span class="quiet tiny">${h.when}</span>` : ''}</div>`)}</div>` : ''}
+    <div class="ig-cols">
+      ${g.insider?.length ? html`<div><h4>Tips from locals</h4><ul class="plain-list">${g.insider.map(t => html`<li>${t}</li>`)}</ul></div>` : ''}
+      ${g.eat?.length ? html`<div><h4>Where to eat</h4><ul class="plain-list">${g.eat.map(e => html`<li><b>${e.url ? html`<a href="${e.url}" target="_blank" rel="noopener">${e.name}</a>` : e.name}</b>${e.what ? html` · ${e.what}` : ''}${e.price ? html` <span class="quiet small">(${e.price})</span>` : ''}</li>`)}</ul></div>` : ''}
+      ${g.events?.length ? html`<div><h4>What is on</h4><ul class="plain-list">${g.events.map(e => html`<li>${e.url ? html`<a href="${e.url}" target="_blank" rel="noopener">${e.title}</a>` : e.title}${e.date ? html` <span class="quiet small">${e.date}</span>` : ''}</li>`)}</ul></div>` : ''}
+      ${g.avoid?.length ? html`<div><h4>Avoid</h4><ul class="plain-list">${g.avoid.map(t => html`<li>${t}</li>`)}</ul></div>` : ''}
+      ${g.gettingAround ? html`<div><h4>Getting around</h4><p class="small">${g.gettingAround}</p></div>` : ''}
+      ${g.dayTrips?.length ? html`<div><h4>Day trips</h4><ul class="plain-list">${g.dayTrips.map(t => html`<li><b>${t.name}</b>${t.time ? html` <span class="quiet small">${t.time}</span>` : ''}${t.why ? html`<span class="small quiet" style="display:block">${t.why}</span>` : ''}</li>`)}</ul></div>` : ''}
+    </div>
+    <div style="margin-top:12px">${sourceLinks(g.sources)}</div>${aiMeta(g.meta)}`);
+  const igLoad = async () => {
+    const m = $('#igMonth').value;
+    try { const g = await api(`/api/ai/destination/${d.id}?month=${m}`); if (!g.none) { igRender(g); if ($('#igGo')) $('#igGo').innerHTML = String(html`${icon('refresh')}Rewrite`); } else mount($('#igBody'), aiOn() ? html`<p class="quiet small" style="margin-top:10px">No guide for this month yet.</p>` : connectCard('an insider guide')); }
+    catch { mount($('#igBody'), ''); }
+  };
+  $('#igMonth').addEventListener('change', igLoad);
+  // open on the first month that already has a guide, if any
+  for (const m of months) { try { const g = await api(`/api/ai/destination/${d.id}?month=${m}`); if (!g.none) { $('#igMonth').value = m; break; } } catch { break; } }
+  $('#igGo')?.addEventListener('click', async () => {
+    const b = $('#igGo'); b.disabled = true;
+    const log = researchLog($('#igLog'), `Writing an insider guide to ${d.name}`);
+    try { await runAI(`/api/ai/destination/${d.id}`, { month: $('#igMonth').value }, log); log.done(); setTimeout(() => mount($('#igLog'), ''), 1200); await igLoad(); }
+    catch (e) { log.warn({ label: 'Stopped', detail: e.message }); toast?.(e.message); }
+    b.disabled = false;
+  });
+  igLoad();
 
   // weather
   api(`/api/weather?lat=${d.lat}&lon=${d.lon}`).then(w => {

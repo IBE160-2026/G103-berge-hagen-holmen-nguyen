@@ -5,6 +5,8 @@
 const U = require('../lib/util');
 const { DESTINATIONS, byId: DEST } = require('./destinations');
 const { ACTIVITIES, byId: ACT, seasonCheck } = require('./catalog');
+const { cleanVenue } = require('./custom');
+const originMod = require('./origin');
 
 const NUM = { one: 1, a: 1, an: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, couple: 2 };
 const num = s => { if (s == null) return null; const n = Number(s); return Number.isFinite(n) ? n : (NUM[String(s).toLowerCase()] ?? null); };
@@ -291,22 +293,63 @@ const AFFINITY = {
 };
 
 // Pick destinations when none were named: score each place by how well it fits the activities and keywords.
-function inferDestinations(text, activities, month, prefs, days) {
+const HUBS = new Set(['OSL', 'BGO', 'TRD', 'SVG', 'TOS', 'BOO']);
+// Rough door-to-door hours from a start to a destination: by road or rail (about 70 km/h as the crow flies),
+// or flying between the nearest airports with two hours for check-in and transfers.
+function travelHours(from, d, { noFly = false } = {}) {
+  const { nearestAirports } = require('../providers/entur');
+  const ground = U.haversineKm(from, d) / 70;
+  if (noFly) return ground;
+  const [a] = nearestAirports(from.lat, from.lon, 1), [b] = nearestAirports(d.lat, d.lon, 1);
+  let fly = a && b && a.iata !== b.iata && a.km < 150 && b.km < 150 ? (a.km + b.km) / 60 + 2 + U.haversineKm(a, b) / 700 : Infinity;
+  // small airports mostly fly to Oslo; anything else needs a change of plane
+  if (!(HUBS.has(a?.iata) && HUBS.has(b?.iata)) && a?.iata !== 'OSL' && b?.iata !== 'OSL') fly += 1.5;
+  return Math.min(ground, fly);
+}
+
+// "near me", "close to home", "within 3 hours", "a short trip": the traveller wants a place close to where they start.
+function findNearness(text) {
   const t = U.fold(text);
+  const hours = /\bwithin (?:about |around |roughly )?(\d+(?:[.,]\d)?|an?|one|two|three|four|five|six) ?(?:h\b|hrs?\b|hours?)/.exec(t);
+  const h = hours ? (num(hours[1].replace(',', '.')) ?? (/^an?$/.test(hours[1]) ? 1 : null)) : null;
+  const near = /\b(near (me|us|home|here|where (i|we) (live|am|are))|close (to )?(me|us|home|by)|nearby|not (too )?far( away)?|short (trip|drive|ride|journey)|day trip)\b/.test(t);
+  return h || near ? { hours: h, near: true } : null;
+}
+
+function inferDestinations(text, activities, month, prefs, days, from = null) {
+  const t = U.fold(text);
+  const nearness = from ? findNearness(text) : null;
+  // travelling by train or car: only land journeys count when judging what is close
+  const groundOnly = prefs.noFlights || prefs.transport === 'car' || (/\b(train|rail)\b/.test(t) && !/\b(fly|flight|plane)\b/.test(t));
   const scores = DESTINATIONS.map(d => {
     let s = 0; const why = [];
     for (const a of activities) {
       const act = ACT[a.type];
       const sc = seasonCheck(act, d, month);
-      if (sc.ok) { s += act.where ? 3 : (act.minLat ? 2.5 : 1); if ((AFFINITY[a.type] || []).some(k => d.kinds.includes(k))) s += 1; }
+      if (sc.ok) {
+        s += act.where ? 3 : (act.minLat ? 2.5 : 1); if ((AFFINITY[a.type] || []).some(k => d.kinds.includes(k))) s += 1;
+        // the further north (towards the auroral oval), the better the odds of seeing the lights
+        if (a.type === 'northern-lights') s += U.clamp((d.lat - 62) / 4, 0, 1.5);
+      }
       else s -= sc.soft ? 0.5 : 2;
     }
     if (!activities.length && ['oslo', 'bergen', 'tromso'].includes(d.id)) s += 0.5;
-    const kw = [[/fjord/, 'fjord'], [/arctic|north(ern)? norway|polar/, 'arctic'], [/mountain|peaks|alps/, 'mountain'], [/\bcity|cities|urban|culture/, 'city'], [/island|archipelago/, 'island'], [/beach|coast|seaside/, 'coast'], [/ski/, 'ski']];
+    const kw = [[/fjord/, 'fjord'], [/arctic|north(ern)? norway|polar/, 'arctic'], [/mountain|peaks|alps/, 'mountain'], [/\bcity|cities|urban|culture/, 'city'], [/island|archipelago/, 'island'], [/beach|coast|seaside|by the sea|ocean/, 'coast'], [/ski/, 'ski']];
     for (const [r, k] of kw) if (r.test(t) && d.kinds.includes(k)) { s += 1.5; why.push(k); }
     if (d.best.includes(month)) s += 0.8;
     if (prefs.crowd === 'avoid' && ['senja', 'alesund', 'alta', 'roros', 'vesteralen', 'atlantic-road'].includes(d.id)) s += 0.8;
     if (prefs.crowd === 'avoid' && ['bergen', 'geiranger', 'flam', 'preikestolen'].includes(d.id)) s -= 0.4;
+    // Where the trip starts: close places win when asked for, and short trips lean towards them a little.
+    // Closeness is travel time, so a place with a direct flight counts as close as a long drive.
+    if (from) {
+      const h = from.abroad ? 3 + U.haversineKm(from, d) / 700 : travelHours(from, d, { noFly: groundOnly });
+      const atHome = !from.abroad && U.haversineKm(from, d) < 25 && !/staycation|in (my|our) (city|town)|locally|at home/.test(t);
+      if (atHome) s -= 2.5; // that is where the traveller already is, not a trip
+      if (nearness?.hours) s += h <= nearness.hours ? 2 : -3 - (h - nearness.hours);
+      else if (nearness) s -= (from.abroad ? h : Math.min(U.haversineKm(from, d) / 70, h + 1)) * 0.7; // "near" means near by land, unless flying is much quicker
+      else if (days <= 3) s -= Math.min(1.2, h / 6);
+      else if (days <= 5) s -= Math.min(0.5, h / 12);
+    }
     return { id: d.id, s, why };
   }).sort((a, b) => b.s - a.s);
   const first = scores[0];
@@ -330,33 +373,38 @@ function parseRequest(text, form = {}, today = U.osloDate()) {
   const days = findDays(text) || dates.days || form.days || 4;
   let startDate = dates.start || form.startDate || nextFriday(today);
   // "a weekend" with no date in the text: start on the Friday of that week (or the next one)
-  if (!dates.start && /\bweekend\b/i.test(text) && U.weekday(startDate) !== 4) {
+  if ((!dates.start || dates.approximate) && /\bweekend\b/i.test(text) && U.weekday(startDate) !== 4) {
     let f = startDate;
     if (U.weekday(f) === 5 && U.addDays(f, -1) > today) f = U.addDays(f, -1);
     else while (U.weekday(f) !== 4) f = U.addDays(f, 1);
     startDate = f;
     notes.push(`A weekend, so the trip runs from Friday ${startDate}. Change the dates in the form if needed.`);
   }
-  if (dates.approximate) notes.push(`You named a month, so the trip starts on ${startDate}. Change the dates in the form if needed.`);
+  if (dates.approximate && !notes.length) notes.push(`You named a month, so the trip starts on ${startDate}. Change the dates in the form if needed.`);
   const travelers = findTravelers(text) || form.travelers || 2;
   const budget = findBudget(text) || (form.budget ? { amount: Number(form.budget), currency: form.currency || 'NOK' } : null);
   const prefs = findPrefs(text);
   const activities = findActivities(text);
+  // A country named as the place to go (not where the traveller comes from) is outside the app's reach.
   const other = /\b(italy|spain|france|portugal|greece|sweden|denmark|finland|iceland|germany|croatia|switzerland|austria|scotland|ireland|england|japan|thailand|usa|america|canada)\b/i.exec(text);
-  if (other) notes.push(`This app plans trips in Norway only, so ${other[1][0].toUpperCase() + other[1].slice(1)} was replaced with the closest match in Norway.`);
+  const fromAbroad = other && /\b(from|leaving|departing|live in|living in|based in|home in|fly(ing)? in from|coming from)\s+(the\s+)?$/i.test(text.slice(0, other.index));
+  if (other && !fromAbroad) notes.push(`This app plans trips in Norway only, so ${other[1][0].toUpperCase() + other[1].slice(1)} was replaced with the closest match in Norway.`);
   const origin = findOrigin(text);
+  const start = originMod.resolveSync({ origin: origin || form.origin, from: form.from });
   let destinations = findDestinations(text, origin);
   let destinationReason = 'named';
   if (!destinations.length) {
-    destinations = inferDestinations(text, activities, U.monthOf(startDate), prefs, days);
+    destinations = inferDestinations(text, activities, U.monthOf(startDate), prefs, days, start);
     destinationReason = 'inferred';
+    const nearness = findNearness(text);
+    if (nearness) notes.push(nearness.hours ? `Chosen to be within about ${nearness.hours} hours of ${start.name}.` : `Chosen to be close to ${start.name}.`);
   }
   const namedNights = destinations.reduce((t, d) => t + (d.nights || 0), 0);
   let totalDays = days;
   if (namedNights && destinations.every(d => d.nights)) totalDays = Math.max(days, namedNights + 1);
   return normalizeSpec({
     request: text, startDate, days: totalDays, travelers, budget, prefs, activities, destinations, destinationReason,
-    origin: form.origin || origin || null, notes, parsedBy: 'built-in'
+    origin: origin || form.origin || null, from: form.from || null, notes, parsedBy: 'built-in'
   });
 }
 
@@ -384,12 +432,26 @@ function normalizeSpec(spec) {
     const type = ACT[a.type] ? a.type : (ACTIVITIES.find(x => x.re.test(a.type || a.label || '')) || {}).id;
     if (!type) return null;
     const dest = DEST[a.dest] ? a.dest : destIn(`${a.label || ''} ${a.text || ''}`);
-    return { key: a.key || `${type}-${i + 1}`, type, label: a.label || ACT[type].label, text: a.text || null, constraints: a.constraints || {}, cuisine: a.cuisine || [], wine: !!a.wine, named: typeof a.named === 'string' && a.named.trim() ? a.named.trim().slice(0, 60) : null, short: !!a.short, dest: dest && out.destinations.some(d => d.id === dest) ? dest : null };
-  }).filter(Boolean).slice(0, 24);
+    const c = { ...(a.constraints || {}) };
+    // a fixed start (event or tour departure) and a fixed date, as the AI planner can set them
+    if (c.at != null) { const at = Math.round(Number(c.at)); if (Number.isFinite(at) && at >= 0 && at < 27 * 60) c.at = at; else delete c.at; }
+    if (c.date != null && !(/^\d{4}-\d{2}-\d{2}$/.test(c.date) && c.date >= out.startDate && c.date <= out.endDate)) delete c.date;
+    for (const k of ['weekday', 'dayNumber']) if (c[k] == null) delete c[k];
+    const venue = cleanVenue(a.venue);
+    return {
+      key: a.key || `${type}-${i + 1}`, type, label: String(a.label || ACT[type].label).slice(0, 80), text: a.text || null, constraints: c, cuisine: a.cuisine || [], wine: !!a.wine,
+      named: typeof a.named === 'string' && a.named.trim() ? a.named.trim().slice(0, 60) : null, short: !!a.short, dest: dest && out.destinations.some(d => d.id === dest) ? dest : null,
+      ...(venue ? { venue } : {}), ...(a.why ? { why: String(a.why).slice(0, 300) } : {}),
+      ...(Array.isArray(a.price) && a.price.length === 2 && a.price.every(v => Number.isFinite(Number(v))) ? { price: a.price.map(v => Math.max(0, Math.round(Number(v)))) } : {})
+    };
+  }).filter(Boolean).slice(0, 30);
+  // where the trip starts: a destination id or place name from the text, and the app's starting point
+  out.origin = typeof spec.origin === 'string' ? (spec.origin.trim().slice(0, 80) || null) : (originMod.clean(spec.origin, 'request') || null);
+  out.from = originMod.clean(spec.from) || null;
   if (spec.budget && spec.budget.amount) out.budget = { amount: Number(spec.budget.amount), currency: (spec.budget.currency || 'NOK').toUpperCase() };
   else out.budget = null;
   out.notes = spec.notes || [];
   return out;
 }
 
-module.exports = { destIn, parseRequest, normalizeSpec, findActivities, findBudget, findDays, findDates, findTravelers, findPrefs, findDestinations };
+module.exports = { inferDestinations, travelHours, destIn, parseRequest, normalizeSpec, findActivities, findBudget, findDays, findDates, findTravelers, findPrefs, findDestinations, findOrigin, findNearness };

@@ -93,6 +93,7 @@ class LeafletEngine {
   }
   fit(points, pad = 40, maxZoom = 13) { if (!points.length) return; if (points.length === 1) this.map.setView(points[0], Math.min(maxZoom, 12)); else this.map.fitBounds(L.latLngBounds(points), { padding: [pad, pad], maxZoom }); requestAnimationFrame(() => this.declutter()); }
   view(lat, lon, zoom) { this.map.flyTo([lat, lon], zoom, { duration: 0.8 }); }
+  onClick(cb) { this.map.on('click', e => cb(e.latlng.lat, e.latlng.lng)); this.map.getContainer().style.cursor = 'crosshair'; }
   resize() { this.map.invalidateSize(); }
   destroy() { this.map.remove(); }
 }
@@ -108,7 +109,7 @@ class GoogleEngine {
   clear() { for (const l of this.layers) l.setMap(null); this.layers = []; }
   marker(m, onClick) {
     const g = google.maps;
-    const color = { meal: '#8a5a00', hotel: '#142033', transport: '#283a5c', dest: '#142033', dim: '#7d8a93' }[m.kind] || '#0d5c63';
+    const color = { meal: '#8a5a00', hotel: '#142033', transport: '#283a5c', dest: '#142033', dim: '#7d8a93', you: '#2a78d6' }[m.kind] || '#0d5c63';
     const mk = new g.Marker({
       map: this.map, position: { lat: m.lat, lng: m.lon }, title: m.title || '',
       label: m.label && String(m.label).length <= 2 ? { text: String(m.label), color: '#fff', fontWeight: '700', fontSize: '12px' } : null,
@@ -131,6 +132,7 @@ class GoogleEngine {
     const l = google.maps.event.addListenerOnce(this.map, 'idle', () => { if (this.map.getZoom() > maxZoom) this.map.setZoom(maxZoom); });
   }
   view(lat, lon, zoom) { this.map.panTo({ lat, lng: lon }); this.map.setZoom(zoom); }
+  onClick(cb) { this.map.addListener('click', e => cb(e.latLng.lat(), e.latLng.lng())); this.map.setOptions({ draggableCursor: 'crosshair' }); }
   resize() {}
   destroy() { this.clear(); }
 }
@@ -157,6 +159,7 @@ class TwMap {
     this.el.append(this.src);
     if (this.opts.layers !== false) this.addLayerToggle();
     for (const op of this.ops) this.apply(op);
+    if (this.clickCb) this.engine.onClick(this.clickCb);
   }
   switchTo(kind) { if (this.engine?.kind !== kind) this.make(kind); }
   addLayerToggle() {
@@ -185,6 +188,8 @@ class TwMap {
   polygon(g, o = {}) { this.run({ t: 'poly', g, o }); }
   fit(points, pad, maxZoom) { this.run({ t: 'fit', points: points.filter(Boolean), pad, maxZoom }); }
   flyTo(lat, lon, zoom = 11) { this.view = { lat, lon, zoom }; this.engine.view(lat, lon, zoom); }
+  // a click anywhere on the map (not on a marker): cb(lat, lon)
+  onMapClick(cb) { this.clickCb = cb; this.engine?.onClick(cb); }
   resize() { this.engine?.resize(); }
   destroy() { liveMaps.delete(this); try { this.engine?.destroy(); } catch {} }
 }

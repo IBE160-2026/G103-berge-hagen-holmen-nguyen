@@ -8,6 +8,7 @@ const { byId: DEST } = require('./destinations');
 const { byId: ACT, seasonCheck, monthsText } = require('./catalog');
 const B = require('./booking');
 const { estimateCosts, hotelNightRange } = require('./costs');
+const fixedAt = a => (Number.isFinite(a?.constraints?.at) ? a.constraints.at : null);
 
 const CONF = { high: 1, medium: 0.75, low: 0.5, 'very low': 0.3, climate: 0.15 };
 const PACE = { relaxed: 2, balanced: 3, packed: 5 };
@@ -86,6 +87,7 @@ function fitsSeason(ctx, act, day) { return seasonCheck(act, DEST[day.destId], U
 
 function matchesDay(req, day, days) {
   const c = req.constraints || {};
+  if (c.date && day.date !== c.date) return false;
   if (c.weekday != null && U.weekday(day.date) !== c.weekday) return false;
   if (c.dayNumber != null) {
     const n = c.dayNumber < 0 ? days.length + c.dayNumber + 1 : c.dayNumber;
@@ -169,7 +171,7 @@ function schedule(ctx, opts = {}) {
   for (const t of ctx.transport.transfers) if (t.endMin != null && days[t.dayIndex]) days[t.dayIndex].open = Math.max(days[t.dayIndex].open, t.endMin + 30);
   if (outbound?.startMin != null) {
     const last = days[days.length - 1];
-    const hasAir = (outbound.legs || []).some(l => l.mode === 'air');
+    const hasAir = outbound.kind === 'flight-est' || (outbound.legs || []).some(l => l.mode === 'air');
     last.close = Math.min(last.close, outbound.startMin - (hasAir ? 45 : 20));
   }
 
@@ -194,6 +196,14 @@ function schedule(ctx, opts = {}) {
       if (act.light === 'dark' && !day.sun?.segments.some(s => s.phase === 'night' && s.to > 17 * 60)) { reasons.add(`It does not get dark in ${day.destName} at this time of year.`); continue; }
       if (act.light === 'midnight-sun' && day.sun?.polar !== 'midnight-sun') { reasons.add(`There is no midnight sun in ${day.destName} on these dates.`); continue; }
       const late = act.kind === 'night' || act.kind === 'evening';
+      const at = fixedAt(req);
+      if (at != null) {
+        // a fixed start (event, tour departure): it has to fall inside the time this day has free
+        const lastEnd = late && day.role !== 'depart' && day.role !== 'single' ? 27 * 60 : day.close + 30;
+        if (at < day.open - 20 || at + act.minutes > lastEnd) { reasons.add(`${req.label} starts at ${U.hhmm(at)}, which does not fit ${day.weekday} around the travel.`); continue; }
+        out.push({ day, w: weatherScore(ctx, day, act, req), soft: sc.soft ? sc.reason : null });
+        continue;
+      }
       const open = Math.max(day.open, act.window[0]);
       const close = late && day.role !== 'depart' && day.role !== 'single' ? act.window[1] : Math.min(day.close, act.window[1]);
       let avail = close - open;
@@ -208,7 +218,7 @@ function schedule(ctx, opts = {}) {
       const w = weatherScore(ctx, day, act, req);
       out.push({ day, w, soft: sc.soft ? sc.reason : null });
     }
-    if (bound && req.dest && !out.length) return candidates(req, false);
+    if (bound && req.dest && !out.length && !req.venue) return candidates(req, false);
     return { list: out, reasons: [...reasons] };
   };
 
@@ -354,12 +364,17 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
   const start0 = { name: `${dest.name} centre`, lat: dest.lat, lon: dest.lon };
   let loc = start0, t = day.open;
   const light = day.light;
-  const acts = day.assigned.map(a => ({ a, act: ACT[a.type] }));
+  const acts = day.assigned.map(a => ({ a, act: ACT[a.type] })).filter(x => x.act);
   const isNight = x => x.act.kind === 'night';
   const isEvening = x => x.act.kind === 'evening';
+  const isFixed = x => fixedAt(x.a) != null;
   const dinnerReq = acts.find(x => x.a.type === 'dinner');
   const lunchReq = acts.find(x => x.a.type === 'lunch');
-  let daytime = acts.filter(x => !isNight(x) && !isEvening(x) && x.act.kind !== 'meal');
+  // fixed-time activities (events, tour departures) are anchors: other plans are laid out around them
+  const blockers = acts.filter(isFixed).map(x => ({ start: fixedAt(x.a) - 25, end: fixedAt(x.a) + x.act.minutes + BUFFER, x }));
+  const clear = (s, dur) => { for (let k = 0; k < 8; k++) { const b = blockers.find(b => s < b.end && s + dur > b.start); if (!b) break; s = b.end; } return s; };
+  const fixedDay = acts.filter(x => isFixed(x) && !isNight(x) && !isEvening(x) && x.act.kind !== 'meal');
+  let daytime = acts.filter(x => !isNight(x) && !isEvening(x) && x.act.kind !== 'meal' && !isFixed(x));
   const night = acts.filter(isNight), evening = acts.filter(isEvening);
   const rank = x => (x.a.constraints.order === 'first' ? -100 : 0) + (x.a.constraints.order === 'last' ? 100 : 0)
     + (x.a.constraints.timeOfDay === 'morning' ? -20 : x.a.constraints.timeOfDay === 'afternoon' ? 20 : x.a.constraints.timeOfDay === 'sunset' ? 30 : 0)
@@ -371,6 +386,7 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
 
   let lunchDone = !allowLunch || !!lunchReq || day.close < 12 * 60 + 30 || day.open > 14 * 60;
   const venue = (x, near) => {
+    if (x.a.venue) return require('./context').venuePlace(x.a, dest);
     if (x.act.usesHike && ctx.hikes[day.destId]) {
       const h = ctx.hikes[day.destId];
       return { id: `hike:${day.destId}`, name: h.name, lat: h.lat, lon: h.lon, source: 'TripWeaver trail notes', minutes: h.minutes, level: h.level, months: h.months };
@@ -388,7 +404,7 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
   const pushLunch = () => {
     const p = chooseVenue([...(ctx.cafes[day.destId] || []), ...(ctx.restaurants[day.destId] || [])], { near: mealNear(), req: null, prefs, used, month });
     const tr = travel(loc, p, mode);
-    const s = Math.max(t + tr.minutes, 11 * 60 + 30);
+    const s = clear(Math.max(t + tr.minutes, 11 * 60 + 30), 60);
     items.push(mealItem('lunch', s, 60, p, tr, day, dest));
     if (p) used.add(p.id);
     t = s + 60 + 5; if (p) loc = p;
@@ -408,6 +424,7 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
     // centre short daylight activities on the brightest part of a polar day
     if (x.act.light === 'required' && light.polar === 'polar-night') s = Math.max(s, Math.round(light.start + Math.max(0, (light.len - dur) / 2)));
     if (pins[x.a.key]?.date === day.date && pins[x.a.key].start != null) s = Math.max(s, pins[x.a.key].start);
+    s = clear(s, dur);
     // a free morning before an afternoon activity: lunch first
     if (!lunchDone && t <= 12 * 60 + 30 && s >= 13 * 60 + 15) { pushLunch(); s = Math.max(s, t + travel(loc, p, mode).minutes); }
     let e = s + dur;
@@ -439,6 +456,16 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
     if (p.id) used.add(p.id);
     loc = p; t = e + BUFFER;
   }
+  // the anchors themselves, at their fixed times
+  for (const x of fixedDay) {
+    const at = fixedAt(x.a), dur = x.act.minutes;
+    const p = venue(x, loc);
+    if (!p) { failed.push({ key: x.a.key, reason: `No place found for ${x.a.label.toLowerCase()} near ${dest.name}.` }); continue; }
+    if (at < day.open - 20) { failed.push({ key: x.a.key, reason: `${x.a.label} starts at ${U.hhmm(at)}, before you are free in ${dest.name} on ${day.weekday}.` }); continue; }
+    items.push(activityItem(ctx, day, x, p, at, dur, travel(loc, p, mode), dest));
+    if (p.id) used.add(p.id);
+    if (at + dur + BUFFER > t) { t = at + dur + BUFFER; loc = p; }
+  }
   if (!lunchDone && t <= 14 * 60 + 30 && day.close >= t + 60) pushLunch();
 
   // rest before dinner after a long or strenuous day
@@ -450,13 +477,30 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
     items.push({ id: U.uid('it'), kind: 'rest', type: 'rest', title: 'Rest at the hotel', start: t, end: t + 60, durationMin: 60, place: null, why: 'Built in after a long or strenuous day.' });
     t += 60;
   }
+  // early-evening activities (a Christmas market from 16:00) fit before dinner when there is room
+  for (const x of [...evening]) {
+    if (isFixed(x) || x.act.window[0] > dinnerAt - x.act.minutes - 10) continue;
+    const p = venue(x, loc); if (!p) continue;
+    const tr = travel(loc, p, mode);
+    const s = clear(Math.max(t + tr.minutes, x.act.window[0]), x.act.minutes);
+    // dinner can move as late as 20:00 to make room
+    if (s + x.act.minutes + 10 > Math.max(dinnerAt, 20 * 60) || s + x.act.minutes > day.close || s + x.act.minutes > x.act.window[1]) continue;
+    if (s + x.act.minutes + 10 > dinnerAt) dinnerAt = s + x.act.minutes + 10;
+    items.push(activityItem(ctx, day, x, p, s, x.act.minutes, tr, dest));
+    if (p.id) used.add(p.id);
+    loc = p; t = s + x.act.minutes + BUFFER;
+    evening.splice(evening.indexOf(x), 1);
+  }
   // dinner
   if (day.close >= Math.max(t, dinnerAt) + 60 || dinnerReq) {
     const list = dinnerReq ? (ctx.venues[day.destId]?.dinner?.length ? ctx.venues[day.destId].dinner : ctx.restaurants[day.destId]) : ctx.restaurants[day.destId];
     const p = chooseVenue(list || [], { near: mealNear(), req: dinnerReq?.a, prefs, used, month });
     const tr = travel(loc, p, mode);
-    const s = Math.max(t + tr.minutes, dinnerAt);
     const dur = dinnerReq ? ACT.dinner.minutes : 90;
+    let s = Math.max(t + tr.minutes, dinnerAt);
+    // an evening event at a fixed time: dinner before it when there is room, otherwise after it
+    const clash = blockers.find(b => s < b.end && s + dur > b.start);
+    if (clash) s = clash.start - dur - 5 >= Math.max(t + tr.minutes, 17 * 60) ? clash.start - dur - 5 : clear(s, dur);
     if (s + dur <= day.close + 30) {
       const it = mealItem('dinner', s, dur, p, tr, day, dest, dinnerReq?.a);
       items.push(it);
@@ -471,8 +515,10 @@ function layoutDayInner(ctx, day, { mode, used, pins, allowLunch = true }) {
     const tr = travel(loc, p, mode);
     let s = Math.max(t + tr.minutes, x.act.window[0]);
     if (isNight(x) && hasNight && x.act.light === 'dark') s = Math.max(s, 18 * 60 + 30);
+    if (isFixed(x)) s = fixedAt(x.a);
+    else s = clear(s, x.act.minutes);
     const e = s + x.act.minutes;
-    if (e > x.act.window[1] + 30) { failed.push({ key: x.a.key, reason: `${day.weekday} evening is already full.` }); continue; }
+    if (!isFixed(x) && e > x.act.window[1] + 30) { failed.push({ key: x.a.key, reason: `${day.weekday} evening is already full.` }); continue; }
     items.push(activityItem(ctx, day, x, p, s, x.act.minutes, tr, dest));
     loc = p; t = e + BUFFER;
   }
@@ -484,7 +530,8 @@ function activityItem(ctx, day, x, p, start, dur, tr, dest, short = null) {
   const { a, act } = x;
   const w = a.w || weatherScore(ctx, day, act, a);
   const why = [];
-  if (a.constraints.weekday != null) why.push(`On ${day.weekday}, as you asked.`);
+  if (a.constraints.by === 'ai') why.push(`Moved to ${day.weekday} by the AI plan check.`);
+  else if (a.constraints.weekday != null) why.push(`On ${day.weekday}, as you asked.`);
   else if (a.constraints.dayNumber != null && !a.repeatOf) why.push(`On day ${day.index + 1}, as you asked.`);
   if (a.constraints.weather === 'sun' || act.weather?.prefer === 'sun') {
     if (a.constraints.weekday == null && a.constraints.dayNumber == null) why.push(`${day.weekday} has the best ${act.kind === 'night' ? 'night sky' : 'sun'} chance on this trip${w.conf ? ` (${w.conf} confidence)` : ''}.`);
@@ -494,7 +541,9 @@ function activityItem(ctx, day, x, p, start, dur, tr, dest, short = null) {
     const others = ctx.days.filter(d => d.date !== day.date && d.destId === day.destId).map(d => ({ d, c: ctx.weather[d.destId]?.byDate[d.date]?.cloudNight })).filter(x => x.c != null);
     if (others.length) why.push(`Other nights: ${others.map(x => `${U.WEEKDAYS[U.weekday(x.d.date)].slice(0, 3)} ${x.c}% cloud`).join(', ')}. Ask the tour company about moving the date if the forecast changes.`);
   } else if (act.weather?.sensitive >= 0.7 && a.constraints.weekday == null && w.fit === 'good') why.push(`${day.weekday} looks good for it.`);
-  if (p?.named) why.unshift('The place you named.');
+  if (p?.named && !p.aiVenue) why.unshift('The place you named.');
+  if (a.why) why.unshift(a.why);
+  if (fixedAt(a) != null) why.push(`Starts at ${U.hhmm(fixedAt(a))}.`);
   if (x.a.constraints?.timeOfDay === 'sunset' && day.sun?.sunset != null && !day.sun.polar) why.push(`Timed so you are there at sunset (${U.hhmm(day.sun.sunset)}).`);
   if (short) why.push(`Daylight ends at ${U.hhmm(day.light.end)}, so this is a shorter version: walk out for ${U.dur(Math.round(dur / 2))} and turn back by ${U.hhmm(start + Math.round(dur / 2))}. The full route takes ${U.dur(short.full)}.`);
   if (p?.search) why.push(`No ${act.label.toLowerCase()} provider near ${dest.name} is in the map data; pick one with the search links.`);
@@ -505,19 +554,25 @@ function activityItem(ctx, day, x, p, start, dur, tr, dest, short = null) {
   if (p.level === 3) tips.push('Demanding route: start early and carry food, water and warm layers.');
   if (ctx.spec.prefs.crowd === 'avoid' && act.id === 'hiking') tips.push('Start before 09:00 to avoid the busiest hours on popular trails.');
   if (p.months && p.months !== 'all' && !p.months.includes(U.monthOf(day.date))) tips.push(`${p.name} is mainly hiked in ${monthsText(p.months)}. Outside that season, go with a local guide or choose a lower route.`);
-  const links = act.book === 'tour' ? B.tourLinks({ query: act.tourQuery || act.label, place: dest.name, date: day.date })
+  if (p?.aiVenue && p.openingHours) tips.push(`Opening hours (checked by the AI): ${p.openingHours}`);
+  if (p?.priceNote) tips.push(`Price (checked by the AI): ${p.priceNote}`);
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'provider'; } };
+  const venueLinks = p?.aiVenue ? [p.bookingUrl ? { label: `Book on ${host(p.bookingUrl)}`, url: p.bookingUrl } : null, p.website && p.website !== p.bookingUrl ? { label: 'Website', url: p.website } : null].filter(Boolean) : [];
+  const links = venueLinks.length ? [...venueLinks, ...(act.book === 'tour' ? B.tourLinks({ query: act.tourQuery || act.label, place: dest.name, date: day.date }).slice(0, 1) : [])]
+    : act.book === 'tour' ? B.tourLinks({ query: act.tourQuery || act.label, place: dest.name, date: day.date })
     : act.book === 'rail' ? B.railLinks(dest.name)
     : act.book === 'ship' ? B.shipLinks()
     : p.search ? B.searchLinks(act.tourQuery || act.label, dest.name)
     : p.generic ? [] : B.placeLinks(p);
-  const needs = ['tour', 'rail', 'ship'].includes(act.book) || (act.book === 'website' && act.price[1] > 300);
+  const price = Array.isArray(a.price) ? a.price : act.price;
+  const needs = ['tour', 'rail', 'ship'].includes(act.book) || (act.book === 'website' && price[1] > 300) || !!p?.bookingUrl;
   return {
     id: U.uid('it'), kind: 'activity', type: act.id, requestKey: a.baseKey || a.key, title: a.label || act.label, icon: act.icon,
     start, end: start + dur, durationMin: dur, place: placeOut(p), travel: tr,
-    cost: { min: act.price[0], max: act.price[1], per: 'person' },
+    cost: { min: price[0], max: price[1], per: 'person', ...(p?.priceNote ? { note: p.priceNote } : {}) },
     booking: { needed: needs, kind: act.book, links, status: needs ? 'todo' : 'not-needed', note: needs ? 'Check live availability and the cancellation policy before paying.' : null },
     fit: { weather: w.fit || null, v: w.v, conf: w.conf || null, notes: w.notes || [] },
-    why: why.join(' '), tips, request: { constraints: a.constraints, text: a.text }, repeatOf: a.repeatOf || null,
+    why: why.join(' '), tips, request: { constraints: a.constraints, text: a.text }, repeatOf: a.repeatOf || null, custom: act.custom || undefined, fixed: fixedAt(a) != null || undefined,
     aurora: act.id === 'northern-lights' ? auroraNight(ctx, day) : null
   };
 }
@@ -528,7 +583,7 @@ function mealItem(meal, start, dur, p, tr, day, dest, req) {
     icon: meal === 'lunch' ? 'lunch' : 'dinner', start, end: start + dur, durationMin: dur, place: placeOut(p), travel: tr,
     cost: meal === 'lunch' ? { min: 200, max: 380, per: 'person' } : (req ? { min: 500, max: req.wine ? 1200 : 950, per: 'person' } : { min: 400, max: 850, per: 'person' }),
     booking: { needed: meal === 'dinner' && !!req, kind: 'restaurant', links: p ? B.restaurantLinks(p, dest.name) : [], status: meal === 'dinner' && req ? 'todo' : 'not-needed', note: meal === 'dinner' && req ? 'Book a table; popular places fill up on weekends.' : null },
-    why: req ? (p?.nearNamed ? `Near ${p.nearNamed}, as you asked.` : p?.named ? 'The place you named.' : 'You asked for this.') : (p ? 'Close to the previous stop.' : 'Suggestion'), suggestion: !req
+    why: req ? (p?.aiVenue ? (req.why || 'Chosen by the AI for this.') : p?.nearNamed ? `Near ${p.nearNamed}, as you asked.` : p?.named ? 'The place you named.' : 'You asked for this.') : (p ? 'Close to the previous stop.' : 'Suggestion'), suggestion: !req
   };
   if (!p) out.title += ` in ${dest.name}`;
   return out;
@@ -604,9 +659,20 @@ function chooseHotels(ctx, days, prefs) {
 // ---------- transport items and travel between items ----------------------------------
 function transportItem(t, label) {
   if (!t || t.kind === 'unknown') return t ? { id: U.uid('tr'), kind: 'transport', type: 'unknown', title: `${label}: ${t.from} to ${t.to}`, start: 8 * 60, end: 8 * 60, durationMin: 0, note: 'No connection found automatically. Check Entur or drive.', booking: { needed: true, kind: 'transit', links: B.transitLinks({}), status: 'todo' } } : null;
+  if (t.kind === 'flight-est') {
+    const ap = t.airport;
+    const inbound = t.inbound !== false;
+    return {
+      id: U.uid('tr'), kind: 'transport', type: 'flight-est', title: `Fly ${t.from} to ${t.to}`, label, start: t.startMin, end: t.endMin + (t.endDate && t.endDate !== t.date ? 1440 : 0), durationMin: t.minutes,
+      legs: null, geometry: null, km: t.km || null, estimated: true, airport: ap,
+      booking: { needed: true, kind: 'flight', links: B.flightLinks({ from: inbound ? t.from : (ap?.iata || t.from), to: inbound ? (ap?.iata || t.to) : t.to, date: t.date }), status: 'todo', note: 'Flights from abroad are not in Entur. Compare flights from your nearest airport.' },
+      note: ap ? `Times are an estimate: about ${U.dur(t.flightMinutes)} in the air ${inbound ? 'to' : 'from'} ${ap.city} (${ap.iata})${t.changeMinutes ? ', usually with a change of plane in Oslo' : ''}, plus airport time${t.groundMinutes > 30 ? ` and about ${U.dur(t.groundMinutes)} ${inbound ? 'on to' : 'from'} ${inbound ? t.to : t.from}` : ''}.` : 'Times are an estimate.',
+      source: t.source
+    };
+  }
   const flights = t.flights || [];
   const title = t.kind === 'drive' ? `Drive ${t.from} to ${t.to}` : flights.length ? `${flights.map(f => f.flight).join(' + ')} ${t.from} to ${t.to}` : `${(t.modes || []).map(m => ({ rail: 'Train', bus: 'Bus', coach: 'Bus', water: 'Boat', air: 'Flight', tram: 'Tram', metro: 'Metro' }[m] || m)).join(' + ')} ${t.from} to ${t.to}`;
-  const links = t.kind === 'drive' ? [{ label: 'Directions in Google Maps', url: B.directions(DEST_COORD(t.from), DEST_COORD(t.to)) }]
+  const links = t.kind === 'drive' ? [{ label: 'Directions in Google Maps', url: B.directions(t.fromPt || DEST_COORD(t.from), t.toPt || DEST_COORD(t.to)) }]
     : flights.length ? [...B.flightLinks({ from: iataOf(flights[0].from), to: iataOf(flights[flights.length - 1].to), date: t.date, operators: [...new Set(flights.map(f => f.operator))] }), ...B.transitLinks({ operators: t.operators, modes: t.modes }).slice(0, 1)]
     : B.transitLinks({ operators: t.operators, modes: t.modes });
   return {

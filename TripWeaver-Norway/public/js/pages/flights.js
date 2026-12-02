@@ -2,21 +2,25 @@
 import { api, cachedApi } from '../api.js';
 import { html, mount, $, $$, isoToLocalHHMM, fmtDate, today, addDays, dur, nok, errorBox } from '../ui.js';
 import { icon } from '../icons.js';
+import { loadLocation } from '../location.js';
 
 const MAIN = ['OSL', 'BGO', 'TRD', 'SVG', 'TOS', 'BOO', 'AES', 'KRS', 'EVE', 'LYR', 'ALF', 'LKN'];
 let timer;
 
 export async function render(main, params, query) {
   const { airports } = await cachedApi('/api/flights/airports', 3600e3);
-  let ap = query.get('board') || 'OSL', dir = 'D';
+  // start from the airport nearest to where trips start
+  const here = await loadLocation().then(r => r.location).catch(() => null);
+  const near = here?.airports?.[0]?.iata || 'OSL';
+  let ap = query.get('board') || (MAIN.includes(near) ? near : 'OSL'), dir = 'D';
   const opt = sel => airports.map(a => html`<option value="${a.iata}" ${a.iata === sel ? 'selected' : ''}>${a.city} (${a.iata})</option>`);
   mount(main, html`<div class="page">
     <div class="page-head"><div><h1 style="font-size:40px">Flights in Norway</h1><p>Live departure and arrival boards from Avinor, which runs Norway’s state airports, and domestic connections from the national timetable.</p></div></div>
     <section class="panel" style="margin-bottom:20px">
       <h3>Find a flight</h3><p class="sub">Scheduled domestic flights, including connections. Prices open on the airline or comparison site.</p>
       <form id="fsearch" class="od" style="grid-template-columns:1fr 1fr 170px 120px auto">
-        <label class="field"><span>From</span><select class="input" name="from">${opt(query.get('from') || 'OSL')}</select></label>
-        <label class="field"><span>To</span><select class="input" name="to">${opt(query.get('to') || 'TOS')}</select></label>
+        <label class="field"><span>From</span><select class="input" name="from">${opt(query.get('from') || near)}</select></label>
+        <label class="field"><span>To</span><select class="input" name="to">${opt(query.get('to') || (near === 'TOS' ? 'OSL' : 'TOS'))}</select></label>
         <label class="field"><span>Date</span><input class="input" type="date" name="date" value="${query.get('date') || addDays(today(), 7)}" min="${today()}"></label>
         <label class="field"><span>Travellers</span><input class="input" type="number" name="adults" value="1" min="1" max="9"></label>
         <button class="btn" type="submit">${icon('plane')}Search</button>

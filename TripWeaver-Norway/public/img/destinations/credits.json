@@ -119,6 +119,14 @@
   "file": "Lyse_Fjord_et_Preikestolen.jpg",
   "subject": "Preikestolen"
  },
+ "roros": {
+  "artist": "Geir Hval (www.MacWhale.eu)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Bergstaden_R%C3%B8ros_R%C3%B8ros_kirke_Bergstadens_Ziir_Hyttklokka_Tr%C3%B8ndelag_Norway_(2022.08.04).jpg",
+  "file": "Bergstaden Røros Røros kirke Bergstadens Ziir Hyttklokka Trøndelag Norway (2022.08.04).jpg",
+  "subject": "Røros church and Hyttklokka"
+ },
  "senja": {
   "artist": "Bjoertvedt",
   "license": "CC BY-SA 3.0",
@@ -166,5 +174,21 @@
   "descUrl": "https://commons.wikimedia.org/wiki/File:Trondheim_overview_01.jpg",
   "file": "Trondheim_overview_01.jpg",
   "subject": "Trondheim"
+ },
+ "trysil": {
+  "artist": "Trysil from Trysil, Norway (photo: Ola Matsson)",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Trysil,_Norges_st%C3%B8rste_skisted.jpg",
+  "file": "Trysil, Norges største skisted.jpg",
+  "subject": "Trysilfjellet"
+ },
+ "vesteralen": {
+  "artist": "Ovuigner",
+  "license": "Public domain",
+  "licenseUrl": null,
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Bleik_village_and_Bleik_island,_seen_from_Mount_Royken.jpg",
+  "file": "Bleik village and Bleik island, seen from Mount Royken.jpg",
+  "subject": "Bleik and Bleiksøya, Andøya"
  }
 }

@@ -257,6 +257,58 @@ const path = require('path');
 const IMG_DIR = path.join(__dirname, '..', '..', 'public', 'img', 'destinations');
 const hasPhoto = id => { try { return fs.statSync(path.join(IMG_DIR, `${id}.jpg`)).size > 1000; } catch { return false; } };
 
+// ---- places the AI adds (any town, island or valley in Norway). Kept in the trip spec and
+// registered again whenever the trip is loaded, so the scheduler can treat them like the rest.
+const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const KINDS = ['city', 'culture', 'fjord', 'mountain', 'arctic', 'aurora', 'island', 'coast', 'beach', 'ski', 'hike', 'nature'];
+function guessClimate(lat, lon, kinds = []) {
+  if (lat > 74) return 'svalbard';
+  if (lat > 69.3 && lon > 21) return 'finnmark';
+  if (lat > 65) return 'north';
+  if (kinds.includes('mountain') && !kinds.includes('coast') && !kinds.includes('fjord')) return 'mountain';
+  if (lat > 62.5) return 'mid';
+  if (lon < 7.6) return 'west';
+  if (lat < 59.2) return 'south';
+  return 'east';
+}
+const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+function register(c) {
+  if (!c) return null;
+  const lat = Number(c.lat), lon = Number(c.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < 57 || lat > 81.5 || lon < 3 || lon > 34) return null;
+  const name = String(c.name || '').trim().slice(0, 60);
+  if (!name) return null;
+  const id = c.id && /^x-[a-z0-9-]{2,50}$/.test(c.id) ? c.id : `x-${slug(name)}`;
+  if (byId[id] && !byId[id].custom) return byId[id];
+  const kinds = (Array.isArray(c.kinds) ? c.kinds : []).filter(k => KINDS.includes(k));
+  const { nearestAirports } = require('../providers/entur');
+  const hike = c.hike && Number.isFinite(Number(c.hike.lat)) && Number.isFinite(Number(c.hike.lon))
+    ? { name: String(c.hike.name || `Walk near ${name}`).slice(0, 80), q: `${c.hike.name || name}, ${name}`, lat: Number(c.hike.lat), lon: Number(c.hike.lon), minutes: Math.max(45, Math.min(600, Number(c.hike.minutes) || 150)), level: Math.max(1, Math.min(3, Number(c.hike.level) || 2)), months: 'all' }
+    : null;
+  const d = {
+    id, name, region: String(c.region || '').slice(0, 60), area: String(c.area || c.region || 'Norway').slice(0, 60), lat, lon,
+    kinds: kinds.length ? kinds : ['nature'], climate: guessClimate(lat, lon, kinds),
+    airports: nearestAirports(lat, lon, 2).map(a => a.iata), rail: !!c.rail, price: Math.max(0.8, Math.min(1.6, Number(c.price) || 1.1)),
+    aliases: [name.toLowerCase()], best: Array.isArray(c.best) && c.best.length ? c.best.filter(m => m >= 1 && m <= 12) : ALL_MONTHS,
+    tagline: String(c.tagline || '').slice(0, 140), blurb: String(c.blurb || '').slice(0, 600),
+    highlights: (Array.isArray(c.highlights) ? c.highlights : []).map(h => String(h).slice(0, 80)).slice(0, 6),
+    hike, wiki: c.wiki ? String(c.wiki).slice(0, 80) : name, image: typeof c.image === 'string' && /^\/api\/img\?u=/.test(c.image) ? c.image : null, custom: true
+  };
+  byId[id] = d;
+  return d;
+}
+function registerAll(list) { return (Array.isArray(list) ? list : []).map(register).filter(Boolean); }
+// The stored form of a custom place (what goes into the trip spec).
+function customSpec(d) { return { id: d.id, name: d.name, lat: d.lat, lon: d.lon, region: d.region, area: d.area, kinds: d.kinds, tagline: d.tagline, blurb: d.blurb, highlights: d.highlights, hike: d.hike, wiki: d.wiki, image: d.image, price: d.price, best: d.best }; }
+
+function imageFor(id) {
+  const d = byId[id];
+  if (!d) return null;
+  if (hasPhoto(id)) return `/img/destinations/${id}.jpg`;
+  return d.image || null;
+}
+
 function publicList() {
   return D.map(d => ({
     id: d.id, name: d.name, region: d.region, area: d.area, lat: d.lat, lon: d.lon, kinds: d.kinds, tagline: d.tagline,
@@ -265,4 +317,4 @@ function publicList() {
   }));
 }
 
-module.exports = { DESTINATIONS: D, byId, LIGHT_STRIP, AREAS, publicList };
+module.exports = { DESTINATIONS: D, byId, LIGHT_STRIP, AREAS, publicList, register, registerAll, customSpec, hasPhoto, imageFor, guessClimate, slug };

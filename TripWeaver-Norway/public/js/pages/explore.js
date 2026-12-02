@@ -1,8 +1,9 @@
 // Explore: curated Norwegian destinations on a map, with live temperature and today's daylight.
 import { api, cachedApi } from '../api.js';
-import { html, mount, $, $$, dur, scene } from '../ui.js';
+import { html, mount, $, $$, dur, photo } from '../ui.js';
 import { icon, wx } from '../icons.js';
 import { createMap } from '../map.js';
+import { loadLocation, onLocation, distanceKm } from '../location.js';
 
 let map;
 export async function render(main) {
@@ -14,15 +15,22 @@ export async function render(main) {
       <aside class="sticky"><div class="map tall" id="exMap"></div></aside></div>
   </div>`);
   const { destinations, groups } = await cachedApi('/api/destinations');
-  let group = 'all', q = '';
-  mount($('#filters'), html`<button class="chip" aria-pressed="true" data-g="all">All</button>${groups.map(g => html`<button class="chip" aria-pressed="false" data-g="${g.id}">${g.label}</button>`)}`);
+  let group = 'all', q = '', nearest = false, me = null;
+  const drawFilters = () => mount($('#filters'), html`<button class="chip" aria-pressed="${group === 'all'}" data-g="all">All</button>${groups.map(g => html`<button class="chip" aria-pressed="${group === g.id}" data-g="${g.id}">${g.label}</button>`)}
+    ${me ? html`<span class="grow"></span><button class="chip" id="nearest" aria-pressed="${nearest}" title="Sort by distance from where your trips start">${icon('locate')}Nearest to ${me.name}</button>` : ''}`);
+  drawFilters();
   let live = {};
-  const visible = () => destinations.filter(d => (group === 'all' || d.groups.includes(group)) && (!q || (d.name + ' ' + d.region + ' ' + d.tagline + ' ' + d.highlights.join(' ')).toLowerCase().includes(q)));
+  const away = d => (me ? distanceKm(me, d) : null);
+  const visible = () => {
+    const list = destinations.filter(d => (group === 'all' || d.groups.includes(group)) && (!q || (d.name + ' ' + d.region + ' ' + d.tagline + ' ' + d.highlights.join(' ')).toLowerCase().includes(q)));
+    return nearest && me ? list.sort((a, b) => away(a) - away(b)) : list;
+  };
   const card = d => {
     const l = live[d.id];
     return html`<a class="dest-card" href="#/d/${d.id}" data-id="${d.id}">
-      <div class="ph">${d.image ? html`<img src="${d.image}" alt="${d.name}" loading="lazy">` : scene(d)}${l?.now?.temp != null ? html`<span class="now">${wx(l.now.symbol)}${l.now.temp}°</span>` : ''}</div>
+      <div class="ph">${photo(d.image, d, { alt: d.name, lazy: false })}${l?.now?.temp != null ? html`<span class="now">${wx(l.now.symbol)}${l.now.temp}°</span>` : ''}</div>
       <div class="tx"><h3>${d.name}</h3><span class="reg">${d.region}, ${d.area}</span><p>${d.tagline}</p>
+      ${me ? html`<span class="quiet small dist">${icon('locate')}${away(d) < 12 ? 'Where you are' : `${Math.round(away(d) / 10) * 10 || Math.round(away(d))} km from ${me.name}`}</span>` : ''}
       ${l?.daylight ? html`<span class="quiet small">${icon('sun')} ${l.daylight.polar === 'polar-night' ? 'Polar night today' : l.daylight.polar === 'midnight-sun' ? 'Midnight sun today' : `${dur(l.daylight.min)} of daylight today`}</span>` : ''}</div></a>`;
   };
   const draw = () => {
@@ -43,12 +51,19 @@ export async function render(main) {
       const htmlMk = l?.now?.temp != null ? `<div class="mk-temp" data-id="${d.id}">${String(wx(l.now.symbol, ''))}${l.now.temp}°</div>` : null;
       map.marker({ id: d.id, lat: d.lat, lon: d.lon, kind: 'dest', html: htmlMk, title: d.name, popup: `<b>${d.name}</b><br>${d.tagline}<br><a href="#/d/${d.id}">Open</a>` }, () => { location.hash = `#/d/${d.id}`; });
     }
-    map.fit(vs.map(d => [d.lat, d.lon]), 30, 8);
+    if (me) map.marker({ id: 'you', lat: me.lat, lon: me.lon, kind: 'you', label: '', title: `Trips start from ${me.name}` });
+    map.fit([...vs.map(d => [d.lat, d.lon]), ...(me && nearest ? [[me.lat, me.lon]] : [])], 30, 8);
   };
-  $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g; $$('#filters .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  $('#filters').addEventListener('click', e => {
+    if (e.target.closest('#nearest')) { nearest = !nearest; drawFilters(); draw(); return; }
+    const b = e.target.closest('[data-g]'); if (!b) return; group = b.dataset.g; drawFilters(); draw();
+  });
   $('#q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); draw(); });
   map = await createMap($('#exMap'), { lat: 65, lon: 14, zoom: 4 });
   draw();
+  const setMe = l => { me = l && !l.abroad ? l : null; drawFilters(); draw(); };
+  loadLocation().then(r => setMe(r.location)).catch(() => {});
+  const offLoc = onLocation(setMe);
   api('/api/destinations?weather=1&daylight=1').then(r => { live = Object.fromEntries(r.destinations.map(d => [d.id, d])); draw(); }).catch(() => {});
-  return () => { map?.destroy(); map = null; };
+  return () => { offLoc(); map?.destroy(); map = null; };
 }

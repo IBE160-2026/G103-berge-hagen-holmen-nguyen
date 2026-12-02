@@ -33,6 +33,12 @@ function legCost(leg) {
 
 function journeyCost(t, travelers) {
   if (!t || t.kind === 'unknown') return null;
+  if (t.kind === 'flight-est') {
+    // one-way economy fares to Norway by distance, plus the trip from the airport
+    const km = t.km || 1000;
+    const [lo, hi] = km < 900 ? [900, 2600] : km < 1800 ? [1200, 3600] : km < 3500 ? [1800, 5200] : [3500, 9500];
+    return { min: Math.round((lo + 100) * travelers), max: Math.round((hi + 450) * travelers), per: 'group', note: `${travelers} × flight (estimate)` };
+  }
   if (t.kind === 'drive') {
     const km = t.km || 0;
     return { min: Math.round(km * 1.5 + (t.ferry ? 150 : 0)), max: Math.round(km * 2.4 + (t.ferry ? 450 : 0)), per: 'group', note: 'fuel, tolls' + (t.ferry ? ' and ferry' : '') };

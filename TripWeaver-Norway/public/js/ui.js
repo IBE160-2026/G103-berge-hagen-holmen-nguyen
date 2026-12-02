@@ -73,3 +73,20 @@ export function scene(d) {
     <rect y="168" width="320" height="32" fill="#0d5c63"/><rect y="168" width="320" height="2" fill="#bfe0e2" fill-opacity=".5"/>
   </svg>`);
 }
+
+// A photo that falls back to the drawn landscape: when there is no picture, or when it fails to load.
+export function photo(src, d, { alt = '', lazy = true, cls = '' } = {}) {
+  if (!src) return scene(d);
+  return html`<img src="${src}" alt="${alt}" ${lazy ? raw('loading="lazy"') : ''} decoding="async" class="${cls}" data-scene-id="${d.id}" data-scene-name="${d.name}" data-scene-lat="${d.lat}">`;
+}
+export function installPhotoFallback() {
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.dataset.sceneId || img.dataset.fell) return;
+    img.dataset.fell = '1';
+    const t = document.createElement('template');
+    t.innerHTML = String(scene({ id: img.dataset.sceneId, name: img.dataset.sceneName, lat: Number(img.dataset.sceneLat) || 64 })).trim();
+    const svg = t.content.firstElementChild;
+    if (svg) { if (img.className) svg.classList.add(...img.className.split(/\s+/).filter(Boolean)); img.replaceWith(svg); }
+  }, true);
+}

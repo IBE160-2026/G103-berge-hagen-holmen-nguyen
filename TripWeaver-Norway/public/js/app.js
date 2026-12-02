@@ -1,9 +1,10 @@
 // App shell: navigation, hash router with view transitions, shared state.
 import { api } from './api.js';
-import { html, mount, $, errorBox, reducedMotion } from './ui.js';
+import { html, mount, $, errorBox, reducedMotion, installPhotoFallback } from './ui.js';
 import { icon } from './icons.js';
 import { state } from './state.js';
 import { destroyMaps } from './map.js';
+import { loadLocation, refreshDevice } from './location.js';
 
 const NAV = [
   { href: '#/', label: 'Plan', icon: 'plan', match: /^#\/?$|^#\/plan|^#\/trip/ },
@@ -40,6 +41,7 @@ export function renderRailFoot() {
   const maps = state.health?.maps?.google ? 'Google Maps' : 'OpenStreetMap';
   mount($('#railFoot'), html`
     <span class="pill ${ai?.enabled ? 'good' : ''}" title="Who reads your requests">${icon('sparkle')}${ai?.enabled ? ai.label.replace(/ \(.+/, '') : 'Built-in planner'}</span>
+    ${ai?.enabled ? html`<span>Research: ${ai.searchLabel}</span>` : ''}
     <span>Maps: ${maps}</span>
     <span>Data: MET Norway, Entur, Avinor, OpenStreetMap</span>`);
 }
@@ -80,11 +82,14 @@ async function route() {
 }
 
 async function boot() {
+  installPhotoFallback();
   renderNav();
   try {
     const [health, settings] = await Promise.all([api('/api/health'), api('/api/settings')]);
     state.health = health; state.settings = settings;
   } catch (e) { console.error(e); }
+  // where trips start; when it follows this device, refresh it quietly in the background
+  loadLocation().then(refreshDevice).catch(() => {});
   renderRailFoot();
   window.addEventListener('hashchange', route);
   route();

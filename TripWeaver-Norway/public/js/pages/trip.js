@@ -4,24 +4,25 @@ import { html, raw, mount, $, $$, hhmm, dur, fmtDate, nok, kr, range, toast, iso
 import { icon, wx } from '../icons.js';
 import { lightBand, daylightText } from '../lightband.js';
 import { createMap } from '../map.js';
+import { aiOn, aiLabel, researchLog, runAI, sourceLinks, urlChips, aiMeta, aiAction } from '../ai.js';
 
 const KIND_ICON = { transport: null, meal: null, hotel: 'checkin', rest: 'rest' };
 const MODE_LABEL = { rail: 'Train', bus: 'Bus', coach: 'Coach', water: 'Boat', air: 'Flight', tram: 'Tram', metro: 'Metro', foot: 'Walk' };
 const STATUS = { todo: 'To do', pending: 'Pending', booked: 'Booked' };
 
-let trip, map, selected = 0, tab = 'plan';
+let trip, map, selected = 0, tab = 'plan', mainEl;
 
 export async function render(main, [id], query) {
   tab = query.get('tab') || 'plan';
   mount(main, html`<div class="page"><div class="skel" style="height:44px;width:50%"></div><div class="skel" style="height:18px;width:70%;margin-top:14px"></div><div class="skel" style="height:420px;margin-top:24px"></div></div>`);
   trip = await api(`/api/trips/${id}`);
-  selected = 0;
+  selected = 0; mainEl = main;
   draw(main);
   return () => { map?.destroy?.(); map = null; };
 }
 
 function itemIcon(it) {
-  if (it.kind === 'transport') return icon(it.type === 'drive' ? 'car' : (it.legs || []).some(l => l.mode === 'air') ? 'plane' : (it.legs || []).some(l => l.mode === 'water') ? 'boat' : 'train');
+  if (it.kind === 'transport') return icon(it.type === 'drive' ? 'car' : it.type === 'flight-est' || (it.legs || []).some(l => l.mode === 'air') ? 'plane' : (it.legs || []).some(l => l.mode === 'water') ? 'boat' : 'train');
   if (it.kind === 'meal') return icon(it.icon || 'dinner');
   return icon(it.icon || KIND_ICON[it.kind] || it.type);
 }
@@ -110,6 +111,7 @@ function headHTML() {
       <p class="summary">${trip.summary}</p>
       <div class="meta">
         <span class="pill">${icon('calendar')}${fmtDate(s.startDate)} to ${fmtDate(s.endDate)}</span>
+        ${trip.origin?.name ? html`<span class="pill" title="Where the trip starts and ends">${icon(trip.origin.source === 'device' ? 'locate' : 'home')}From ${trip.origin.name}</span>` : ''}
         <span class="pill">${icon('pin')}${trip.stays.map(x => x.name).join(', ') || trip.days[0].destName}</span>
         <span class="pill">${plural(s.travelers, 'traveller')}</span>
         <span class="pill info">${range(Math.round(trip.costs.total.min / 100) * 100, Math.round(trip.costs.total.max / 100) * 100)}</span>
@@ -122,7 +124,7 @@ function headHTML() {
     </div>
   </header>
   <div class="trip-tabs" role="tablist">
-    ${[['plan', 'Itinerary'], ['bookings', `Bookings${todo ? ` (${todo} to do)` : ''}`], ['costs', 'Costs'], ['stays', 'Hotels']].map(([k, l]) => html`<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}</button>`)}
+    ${[['plan', 'Itinerary', 'plan'], ['guide', 'Guide', 'book'], ['weather', 'Weather', 'cloudsun'], ['costs', 'Budget', 'wallet'], ['packing', 'Packing', 'list'], ['bookings', `Bookings${todo ? ` (${todo} to do)` : ''}`, 'ticket'], ['stays', 'Hotels', 'bed']].map(([k, l, ic]) => html`<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${icon(ic)}${l}${trip.ai?.[k === 'costs' ? 'budget' : k] ? html`<i class="ai-dot" title="Written by the AI"></i>` : ''}</button>`)}
   </div>`;
 }
 
@@ -133,7 +135,10 @@ function draw(main) {
   map?.destroy?.(); map = null;
   if (tab === 'plan') drawPlan(main);
   else if (tab === 'bookings') drawBookings(main);
-  else if (tab === 'costs') drawCosts();
+  else if (tab === 'guide') aiTab(GUIDE);
+  else if (tab === 'weather') aiTab(WEATHER);
+  else if (tab === 'costs') aiTab(BUDGET);
+  else if (tab === 'packing') aiTab(PACKING);
   else drawStays();
 }
 
@@ -141,17 +146,17 @@ function draw(main) {
 function drawPlan(main) {
   const b = trip.costs.budget;
   mount($('#tabBody'), html`<div class="trip-grid">
-    <div>${issuesHTML()}${trip.days.map(dayHTML)}
+    <div>${researchHTML()}${issuesHTML()}${trip.days.map(dayHTML)}
       ${trip.tips?.length ? html`<section class="panel"><h3>Tips</h3><ul>${trip.tips.map(t => html`<li>${t}</li>`)}</ul></section>` : ''}
       <p class="source" style="margin-top:12px">Sources: ${trip.sources.join(', ')}. Prices are estimates unless marked live. Opening hours and availability must be confirmed with each provider.</p>
     </div>
     <aside class="sticky">
       <div class="map tall" id="tripMap"></div>
       <section class="panel chat">
-        <div><h3>Change the plan</h3><p class="sub" style="margin:0">Say what to change. Everything else stays where it is.</p></div>
+        <div><h3>${aiOn() ? 'Ask or change the plan' : 'Change the plan'}</h3><p class="sub" style="margin:0">${aiOn() ? `Ask anything about the trip, or say what to change. ${aiLabel()} looks things up before it answers.` : 'Say what to change. Everything else stays where it is.'}</p></div>
         <div class="chat-log" id="chatLog">${chatHTML()}</div>
-        <form id="chatForm"><input class="input" name="m" placeholder="Move the hike to the sunniest day" autocomplete="off" aria-label="Change request"><button class="btn" type="submit" aria-label="Send">${icon('send')}</button></form>
-        <div class="row" style="gap:6px">${['Cheaper hotel', 'Nothing before 9', 'Add a museum', 'One more day'].map(x => html`<button class="chip" type="button" data-say="${x}">${x}</button>`)}</div>
+        <form id="chatForm"><input class="input" name="m" placeholder="${aiOn() ? 'Is Fløibanen open on Sunday morning?' : 'Move the hike to the sunniest day'}" autocomplete="off" aria-label="Message"><button class="btn" type="submit" aria-label="Send">${icon('send')}</button></form>
+        <div class="row" style="gap:6px">${aiOn() ? html`<button class="chip ai-chip" type="button" id="improve">${icon('sparkle')}Improve with AI</button>` : ''}${(aiOn() ? ['What should I wear?', 'Cheaper hotel', 'Add a museum'] : ['Cheaper hotel', 'Nothing before 9', 'Add a museum', 'One more day']).map(x => html`<button class="chip" type="button" data-say="${x}">${x}</button>`)}</div>
       </section>
       ${b ? html`<section class="panel"><div class="row" style="justify-content:space-between"><b>Budget</b><span class="pill ${b.status === 'over' ? 'bad' : b.status === 'tight' ? 'warn' : 'good'}">${b.status === 'over' ? 'Over budget' : b.status === 'tight' ? 'Tight' : 'Within budget'}</span></div>
         <div class="meter ${b.status}" style="margin:12px 0 8px"><i style="left:0;width:${Math.min(100, trip.costs.total.min / b.nok * 100)}%;opacity:.55"></i><i style="left:0;width:${Math.min(100, (trip.costs.total.min + trip.costs.total.max) / 2 / b.nok * 100)}%"></i></div>
@@ -163,8 +168,8 @@ function drawPlan(main) {
 }
 
 function chatHTML() {
-  if (!trip.chat?.length) return html`<p class="quiet small">Try: “move the dog sledding to Saturday”, “replace the hotel with something cheaper”, “add a museum on day 2”.</p>`;
-  return html`${trip.chat.slice(-8).map(m => html`<div class="msg ${m.role}">${m.text}${m.changes?.length ? html`<ul>${m.changes.map(c => html`<li>${c.text}</li>`)}</ul>` : ''}</div>`)}`;
+  if (!trip.chat?.length) return html`<p class="quiet small">${aiOn() ? 'Try: “what is on in Bergen that Friday evening?”, “add a jazz concert on day 2”, “is the gondola open in December?”, “move the cruise to the driest day”.' : 'Try: “move the dog sledding to Saturday”, “replace the hotel with something cheaper”, “add a museum on day 2”.'}</p>`;
+  return html`${trip.chat.slice(-8).map(m => html`<div class="msg ${m.role}">${m.text}${m.changes?.length ? html`<ul>${m.changes.map(c => html`<li>${c.text}</li>`)}</ul>` : ''}${m.sources?.length ? html`<div class="msg-src">${urlChips(m.sources.map(x => x.url))}</div>` : ''}</div>`)}`;
 }
 
 function bindPlan(main) {
@@ -175,6 +180,7 @@ function bindPlan(main) {
   });
   $$('[data-op]').forEach(b => b.addEventListener('click', () => refine(main, b.dataset.label, JSON.parse(decodeURIComponent(b.dataset.op)))));
   $$('[data-say]').forEach(b => b.addEventListener('click', () => refine(main, b.dataset.say)));
+  $('#improve')?.addEventListener('click', () => improve(main));
   $$('[data-add]').forEach(b => b.addEventListener('click', () => {
     const d = b.closest('.day');
     refine(main, `Add ${b.dataset.add} on day ${+d.dataset.day + 1}`);
@@ -195,15 +201,47 @@ async function refine(main, message, ops = null) {
   $$('#chatForm input, #chatForm button').forEach(x => x.disabled = true);
   try {
     const { jobId } = await api(`/api/trips/${trip.id}/refine`, { method: 'POST', body: { message, ops } });
-    const r = await follow(jobId, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}`; } });
+    const r = await follow(jobId, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}${d.detail && d.tool ? `: ${d.detail}` : ''}`; } });
     trip = await api(`/api/trips/${trip.id}`);
     draw(main);
-    toast(r.changes?.length ? `Updated: ${r.changes.length} change${r.changes.length > 1 ? 's' : ''}` : 'Plan checked: nothing needed to move');
+    $('#chatLog')?.scrollTo({ top: 1e6 });
+    toast(r.answered ? 'Answered' : r.changes?.length ? `Updated: ${r.changes.length} change${r.changes.length > 1 ? 's' : ''}` : 'Plan checked: nothing needed to move');
   } catch (e) {
     toast(e.message, 'bad');
     $('#working')?.remove();
     $$('#chatForm input, #chatForm button').forEach(x => x.disabled = false);
   }
+}
+
+async function improve(main) {
+  const log = $('#chatLog');
+  log.insertAdjacentHTML('beforeend', String(html`<div class="msg assistant" id="working"><b>Checking the plan</b><span class="quiet" id="workStep"> with ${aiLabel()}</span></div>`));
+  log.scrollTop = log.scrollHeight;
+  $$('#chatForm input, #chatForm button, #improve').forEach(x => x.disabled = true);
+  try {
+    const { jobId } = await api(`/api/trips/${trip.id}/improve`, { method: 'POST' });
+    const r = await follow(jobId, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}${d.detail && d.tool ? `: ${d.detail}` : ''}`; } });
+    trip = await api(`/api/trips/${trip.id}`);
+    draw(main);
+    $('#chatLog')?.scrollTo({ top: 1e6 });
+    toast(r.changes?.length ? `Improved: ${r.changes.length} change${r.changes.length > 1 ? 's' : ''}` : 'The AI found nothing to change');
+  } catch (e) { toast(e.message, 'bad'); $('#working')?.remove(); $$('#chatForm input, #chatForm button, #improve').forEach(x => x.disabled = false); }
+}
+
+// What the AI found while researching the trip (research mode).
+function researchHTML() {
+  const r = trip.ai?.research; const rv = trip.ai?.review;
+  if (!r && !rv) return '';
+  return html`<section class="panel ai-findings">
+    <div class="row" style="justify-content:space-between"><h3>${icon('sparkle')}What the AI found</h3>${r?.meta ? html`<span class="pill info">${r.meta.usage?.webSearches || 0} searches, ${r.meta.usage?.pageReads || 0} pages, ${r.meta.usage?.toolCalls || 0} lookups</span>` : ''}</div>
+    ${r?.summary ? html`<p style="margin-top:8px">${r.summary}</p>` : ''}
+    ${r?.events?.length ? html`<div class="ai-events">${r.events.map(e => html`<a class="ai-event" href="${e.url || '#'}" target="_blank" rel="noopener">${icon('calendar')}<span><b>${e.title}</b><span class="quiet small">${[e.date ? fmtDate(e.date) : null, e.where].filter(Boolean).join(', ')}</span></span></a>`)}</div>` : ''}
+    ${r?.findings?.length ? html`<ul class="ai-facts">${r.findings.map(f => html`<li>${f.fact}${f.url ? html` ${urlChips([f.url])}` : ''}</li>`)}</ul>` : ''}
+    ${r?.warnings?.length ? html`<ul class="ai-warns">${r.warnings.map(w => html`<li>${icon('alert')}<span>${w}</span></li>`)}</ul>` : ''}
+    ${rv?.notes?.length ? html`<p class="small" style="margin-top:10px"><b>Plan check:</b> ${rv.notes.join(' ')}</p>` : ''}
+    ${r ? sourceLinks(r.sources, { title: 'Pages the AI used' }) : ''}
+    ${r?.meta ? aiMeta(r.meta, { prefix: 'Researched by' }) : ''}
+  </section>`;
 }
 
 async function initMap() {
@@ -284,28 +322,167 @@ function drawBookings(main) {
   $$('[data-open]').forEach(a => a.addEventListener('click', () => { const id = a.dataset.open; if ((trip.bookingState?.[id]?.status || 'todo') === 'todo') save(id, 'pending', '').then(() => { const box = $(`[data-b="${CSS.escape(id)}"]`); box?.classList.add('pending'); const sel = $(`[data-status="${CSS.escape(id)}"]`); if (sel) sel.value = 'pending'; }); }));
 }
 
-// ------------------------------------------------------------ costs
-function drawCosts() {
-  const c = trip.costs;
-  const groups = { stay: 'Stays', transport: 'Transport', activity: 'Activities', food: 'Food' };
-  const colors = { stay: '#2a78d6', transport: '#eb6834', activity: '#1baf7a', food: '#eda100' };
-  const sums = Object.fromEntries(Object.keys(groups).map(k => [k, c.lines.filter(l => l.kind === k).reduce((s, l) => s + (l.min + l.max) / 2, 0)]));
-  const total = Object.values(sums).reduce((a, b) => a + b, 0) || 1;
-  mount($('#tabBody'), html`<div class="dest-grid" style="margin-top:0">
-    <section class="panel">
-      <h3>Estimated total</h3>
-      <p class="sub">Ranges for ${plural(trip.spec.travelers, 'traveller')}. Live prices replace estimates when a price key is set.</p>
-      <div style="font-size:40px;font-weight:780;letter-spacing:-.03em">${kr(c.total.min)}–${kr(c.total.max)} <span style="font-size:20px;color:var(--slate);font-weight:600">NOK</span></div>
-      <div class="cost-bar" role="img" aria-label="Share of the estimate by category">${Object.keys(groups).filter(k => sums[k] > 0).map(k => html`<i style="width:${sums[k] / total * 100}%;background:${colors[k]}" title="${groups[k]} ${nok(sums[k])}"></i>`)}</div>
-      <div class="legend-row">${Object.keys(groups).filter(k => sums[k] > 0).map(k => html`<span><i style="background:${colors[k]}"></i>${groups[k]} ${kr(sums[k])}</span>`)}</div>
-      ${c.budget ? html`<div class="divider"></div><p><b>Budget:</b> ${c.budget.amount.toLocaleString('en-US')} ${c.budget.currency}${c.budget.currency !== 'NOK' ? ` = ${nok(c.budget.nok)} (Norges Bank, ${c.budget.rateDate})` : ''}. <span class="pill ${c.budget.status === 'over' ? 'bad' : c.budget.status === 'tight' ? 'warn' : 'good'}">${c.budget.status === 'over' ? 'Over budget' : c.budget.status === 'tight' ? 'Tight' : 'Within budget'}</span></p>` : ''}
-      ${c.fx ? html`<p class="source" style="margin-top:12px">1 EUR = ${c.fx.nokPer.EUR?.toFixed(2)} NOK, 1 USD = ${c.fx.nokPer.USD?.toFixed(2)} NOK, 1 GBP = ${c.fx.nokPer.GBP?.toFixed(2)} NOK. Norges Bank, ${c.fx.date}.</p>` : ''}
-    </section>
-    <section class="panel">
-      <h3>Line by line</h3>
-      <table class="cost-lines"><tbody>${c.lines.map(l => html`<tr><td>${l.label}<span class="note">${l.note || ''}${l.live ? ' (live price)' : ''}</span></td><td>${range(l.min, l.max)}</td></tr>`)}</tbody></table>
-    </section>
+// ------------------------------------------------------------ AI tabs: guide, weather, budget, packing
+// Each tab shows the AI's version when there is one, otherwise the built-in version worked out
+// from the trip's own data, with a button to let the AI research and write it.
+async function aiTab(f) {
+  const data = trip.ai?.[f.feature];
+  mount($('#tabBody'), html`<div id="aiTop">${aiAction({ title: f.title, text: f.text, button: data ? f.again : f.button, id: 'aiGo', done: !!data, stale: data?.stale })}</div><div id="aiLog"></div><div id="aiBody"><div class="skel" style="height:240px"></div></div>`);
+  let shown = data;
+  if (!shown) { try { shown = await api(`/api/trips/${trip.id}/builtin/${f.feature}`); } catch (e) { mount($('#aiBody'), html`<div class="empty"><p>${e.message}</p></div>`); } }
+  if (shown && tab === f.tab) f.render($('#aiBody'), shown, !!data);
+  $('#aiGo')?.addEventListener('click', async () => {
+    const btn = $('#aiGo'); btn.disabled = true;
+    const log = researchLog($('#aiLog'), f.working);
+    $('#aiLog').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    try {
+      await runAI(`/api/trips/${trip.id}/ai/${f.feature}`, {}, log);
+      log.done();
+      trip = await api(`/api/trips/${trip.id}`);
+      if (tab === f.tab) draw(mainEl);
+      toast(f.doneToast);
+    } catch (e) { log.warn({ label: 'Stopped', detail: e.message }); btn.disabled = false; toast(e.message, 'bad'); }
+  });
+}
+const itemById = id => { for (const d of trip.days) { const it = d.items.find(i => i.id === id); if (it) return { it, d }; } return null; };
+const builtinNote = what => html`<p class="ai-meta">${icon('info')}<span>Built-in ${what}, worked out from the plan’s own data${aiOn() ? '. Use the button above for a researched version.' : '.'}</span></p>`;
+
+// ---- guide
+const GUIDE = { feature: 'guide', tab: 'guide', title: 'AI travel guide', text: 'The AI reads the venues’ and operators’ own pages for opening hours and prices on your dates, looks for events, and writes a guide to every stop.', button: 'Write my guide', again: 'Rewrite', working: 'Writing your guide', doneToast: 'Your guide is ready', render: renderGuide };
+function renderGuide(el, g, isAI) {
+  const fact = (label, v) => (v ? html`<div><dt>${label}</dt><dd>${v}</dd></div>` : '');
+  mount(el, html`<div class="guide-grid">
+    <div class="grid" style="gap:16px">
+      ${g.intro ? html`<section class="panel guide-intro"><p class="lead">${g.intro}</p>${isAI ? aiMeta(g.meta) : builtinNote('guide')}</section>` : (isAI ? '' : builtinNote('guide'))}
+      ${g.events?.length ? html`<section class="panel"><h3>${icon('calendar')} On during your trip</h3><div class="ai-events" style="margin-top:10px">${g.events.map(e => html`<a class="ai-event" href="${e.url || '#'}" target="_blank" rel="noopener">${icon('star')}<span><b>${e.title}</b><span class="quiet small">${[e.date ? fmtDate(e.date) : null, e.where, e.why].filter(Boolean).join(' · ')}</span></span></a>`)}</div></section>` : ''}
+      ${g.days.map(gd => {
+        const d = trip.days[gd.index]; if (!d) return '';
+        const [, , dd] = d.date.split('-');
+        return html`<section class="panel guide-day">
+          <div class="gd-head"><div class="day-num"><b>${+dd}</b><span>${fmtDate(d.date).split(' ')[2]}</span></div><div><h3>${gd.headline || d.title}</h3><p class="quiet small">${d.weekday}, ${d.destName}</p></div></div>
+          ${gd.overview ? html`<p class="gd-over">${gd.overview}</p>` : ''}
+          ${gd.items.length ? html`<ol class="guide-items">${gd.items.map(gi => { const f = itemById(gi.id); if (!f) return ''; const it = f.it; return html`<li>
+            <div class="ico">${itemIcon(it)}</div>
+            <div class="gi-body"><div class="gi-title"><span class="num">${hhmm(it.start)}</span> ${it.title}</div>${it.place ? html`<div class="quiet small">${it.place.name}</div>` : ''}
+              ${gi.about ? html`<p>${gi.about}</p>` : ''}
+              ${(gi.hours || gi.price || gi.booking || gi.gettingThere) ? html`<dl class="gi-facts">${fact('Hours', gi.hours)}${fact('Price', gi.price)}${fact('Booking', gi.booking)}${fact('Getting there', gi.gettingThere)}</dl>` : ''}
+              ${gi.tips?.length ? html`<ul class="gi-tips">${gi.tips.map(t => html`<li>${t}</li>`)}</ul>` : ''}
+              ${urlChips(gi.sources)}
+            </div></li>`; })}</ol>` : ''}
+          ${gd.extras?.length ? html`<div class="ideas" style="padding:4px 0 0">${icon('bulb')}<span>If you have time:</span>${gd.extras.map(x => x.url ? html`<a class="chip" href="${x.url}" target="_blank" rel="noopener" title="${x.why || ''}">${x.title}</a>` : html`<span class="chip" title="${x.why || ''}">${x.title}</span>`)}</div>` : ''}
+        </section>`;
+      })}
+    </div>
+    <aside class="grid" style="gap:16px;align-content:start">
+      ${g.places.map(p => html`<section class="panel"><h3>${p.name}</h3>${p.background ? html`<p style="margin-top:6px">${p.background}</p>` : ''}${p.localTips?.length ? html`<ul class="highlights" style="margin-top:12px">${p.localTips.map(t => html`<li>${t}</li>`)}</ul>` : ''}</section>`)}
+      ${g.food?.length ? html`<section class="panel"><h3>Eat and drink</h3><ul class="plain-list">${g.food.map(f => html`<li><b>${f.dish}</b>${f.where ? html` <span class="quiet">· ${f.where}</span>` : ''}${f.why ? html`<span class="small quiet" style="display:block">${f.why}</span>` : ''}</li>`)}</ul></section>` : ''}
+      ${g.phrases?.length ? html`<section class="panel"><h3>A few words of Norwegian</h3><table class="phrases">${g.phrases.map(p => html`<tr><td lang="no"><b>${p.no}</b></td><td class="quiet">${p.en}</td></tr>`)}</table></section>` : ''}
+      ${g.goodToKnow?.length ? html`<section class="panel"><h3>Good to know</h3><ul class="plain-list">${g.goodToKnow.map(t => html`<li>${t}</li>`)}</ul></section>` : ''}
+      ${sourceLinks(g.sources)}
+    </aside>
   </div>`);
+}
+
+// ---- weather
+const WEATHER = { feature: 'weather', tab: 'weather', title: 'AI weather briefing', text: 'The AI reads MET Norway’s forecast, the 50-run ECMWF ensemble for certainty, hourly data for the best windows, sea and avalanche forecasts where they matter, and says what it means for each plan.', button: 'Brief me', again: 'Update the briefing', working: 'Preparing the weather briefing', doneToast: 'Weather briefing ready', render: renderWeather };
+const VERDICT = { go: ['good', 'Go'], watch: ['info', 'Watch'], rethink: ['warn', 'Rethink'] };
+const RISK = { none: ['good', 'Low risk'], low: ['info', 'Some risk'], medium: ['warn', 'Watch out'], high: ['bad', 'High risk'] };
+function renderWeather(el, w, isAI) {
+  mount(el, html`
+    <section class="panel wx-brief"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2>${w.headline || 'Weather for your trip'}</h2>${w.confidence ? html`<span class="pill ${w.confidence === 'high' ? 'good' : w.confidence === 'low' ? 'warn' : 'info'}">${{ high: 'High', medium: 'Medium', low: 'Low', mixed: 'Mixed' }[w.confidence]} confidence</span>` : ''}</div>
+      ${w.summary ? html`<p style="margin-top:8px;max-width:80ch">${w.summary}</p>` : ''}${isAI ? aiMeta(w.meta) : builtinNote('briefing')}</section>
+    <div class="wx-days">${w.days.map(b => {
+      const d = trip.days[b.index]; if (!d) return '';
+      const x = d.weather; const [, , dd] = d.date.split('-'); const rk = RISK[b.risk] || RISK.low;
+      return html`<article class="wx-day risk-${b.risk}">
+        <div class="wx-day-head"><div class="day-num"><b>${+dd}</b><span>${fmtDate(d.date).split(' ')[2]}</span></div><div><b>${d.weekday}</b><span class="quiet small" style="display:block">${d.destName}</span></div>${x ? wx(x.symbol) : ''}<div class="wx-t">${x ? html`<b>${x.tMax}°</b><span>${x.tMin}°</span>` : ''}</div></div>
+        <div class="row" style="gap:6px;margin:8px 0 4px"><span class="pill ${rk[0]}">${rk[1]}</span>${x?.confidence ? confPill(x.confidence) : ''}</div>
+        <p class="wx-sum">${b.summary || ''}</p>
+        ${b.details ? html`<p class="small">${b.details}</p>` : ''}
+        <div class="day-band" style="padding:8px 0 2px">${lightBand(d.sun, { height: 10 })}</div>
+        <dl class="gi-facts">${b.bestWindow ? html`<div><dt>Best window</dt><dd>${b.bestWindow}</dd></div>` : ''}${b.certainty ? html`<div><dt>How sure</dt><dd>${b.certainty}</dd></div>` : ''}${b.wear ? html`<div><dt>Wear</dt><dd>${b.wear}</dd></div>` : ''}</dl>
+        ${b.risks?.length ? html`<ul class="ai-warns">${b.risks.map(r => html`<li>${icon('alert')}<span>${r}</span></li>`)}</ul>` : ''}
+        ${b.activities?.length ? html`<div class="wx-acts">${b.activities.map(a => { const f = itemById(a.id); if (!f) return ''; const v = VERDICT[a.verdict] || VERDICT.watch; return html`<div><span class="pill ${v[0]}">${v[1]}</span><span><b>${f.it.title}</b>${a.note ? html`<span class="quiet small" style="display:block">${a.note}</span>` : ''}</span></div>`; })}</div>` : ''}
+      </article>`;
+    })}</div>
+    ${(w.planB?.length || w.watch?.length) ? html`<div class="settings-grid" style="margin-top:16px">
+      ${w.planB?.length ? html`<section class="panel"><h3>Plan B</h3><ul class="plain-list">${w.planB.map(p => html`<li>${p.index != null && trip.days[p.index] ? html`<b>${trip.days[p.index].weekday}:</b> ` : ''}${p.idea}${p.trigger ? html`<span class="small quiet" style="display:block">${p.trigger}</span>` : ''}</li>`)}</ul></section>` : ''}
+      ${w.watch?.length ? html`<section class="panel"><h3>Check again</h3><ul class="plain-list">${w.watch.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
+    </div>` : ''}
+    <div style="margin-top:14px">${sourceLinks(w.sources)}</div>`);
+}
+
+// ---- budget
+const BUDGET = { feature: 'budget', tab: 'costs', title: 'AI price research', text: 'The AI checks real prices on operators’, hotels’ and transport sites, adds the costs people forget, converts to your currency and suggests ways to save.', button: 'Research prices', again: 'Check prices again', working: 'Researching prices', doneToast: 'Budget updated with researched prices', render: renderBudget };
+const CAT_COL = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#6250d6', '#56636c', '#b4372f'];
+function renderBudget(el, b, isAI) {
+  const tot = b.total; const cats = b.categories || [];
+  const sum = cats.reduce((s, c) => s + (c.typical || (c.low + c.high) / 2), 0) || 1;
+  const maxDay = Math.max(1, ...b.perDay.map(d => d.typical || 0));
+  const st = b.budgetCheck?.status;
+  mount(el, html`<div class="dest-grid" style="margin-top:0">
+    <div class="grid" style="gap:16px">
+      <section class="panel">
+        <h3>Estimated total</h3><p class="sub">${plural(b.travelers || trip.spec.travelers, 'traveller')}, all ${trip.days.length} days, in Norwegian kroner.</p>
+        <div class="big-total">${kr(tot.typical)} <small>NOK typical</small></div>
+        <p class="quiet">Range ${kr(tot.low)}–${kr(tot.high)} NOK · ${kr(b.perPerson?.typical)} NOK per person${b.converted?.typical ? ` · about ${kr(b.converted.typical)} ${b.converted.currency}` : ''}</p>
+        <div class="cost-bar" role="img" aria-label="Share of the total by category">${cats.map((c, i) => html`<i style="width:${(c.typical || (c.low + c.high) / 2) / sum * 100}%;background:${CAT_COL[i % CAT_COL.length]}" title="${c.name}"></i>`)}</div>
+        <div class="legend-row">${cats.map((c, i) => html`<span><i style="background:${CAT_COL[i % CAT_COL.length]}"></i>${c.name} ${kr(c.typical || (c.low + c.high) / 2)}</span>`)}</div>
+        ${b.budgetCheck && st !== 'none' ? html`<div class="divider"></div><p><span class="pill ${st === 'over' ? 'bad' : st === 'tight' ? 'warn' : 'good'}">${st === 'over' ? 'Over budget' : st === 'tight' ? 'Tight' : 'Within budget'}</span> ${b.budgetCheck.text}</p>` : ''}
+        ${isAI ? aiMeta(b.meta) : builtinNote('estimate')}
+      </section>
+      ${cats.map((c, i) => html`<section class="panel"><div class="row" style="justify-content:space-between"><h3><i class="cat-dot" style="background:${CAT_COL[i % CAT_COL.length]}"></i>${c.name}</h3><b class="num">${range(c.low, c.high)}</b></div>
+        <table class="cost-lines" style="margin-top:8px"><tbody>${c.lines.map(l => html`<tr><td>${l.label}${l.verified ? html` <span class="pill good" title="Price checked on the provider's site">Checked</span>` : ''}<span class="note">${l.basis || ''}${l.source ? html` ${urlChips([l.source])}` : ''}</span></td><td>${range(l.low, l.high)}</td></tr>`)}</tbody></table></section>`)}
+    </div>
+    <aside class="grid" style="gap:16px;align-content:start">
+      <section class="panel"><h3>By day</h3><p class="sub">Typical spend, including that night’s hotel.</p>
+        <div class="day-bars">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row" title="${d.note || ''}"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}</div></section>
+      ${b.savings?.length ? html`<section class="panel"><h3>Ways to save</h3><ul class="plain-list">${b.savings.map(x => html`<li>${x.tip}${x.saves ? html` <span class="pill good">${x.saves}</span>` : ''}</li>`)}</ul></section>` : ''}
+      ${b.forgotten?.length ? html`<section class="panel"><h3>Easy to forget</h3><ul class="plain-list">${b.forgotten.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
+      ${b.payment?.length ? html`<section class="panel"><h3>Paying in Norway</h3><ul class="plain-list">${b.payment.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
+      ${trip.costs.fx ? html`<p class="source">1 EUR = ${trip.costs.fx.nokPer.EUR?.toFixed(2)} NOK, 1 USD = ${trip.costs.fx.nokPer.USD?.toFixed(2)} NOK, 1 GBP = ${trip.costs.fx.nokPer.GBP?.toFixed(2)} NOK. Norges Bank, ${trip.costs.fx.date}.</p>` : ''}
+      ${sourceLinks(b.sources)}
+    </aside>
+  </div>`);
+}
+
+// ---- packing
+const PACKING = { feature: 'packing', tab: 'packing', title: 'AI packing list', text: 'The AI checks the forecast for each day, your activities and what tour operators lend, then writes a list that says why each thing is on it.', button: 'Make my list', again: 'Make a new list', working: 'Making your packing list', doneToast: 'Packing list ready', render: renderPacking };
+function renderPacking(el, p, isAI) {
+  const checked = trip.packing?.checked || {}; const extra = trip.packing?.extra || [];
+  const key = (c, i) => `${c}|${i}`;
+  const all = [...p.categories.flatMap(c => c.items.map(i => key(c.name, i.name))), ...extra.map(x => key('Own', x))];
+  const done = all.filter(k => checked[k]).length;
+  mount(el, html`<div class="dest-grid" style="margin-top:0">
+    <div class="grid" style="gap:16px">
+      <section class="panel"><div class="pack-head"><div><h3>Packing list</h3>${p.summary ? html`<p class="quiet" style="margin-top:4px">${p.summary}</p>` : ''}</div>
+        <div class="pack-progress"><b class="num" id="packCount">${done}/${all.length}</b><span class="quiet small">packed</span></div></div>
+        <div class="meter" style="margin-top:12px"><i id="packBar" style="left:0;width:${all.length ? done / all.length * 100 : 0}%;background:var(--moss)"></i></div>
+        ${isAI ? aiMeta(p.meta) : builtinNote('list')}</section>
+      ${p.categories.map(c => html`<section class="panel"><h3>${c.name}</h3><ul class="pack-list">${c.items.map(i => html`<li><label><input type="checkbox" data-pack="${key(c.name, i.name)}" ${checked[key(c.name, i.name)] ? raw('checked') : ''}><span><b>${i.name}</b>${i.qty && i.qty !== '—' ? html` <span class="qty">${i.qty}</span>` : ''}${i.essential ? html` <span class="pill info">Essential</span>` : ''}${i.why ? html`<span class="why">${i.why}</span>` : ''}</span></label></li>`)}</ul></section>`)}
+      <section class="panel"><h3>Your own items</h3>
+        <ul class="pack-list">${extra.map(x => html`<li><label><input type="checkbox" data-pack="${key('Own', x)}" ${checked[key('Own', x)] ? raw('checked') : ''}><span><b>${x}</b></span></label><button class="link-btn small" type="button" data-unpack="${x}">Remove</button></li>`)}</ul>
+        <form id="packAdd" class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="input" name="item" placeholder="Add something to bring" style="flex:1" maxlength="90"><button class="btn small" type="submit">${icon('plus')}Add</button></form></section>
+    </div>
+    <aside class="grid" style="gap:16px;align-content:start">
+      ${p.providedByOperators?.length ? html`<section class="panel"><h3>Lent by the operators</h3><ul class="plain-list">${p.providedByOperators.map(x => html`<li><b>${x.item}</b><span class="small quiet" style="display:block">${x.by}</span></li>`)}</ul></section>` : ''}
+      ${p.rentOrBuyThere?.length ? html`<section class="panel"><h3>Rent or buy there</h3><ul class="plain-list">${p.rentOrBuyThere.map(x => html`<li><b>${x.item}</b>${x.where ? html` <span class="quiet">· ${x.where}</span>` : ''}${x.why ? html`<span class="small quiet" style="display:block">${x.why}</span>` : ''}</li>`)}</ul></section>` : ''}
+      ${p.leaveAtHome?.length ? html`<section class="panel"><h3>Leave at home</h3><ul class="plain-list">${p.leaveAtHome.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
+      ${p.tips?.length ? html`<section class="panel"><h3>Tips</h3><ul class="plain-list">${p.tips.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
+      <button class="btn ghost" type="button" id="packPrint">${icon('print')}Print the list</button>
+      ${sourceLinks(p.sources)}
+    </aside>
+  </div>`);
+  const save = async body => { try { const r = await api(`/api/trips/${trip.id}/packing`, { method: 'PATCH', body }); trip.packing = r.packing; } catch (e) { toast(e.message, 'bad'); } };
+  $$('[data-pack]', el).forEach(cb => cb.addEventListener('change', async () => {
+    trip.packing = trip.packing || { checked: {}, extra: [] }; trip.packing.checked[cb.dataset.pack] = cb.checked;
+    const n = $$('[data-pack]', el).filter(x => x.checked).length, t = $$('[data-pack]', el).length;
+    $('#packCount').textContent = `${n}/${t}`; $('#packBar').style.width = `${t ? n / t * 100 : 0}%`;
+    await save({ checked: { [cb.dataset.pack]: cb.checked } });
+  }));
+  $('#packAdd').addEventListener('submit', async e => { e.preventDefault(); const v = e.target.item.value.trim(); if (!v) return; await save({ add: v }); renderPacking(el, p, isAI); });
+  $$('[data-unpack]', el).forEach(b => b.addEventListener('click', async () => { await save({ remove: b.dataset.unpack }); renderPacking(el, p, isAI); }));
+  $('#packPrint').addEventListener('click', () => { document.body.classList.add('print-pack'); window.print(); setTimeout(() => document.body.classList.remove('print-pack'), 500); });
 }
 
 // ------------------------------------------------------------ hotels

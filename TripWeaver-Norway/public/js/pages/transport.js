@@ -2,6 +2,7 @@
 import { api } from '../api.js';
 import { html, mount, $, $$, isoToLocalHHMM, dur, today, addDays, debounce, errorBox, fmtDate } from '../ui.js';
 import { icon } from '../icons.js';
+import { loadLocation, distanceKm } from '../location.js';
 import { createMap } from '../map.js';
 
 const MODE = { rail: 'Train', bus: 'Bus', coach: 'Coach', water: 'Boat', air: 'Flight', tram: 'Tram', metro: 'Metro', foot: 'Walk' };
@@ -36,8 +37,12 @@ function autocomplete(input, onPick) {
 }
 
 export async function render(main, params, query) {
-  let from = { name: 'Oslo S', lat: 59.9111, lon: 10.7528 };
+  // journeys start where trips start (your location or the place you set), when that is in Norway
+  const here = await loadLocation().then(r => r.location).catch(() => null);
+  let from = query.get('flat') ? { name: query.get('from'), lat: +query.get('flat'), lon: +query.get('flon') }
+    : here && !here.abroad ? { name: here.name, lat: here.lat, lon: here.lon } : { name: 'Oslo S', lat: 59.9111, lon: 10.7528 };
   let to = query.get('tlat') ? { name: query.get('to'), lat: +query.get('tlat'), lon: +query.get('tlon') } : { name: 'Bergen stasjon', lat: 60.3904, lon: 5.3330 };
+  if (!query.get('tlat') && distanceKm(from, to) < 40) to = { name: 'Oslo S', lat: 59.9111, lon: 10.7528 };
   mount(main, html`<div class="page">
     <div class="page-head"><div><h1 style="font-size:40px">Getting around</h1><p>Trains, buses, boats and domestic flights from Entur, Norway’s national journey planner, and driving routes with ferry crossings flagged.</p></div></div>
     <form class="panel od" id="tform" style="margin-bottom:20px">

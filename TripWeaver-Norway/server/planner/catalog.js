@@ -156,6 +156,39 @@ const A = [
 
 const byId = Object.fromEntries(A.map(a => [a.id, a]));
 
+// ---- activities the AI adds when the catalogue has no fitting type (a festival, a cooking class,
+// a named kayak operator's tour). Stored in the trip spec and registered again on load.
+const ICONS = new Set(['hike', 'boat', 'ship', 'kayak', 'museum', 'music', 'dinner', 'lunch', 'cafe', 'bar', 'sauna', 'spa', 'swim', 'dive', 'ski', 'snow', 'reindeer', 'husky', 'whale', 'aurora', 'snowmobile', 'crab', 'city', 'cablecar', 'church', 'binoculars', 'igloo', 'beach', 'golf', 'zoo', 'bike', 'climb', 'raft', 'glacier', 'glass', 'bag', 'fish', 'train', 'bus', 'car', 'walk', 'sun', 'moon', 'ticket', 'sparkle', 'globe', 'camera', 'star']);
+const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function register(c) {
+  if (!c) return null;
+  const label = String(c.label || '').trim().slice(0, 70);
+  const raw = String(c.type || c.id || '').toLowerCase();
+  const id = /^x-[a-z0-9-]{2,50}$/.test(raw) ? raw : `x-${label.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40)}`;
+  if (!label || id === 'x-') return null;
+  if (byId[id] && !byId[id].custom) return byId[id];
+  const kind = ['day', 'evening', 'night'].includes(c.kind) ? c.kind : 'day';
+  const minutes = Math.max(20, Math.min(720, Math.round(Number(c.minutes) || 120)));
+  const def = kind === 'night' ? [H(18.5), H(25.5)] : kind === 'evening' ? [H(17), H(23.5)] : [H(8), H(20)];
+  const w = Array.isArray(c.window) && c.window.length === 2 && c.window.every(v => Number.isFinite(Number(v))) && Number(c.window[1]) > Number(c.window[0]) ? c.window.map(Number) : def;
+  const prefer = ['sun', 'dry', 'clear-night'].includes(c.weather?.prefer) ? c.weather.prefer : null;
+  const months = Array.isArray(c.months) && c.months.length ? c.months.map(Number).filter(m => m >= 1 && m <= 12) : ALL;
+  const price = Array.isArray(c.price) && c.price.length === 2 ? c.price.map(v => Math.max(0, Math.round(Number(v) || 0))) : [0, 0];
+  const a = {
+    id, label, icon: ICONS.has(c.icon) ? c.icon : 'sparkle', re: new RegExp(escRe(label), 'i'), kind, minutes,
+    window: [Math.max(0, w[0]), Math.min(H(27), Math.max(w[1], w[0] + minutes))],
+    light: ['required', 'preferred', 'none', 'dark', 'midnight-sun'].includes(c.light) ? c.light : 'none',
+    weather: { prefer, sensitive: Math.max(0, Math.min(1, Number(c.weather?.sensitive ?? (prefer ? 0.6 : 0.2)))), ...(Number(c.weather?.windMax) > 0 ? { windMax: Number(c.weather.windMax) } : {}) },
+    months: months.length ? months : ALL, place: [], tourQuery: String(c.tourQuery || label).slice(0, 80), price: [Math.min(price[0], price[1]), Math.max(price[0], price[1])],
+    book: ['website', 'tour', 'none'].includes(c.book) ? c.book : 'website', intensity: Math.max(0, Math.min(3, Math.round(Number(c.intensity) || 1))),
+    indoor: !!c.indoor, tip: c.tip ? String(c.tip).slice(0, 240) : undefined, custom: true
+  };
+  byId[id] = a;
+  return a;
+}
+function registerAll(list) { return (Array.isArray(list) ? list : []).map(register).filter(Boolean); }
+function customSpec(a) { return { type: a.id, label: a.label, icon: a.icon, kind: a.kind, minutes: a.minutes, window: a.window, light: a.light, weather: a.weather, months: a.months, price: a.price, book: a.book, intensity: a.intensity, indoor: a.indoor, tip: a.tip, tourQuery: a.tourQuery }; }
+
 // Which month/destination combinations work. Returns { ok, reason, alt }.
 function seasonCheck(act, dest, month) {
   if (act.where) {
@@ -189,4 +222,4 @@ function monthsText(ms) {
   return runs.map(([a, b]) => a === b ? MONTH_ABBR[a - 1] : `${MONTH_ABBR[a - 1]}–${MONTH_ABBR[b - 1]}`).join(' and ');
 }
 
-module.exports = { ACTIVITIES: A, byId, seasonCheck, monthsText };
+module.exports = { ACTIVITIES: A, byId, seasonCheck, monthsText, register, registerAll, customSpec, ICONS };

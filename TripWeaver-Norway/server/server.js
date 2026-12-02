@@ -32,9 +32,15 @@ const D = require('./planner/destinations');
 const engine = require('./planner/engine');
 const store = require('./planner/store');
 const B = require('./planner/booking');
+const origin = require('./planner/origin');
 const { hotelNightRange } = require('./planner/costs');
+const aiCfg = require('./ai/config');
+const aiUsage = require('./ai/usage');
+const aiSearch = require('./ai/search');
+const features = require('./ai/features');
+const builtin = require('./ai/builtin');
 
-const VERSION = '1.0.0';
+const VERSION = '1.2.0';
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
 const IMG_CACHE = path.join(ROOT, 'data', 'cache', 'img');
@@ -141,8 +147,16 @@ route('GET', '/api/settings', async (req, res) => ok(res, settings.publicView())
 route('POST', '/api/settings', async (req, res) => {
   const b = await readBody(req);
   const patch = {};
-  if (b.ai) patch.ai = { provider: ['none', 'anthropic', 'openai', 'compatible'].includes(b.ai.provider) ? b.ai.provider : 'none', model: String(b.ai.model || '').slice(0, 80), baseUrl: String(b.ai.baseUrl || '').slice(0, 200) };
-  if (b.keys) { patch.keys = {}; for (const k of ['anthropic', 'openai', 'compatible', 'googleMaps', 'serpapi']) if (typeof b.keys[k] === 'string') patch.keys[k] = b.keys[k].trim(); }
+  if (b.ai) {
+    patch.ai = {};
+    if (b.ai.provider !== undefined) patch.ai.provider = ['none', 'anthropic', 'openai', 'xai', 'compatible'].includes(b.ai.provider) ? b.ai.provider : 'none';
+    if (b.ai.model !== undefined) patch.ai.model = String(b.ai.model || '').slice(0, 80);
+    if (b.ai.baseUrl !== undefined) patch.ai.baseUrl = String(b.ai.baseUrl || '').slice(0, 200);
+    if (b.ai.webSearch !== undefined) patch.ai.webSearch = b.ai.webSearch === 'off' ? 'off' : 'on';
+    if (b.ai.depth !== undefined) patch.ai.depth = ['light', 'standard', 'deep'].includes(b.ai.depth) ? b.ai.depth : 'standard';
+    if (b.ai.searchBackend !== undefined) patch.ai.searchBackend = ['auto', 'tavily', 'brave', 'serpapi'].includes(b.ai.searchBackend) ? b.ai.searchBackend : 'auto';
+  }
+  if (b.keys) { patch.keys = {}; for (const k of ['anthropic', 'openai', 'xai', 'compatible', 'googleMaps', 'serpapi', 'tavily', 'brave']) if (typeof b.keys[k] === 'string') patch.keys[k] = b.keys[k].trim(); }
   if (b.prefs) patch.prefs = { homeCity: D.byId[b.prefs.homeCity] ? b.prefs.homeCity : undefined, currency: /^[A-Z]{3}$/.test(b.prefs.currency || '') ? b.prefs.currency : undefined, contactEmail: typeof b.prefs.contactEmail === 'string' ? b.prefs.contactEmail.slice(0, 120) : undefined, mapStyle: ['auto', 'osm', 'google'].includes(b.prefs.mapStyle) ? b.prefs.mapStyle : undefined };
   settings.save(JSON.parse(JSON.stringify(patch)));
   ok(res, settings.publicView());
@@ -150,7 +164,8 @@ route('POST', '/api/settings', async (req, res) => {
 route('POST', '/api/settings/test', async (req, res) => {
   const { service } = await readBody(req);
   try {
-    const r = service === 'ai' ? await llm.test() : service === 'google' ? await google.test() : service === 'serpapi' ? await serpapi.test() : null;
+    const r = service === 'ai' ? await llm.test() : service === 'google' ? await google.test() : service === 'serpapi' ? await serpapi.test()
+      : service === 'search' ? await (async () => { const x = await aiSearch.search('Fløibanen opening hours', { max: 3 }); return { ok: x.results.length > 0, detail: `${x.source} found ${x.results.length} results, for example ${x.results[0]?.title || '—'}` }; })() : null;
     if (!r) return fail(res, 400, 'Unknown service');
     ok(res, r);
   } catch (e) { ok(res, { ok: false, detail: e.message }); }
@@ -229,6 +244,29 @@ route('GET', '/api/geocode', async (req, res, q) => {
   try { ok(res, { results: await entur.geocode(text, { size: 8 }) }); }
   catch { ok(res, { results: await osm.nominatimSearch(text, 5) }); }
 });
+// ---- location: where trips start (the device's position, a place the user set, or the home city) ----
+route('GET', '/api/location', async (req, res) => ok(res, { location: origin.describe(origin.current()), saved: !!origin.saved(), home: origin.home() }));
+route('POST', '/api/location', async (req, res) => {
+  const b = await readBody(req);
+  let l;
+  try { l = await origin.complete(b); } catch (e) { return fail(res, 400, e.message); }
+  if (b.preview) return ok(res, { location: origin.describe(l) });
+  origin.save(l);
+  ok(res, { location: origin.describe(l), saved: true });
+});
+route('DELETE', '/api/location', async (req, res) => { origin.clear(); ok(res, { location: origin.describe(origin.current()), saved: false }); });
+route('GET', '/api/location/search', async (req, res, q) => {
+  const text = (q.get('q') || '').trim().slice(0, 120);
+  if (text.length < 2) return ok(res, { results: [] });
+  ok(res, { results: await origin.search(text, { world: q.get('world') === '1' }) });
+});
+route('GET', '/api/location/approx', async (req, res) => {
+  let a;
+  try { a = await origin.approximate(); } catch (e) { return fail(res, 502, `Could not estimate where you are: ${e.message}`); }
+  const l = await origin.complete({ lat: a.lat, lon: a.lon, source: 'approx', accuracy: a.accuracy, country: a.country });
+  if (!a.city) { l.name = a.region || a.countryName || l.name; l.label = [a.region, a.countryName].filter(Boolean).join(', ') || l.label; }
+  ok(res, { location: origin.describe(l), via: a.via, cityKnown: !!a.city });
+});
 route('GET', '/api/route', async (req, res, q) => {
   const from = latlon(q.get('from')), to = latlon(q.get('to'));
   if (!from || !to) return fail(res, 400, 'from and to are required as lat,lon');
@@ -301,10 +339,12 @@ route('POST', '/api/plan', async (req, res) => {
     startDate: /^\d{4}-\d{2}-\d{2}$/.test(b.form?.startDate || '') ? b.form.startDate : undefined,
     days: num(b.form?.days) || undefined, travelers: num(b.form?.travelers) || undefined,
     budget: num(b.form?.budget) || undefined, currency: /^[A-Z]{3}$/.test(b.form?.currency || '') ? b.form.currency : undefined,
-    origin: D.byId[b.form?.origin] ? b.form.origin : undefined
+    origin: D.byId[b.form?.origin] ? b.form.origin : undefined,
+    from: origin.clean(b.form?.from) || undefined
   };
-  const jobId = startJob(emit => engine.plan({ text, form }, emit).then(t => ({ tripId: t.id })));
-  ok(res, { jobId });
+  const research = !!b.research && llm.available();
+  const jobId = startJob(emit => engine.plan({ text, form, research }, emit).then(t => ({ tripId: t.id })));
+  ok(res, { jobId, research });
 });
 route('GET', '/api/jobs/:id/events', async (req, res, q, p) => streamJob(req, res, p.id));
 route('GET', '/api/trips', async (req, res) => ok(res, { trips: store.list() }));
@@ -317,7 +357,90 @@ route('POST', '/api/trips/:id/refine', async (req, res, q, p) => {
   if (!store.load(p.id)) return fail(res, 404, 'Trip not found');
   const ops = Array.isArray(b.ops) ? b.ops : null;
   // suggestion buttons send ready-made operations
-  const jobId = startJob(emit => engine.refineTrip(p.id, message, emit, ops).then(r => ({ tripId: r.trip.id, changes: r.changes, reply: r.reply })));
+  const jobId = startJob(emit => engine.refineTrip(p.id, message, emit, ops).then(r => ({ tripId: r.trip.id, changes: r.changes, reply: r.reply, answered: !!r.answered })));
+  ok(res, { jobId });
+});
+route('POST', '/api/trips/:id/improve', async (req, res, q, p) => {
+  if (!store.load(p.id)) return fail(res, 404, 'Trip not found');
+  if (!llm.available()) return fail(res, 400, 'Add an AI model in Settings to use this.');
+  const jobId = startJob(emit => engine.improveTrip(p.id, emit).then(r => ({ tripId: r.trip.id, changes: r.changes, reply: r.reply })));
+  ok(res, { jobId });
+});
+
+// ---- AI features on a trip: guide, weather briefing, budget, packing list
+const TRIP_AI = { guide: features.guide, weather: features.weather, budget: features.budget, packing: features.packing };
+const BUILTIN = { guide: builtin.guideBuiltin, weather: builtin.weatherBuiltin, budget: builtin.budgetBuiltin, packing: builtin.packingBuiltin };
+route('POST', '/api/trips/:id/ai/:feature', async (req, res, q, p) => {
+  const run = TRIP_AI[p.feature]; if (!run) return fail(res, 404, 'Unknown feature');
+  const t = store.load(p.id); if (!t) return fail(res, 404, 'Trip not found');
+  if (!llm.available()) return fail(res, 400, 'Add an AI model in Settings to use this.');
+  const jobId = startJob(async emit => {
+    emit('step', { id: 'start', label: { guide: 'Writing your guide', weather: 'Preparing the weather briefing', budget: 'Researching prices', packing: 'Making your packing list' }[p.feature], detail: llm.describe().label });
+    const out = await run(t, emit);
+    const fresh = store.load(p.id) || t; // the trip may have been edited meanwhile
+    fresh.ai = { ...(fresh.ai || {}), [p.feature]: { ...out.data, meta: out.meta, tripVersion: fresh.version, stale: false } };
+    store.save(fresh);
+    emit('done', { tripId: fresh.id });
+    return { tripId: fresh.id, feature: p.feature };
+  });
+  ok(res, { jobId });
+});
+route('GET', '/api/trips/:id/builtin/:feature', async (req, res, q, p) => {
+  const make = BUILTIN[p.feature]; if (!make) return fail(res, 404, 'Unknown feature');
+  const t = store.load(p.id); if (!t) return fail(res, 404, 'Trip not found');
+  ok(res, make(t));
+});
+route('PATCH', '/api/trips/:id/packing', async (req, res, q, p) => {
+  const b = await readBody(req);
+  const t = store.load(p.id); if (!t) return fail(res, 404, 'Trip not found');
+  t.packing = t.packing || { checked: {}, extra: [] };
+  if (b.checked && typeof b.checked === 'object') for (const [k, v] of Object.entries(b.checked).slice(0, 400)) { const key = String(k).slice(0, 120); if (v) t.packing.checked[key] = true; else delete t.packing.checked[key]; }
+  if (typeof b.add === 'string' && b.add.trim()) t.packing.extra = [...(t.packing.extra || []), b.add.trim().slice(0, 90)].slice(0, 60);
+  if (typeof b.remove === 'string') t.packing.extra = (t.packing.extra || []).filter(x => x !== b.remove);
+  store.save(t);
+  ok(res, { packing: t.packing });
+});
+
+// ---- AI status, usage, and AI tasks outside a trip
+route('GET', '/api/ai/status', async (req, res) => ok(res, { ...aiCfg.describe(), research: aiCfg.research(), capabilities: aiCfg.capabilities(), searchFallback: aiSearch.describe(), usage: aiUsage.summary() }));
+route('GET', '/api/ai/usage', async (req, res) => ok(res, aiUsage.summary()));
+route('POST', '/api/ai/usage/reset', async (req, res) => ok(res, aiUsage.reset()));
+
+const AI_DIR = path.join(ROOT, 'data', 'ai');
+const destGuideFile = (id, month) => path.join(AI_DIR, `destination-${id.replace(/[^a-z0-9-]/g, '')}-${month}.json`);
+route('GET', '/api/ai/destination/:id', async (req, res, q, p) => {
+  const d = D.byId[p.id]; if (!d) return fail(res, 404, 'Unknown destination');
+  const month = /^\d{4}-\d{2}$/.test(q.get('month') || '') ? q.get('month') : U.osloDate().slice(0, 7);
+  try { ok(res, JSON.parse(fs.readFileSync(destGuideFile(d.id, month), 'utf8'))); } catch { ok(res, { none: true, month }); }
+});
+route('POST', '/api/ai/destination/:id', async (req, res, q, p) => {
+  const d = D.byId[p.id]; if (!d) return fail(res, 404, 'Unknown destination');
+  if (!llm.available()) return fail(res, 400, 'Add an AI model in Settings to use this.');
+  const b = await readBody(req);
+  const month = /^\d{4}-\d{2}$/.test(b.month || '') ? b.month : U.osloDate().slice(0, 7);
+  const jobId = startJob(async emit => {
+    emit('step', { id: 'start', label: `Writing an insider guide to ${d.name}`, detail: llm.describe().label });
+    const out = await features.destinationGuide(d, month, emit);
+    const doc = { ...out.data, month, meta: out.meta };
+    fs.mkdirSync(AI_DIR, { recursive: true }); fs.writeFileSync(destGuideFile(d.id, month), JSON.stringify(doc));
+    return { ok: true };
+  });
+  ok(res, { jobId });
+});
+route('POST', '/api/ai/weather', async (req, res) => {
+  if (!llm.available()) return fail(res, 400, 'Add an AI model in Settings to use this.');
+  const b = await readBody(req);
+  let place = null;
+  if (D.byId[b.dest]) { const d = D.byId[b.dest]; place = { name: d.name, lat: d.lat, lon: d.lon }; }
+  else if (Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lon)) && inNorwayish({ lat: Number(b.lat), lon: Number(b.lon) })) place = { name: String(b.name || 'Selected place').slice(0, 60), lat: Number(b.lat), lon: Number(b.lon) };
+  if (!place) return fail(res, 400, 'Choose a place in Norway');
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from || '') && b.from >= U.osloDate() ? b.from : U.osloDate();
+  const days = U.clamp(num(b.days, 3), 1, 10);
+  const jobId = startJob(async emit => {
+    emit('step', { id: 'start', label: `Weather briefing for ${place.name}`, detail: llm.describe().label });
+    const out = await features.placeWeather({ ...place, from, days, plans: String(b.plans || '').slice(0, 300) || null }, emit);
+    return { ...out.data, meta: out.meta };
+  });
   ok(res, { jobId });
 });
 route('PATCH', '/api/trips/:id/bookings', async (req, res, q, p) => {
