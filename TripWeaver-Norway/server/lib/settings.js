@@ -8,10 +8,12 @@ const ROOT = path.join(__dirname, '..', '..');
 const FILE = path.join(ROOT, 'config', 'settings.json');
 
 const DEFAULTS = {
-  ai: { provider: 'none', model: '', baseUrl: 'http://localhost:1234/v1', apiKey: '' },
-  keys: { anthropic: '', openai: '', compatible: '', googleMaps: '', serpapi: '' },
+  // webSearch: let the AI search the web and read pages; depth: how much research one task may do
+  ai: { provider: 'none', model: '', baseUrl: 'http://localhost:1234/v1', apiKey: '', webSearch: 'on', depth: 'standard', searchBackend: 'auto' },
+  keys: { anthropic: '', openai: '', xai: '', compatible: '', googleMaps: '', serpapi: '', tavily: '', brave: '' },
   prefs: {
-    homeCity: 'oslo',          // where trips start and end
+    homeCity: 'oslo',          // where trips start and end when no location is set
+    location: null,            // { name, label, lat, lon, country, source: device|approx|custom, accuracy, at }
     currency: 'NOK',           // display currency for totals (NOK always shown too)
     contactEmail: '',          // added to the User-Agent sent to MET Norway / Wikimedia, as they ask
     mapStyle: 'auto'           // auto | osm | google
@@ -21,6 +23,9 @@ const DEFAULTS = {
 const ENV_MAP = {
   'keys.anthropic': 'ANTHROPIC_API_KEY',
   'keys.openai': 'OPENAI_API_KEY',
+  'keys.xai': 'XAI_API_KEY',
+  'keys.tavily': 'TAVILY_API_KEY',
+  'keys.brave': 'BRAVE_SEARCH_API_KEY',
   'keys.compatible': 'LOCAL_LLM_API_KEY',
   'keys.googleMaps': 'GOOGLE_MAPS_API_KEY',
   'keys.serpapi': 'SERPAPI_API_KEY',
@@ -43,10 +48,12 @@ function loadDotEnv() {
 }
 loadDotEnv();
 
+// Values under these keys are replaced whole, never merged (a new location must not keep fields of the old one).
+const REPLACE = new Set(['location']);
 function deepMerge(base, over) {
   const out = Array.isArray(base) ? [...base] : { ...base };
   for (const [k, v] of Object.entries(over || {})) {
-    if (v && typeof v === 'object' && !Array.isArray(v) && typeof base[k] === 'object') out[k] = deepMerge(base[k], v);
+    if (v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object' && !REPLACE.has(k)) out[k] = deepMerge(base[k], v);
     else if (v !== undefined) out[k] = v;
   }
   return out;
@@ -71,6 +78,7 @@ function get() {
   if (s.ai.provider === 'none') {
     if (s.keys.anthropic) s.ai.provider = 'anthropic';
     else if (s.keys.openai) s.ai.provider = 'openai';
+    else if (s.keys.xai) s.ai.provider = 'xai';
   }
   return s;
 }
@@ -93,7 +101,7 @@ function mask(v) {
 function publicView() {
   const s = get();
   return {
-    ai: { provider: s.ai.provider, model: s.ai.model, baseUrl: s.ai.baseUrl },
+    ai: { provider: s.ai.provider, model: s.ai.model, baseUrl: s.ai.baseUrl, webSearch: s.ai.webSearch, depth: s.ai.depth, searchBackend: s.ai.searchBackend },
     keys: Object.fromEntries(Object.entries(s.keys).map(([k, v]) => [k, { set: !!v, masked: mask(v) }])),
     prefs: s.prefs,
     // The Google Maps JavaScript key has to reach the browser to draw a Google map.

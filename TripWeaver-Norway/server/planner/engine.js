@@ -10,6 +10,9 @@ const { DESTINATIONS, byId: DEST } = require('./destinations');
 const { ACTIVITIES, byId: ACT } = require('./catalog');
 const refine = require('./refine');
 const store = require('./store');
+const { registerSpec } = require('./custom');
+const features = require('../ai/features');
+const originMod = require('./origin');
 
 // ---------- AI prompts ------------------------------------------------------------
 function specPrompt(text, form, today) {
@@ -24,8 +27,9 @@ Rules:
 - Separate hard requirements (fixed days, "must") from soft wishes (weather, "prefer").
 - weekday uses 0 = Monday ... 6 = Sunday. dayNumber is 1-based within the trip. Times are minutes after midnight.
 - Do not invent dates, budgets or traveller counts that the user did not give; use the form values instead.
+- The traveller starts from form.from (where they are, or a place they set). Set "origin" only when the text names another starting point ("from Bergen"). When the text asks for somewhere near, close, or within some hours, choose destinations that are quick to reach from the start; short trips also favour closer places.
 Schema:
-{"destinations":[{"id":"tromso","nights":3}],"startDate":"YYYY-MM-DD","days":5,"travelers":2,"budget":{"amount":2000,"currency":"EUR"}|null,
+{"origin":"Bergen"|null,"destinations":[{"id":"tromso","nights":3}],"startDate":"YYYY-MM-DD","days":5,"travelers":2,"budget":{"amount":2000,"currency":"EUR"}|null,
  "prefs":{"wakeAfter":540|null,"earliest":540|null,"pace":"relaxed|balanced|packed","crowd":"avoid"|null,"hotelTier":"budget|comfort|upscale","stay":"hotel|cabin","transport":"any|car|public","outdoorSeating":true|false,"diet":"vegetarian|vegan"|null,"accessible":false,"family":false,"fitness":"easy|normal|hard"},
  "activities":[{"type":"scuba-diving","label":"Scuba dive","dest":"bergen"|null,"named":null,"constraints":{"weekday":2,"dayNumber":null,"weather":"sun|dry"|null,"timeOfDay":"morning|afternoon|evening"|null,"order":"first|last"|null,"repeat":false,"hard":true},"cuisine":["italian"],"wine":false}],
  "notes":["short notes for the user about assumptions"]}
@@ -40,13 +44,14 @@ Request: """${text}"""`
 
 async function aiSpec(text, form, today) {
   const p = specPrompt(text, form, today);
-  const raw = await llm.completeJSON({ system: p.system, user: p.user, maxTokens: 2500 });
+  const raw = await llm.completeJSON({ feature: 'read-request', system: p.system, user: p.user, maxTokens: 2500 });
   const builtIn = parseRequest(text, form, today);
   // fill gaps from the built-in parser so a terse model answer still works
   const merged = {
     ...builtIn, ...raw,
     request: text,
     prefs: { ...builtIn.prefs, ...(raw.prefs || {}) },
+    origin: raw.origin || builtIn.origin || null, from: builtIn.from || null,
     // keep the AI's reading, but carry over places the built-in parser recognised by name
     activities: Array.isArray(raw.activities) && raw.activities.length
       ? raw.activities.map(a => a && !a.named ? { ...a, named: builtIn.activities.find(b => b.type === a.type && b.named)?.named || null } : a)
@@ -69,6 +74,7 @@ async function aiNarrate(trip) {
     issues: trip.issues.map(i => i.title + ': ' + i.text), estimate: trip.costs.total, budget: trip.costs.budget
   };
   const raw = await llm.completeJSON({
+    feature: 'write-up',
     system: 'You write short, plain-English copy for a Norway trip plan. Use only facts in the data: never add venues, prices, times or claims. Reply with JSON only: {"title": "max 6 words", "summary": "2 sentences", "days": [{"index": 0, "title": "max 6 words", "note": "one practical sentence"}], "tips": ["up to 3 practical tips"]}',
     user: JSON.stringify(compact), maxTokens: 1500
   });
@@ -146,72 +152,79 @@ function specSummary(spec) {
   return {
     destinations: spec.destinations.map(d => DEST[d.id]?.name), reason: spec.destinationReason, startDate: spec.startDate, endDate: spec.endDate,
     days: spec.days, travelers: spec.travelers, budget: spec.budget, prefs: spec.prefs,
-    activities: spec.activities.map(a => ({ label: a.label, constraints: a.constraints })), notes: spec.notes, parsedBy: spec.parsedBy
+    activities: spec.activities.map(a => ({ label: a.label, constraints: a.constraints })), notes: spec.notes, parsedBy: spec.parsedBy,
+    from: typeof spec.origin === 'string' && spec.origin && !DEST[spec.origin] ? { name: spec.origin, source: 'request' } : (({ name, source }) => ({ name, source }))(originMod.resolveSync(spec))
   };
 }
 
 // ---------- public API --------------------------------------------------------------
-async function plan({ text, form = {} }, emit = () => {}) {
+// Research mode: the AI searches, reads pages and checks data, then writes a richer spec
+// (any place in Norway, custom activities, verified venues, events at fixed times).
+async function researchedSpec(text, form, today, emit) {
+  emit('step', { id: 'research', label: 'Researching your trip', detail: `${llm.describe().label}${llm.describe().webSearch ? ', with web search' : ''}` });
+  const { raw, research } = await features.researchSpec(text, form, today, emit);
+  const builtIn = parseRequest(text, form, today);
+  registerSpec(raw);
+  const merged = {
+    ...builtIn, ...raw, request: text, prefs: { ...builtIn.prefs, ...(raw.prefs || {}) },
+    origin: raw.origin || builtIn.origin || null, from: builtIn.from || null,
+    activities: raw.activities?.length ? raw.activities : builtIn.activities,
+    destinations: raw.destinations?.length ? raw.destinations : builtIn.destinations,
+    notes: [...(raw.notes || [])], destinationReason: raw.destinations?.length ? 'ai' : builtIn.destinationReason,
+    parsedBy: `${llm.describe().label} (researched)`
+  };
+  for (const k of ['wakeAfter', 'earliest', 'diet', 'crowd']) if (merged.prefs[k] == null) delete merged.prefs[k];
+  return { spec: normalizeSpec(merged), research };
+}
+
+async function plan({ text, form = {}, research = false }, emit = () => {}) {
   const today = U.osloDate();
-  emit('step', { id: 'read', label: 'Reading your request', detail: llm.available() ? llm.describe().label : 'Built-in planner' });
-  let spec;
-  if (llm.available()) {
+  const ai = llm.available();
+  emit('step', { id: 'read', label: research && ai ? 'Reading your request' : 'Reading your request', detail: ai ? llm.describe().label : 'Built-in planner' });
+  let spec, findings = null;
+  if (ai && research) {
+    try { ({ spec, research: findings } = await researchedSpec(text, form, today, emit)); }
+    catch (e) { emit('warn', { label: 'AI research failed, so the plan uses a quick read of your request instead', detail: e.message }); }
+  }
+  if (!spec && ai) {
     try { spec = await aiSpec(text, form, today); }
-    catch (e) { emit('warn', { label: 'The AI model could not be reached, so the built-in planner took over', detail: e.message }); spec = parseRequest(text, form, today); }
-  } else spec = parseRequest(text, form, today);
+    catch (e) { emit('warn', { label: 'The AI model could not be reached, so the built-in planner took over', detail: e.message }); }
+  }
+  if (!spec) spec = parseRequest(text, form, today);
   emit('spec', specSummary(spec));
   const ctx = await gather(spec, emit);
   emit('step', { id: 'schedule', label: 'Arranging the days', detail: 'Fixed days first, then weather, daylight, travel time and pace' });
   const res = schedule(ctx);
-  const trip = assemble(spec, ctx, res, null);
-  emit('step', { id: 'explain', label: 'Writing up the plan', detail: llm.available() ? llm.describe().label : 'Built-in planner' });
+  let trip = assemble(spec, ctx, res, null);
+  if (findings) trip.ai = { research: findings };
+  emit('step', { id: 'explain', label: 'Writing up the plan', detail: ai ? llm.describe().label : 'Built-in planner' });
   templateNarrate(trip);
-  if (llm.available()) { try { await aiNarrate(trip); } catch (e) { emit('warn', { label: 'AI summary skipped', detail: e.message }); } }
+  if (ai) { try { await aiNarrate(trip); } catch (e) { emit('warn', { label: 'AI summary skipped', detail: e.message }); } }
+  // research mode: let the AI look over the finished schedule once and fix what it can
+  if (ai && research) {
+    try {
+      emit('step', { id: 'review', label: 'Checking the plan', detail: 'The AI looks over the days, weather fit and issues' });
+      const rv = await features.review(trip, emit);
+      if (rv.ops.length) {
+        const out = await replan(trip, rv.ops, emit, { by: 'ai', fresh: true });
+        trip = out.trip;
+        trip.ai = { ...(trip.ai || {}), research: findings, review: { notes: rv.notes, changes: out.changes, meta: rv.meta } };
+      } else if (findings) trip.ai.review = { notes: rv.notes.length ? rv.notes : ['The plan looked good; nothing changed.'], changes: [], meta: rv.meta };
+    } catch (e) { emit('warn', { label: 'Plan check skipped', detail: e.message }); }
+  }
   store.save(trip);
   emit('done', { tripId: trip.id });
   return trip;
 }
 
-async function refineTrip(tripId, message, emit = () => {}, presetOps = null) {
-  const prev = store.load(tripId);
-  if (!prev) throw new Error('Trip not found');
-  emit('step', { id: 'read', label: 'Reading your change', detail: llm.available() ? llm.describe().label : 'Built-in planner' });
-  let ops = Array.isArray(presetOps) ? presetOps : [], reply = null;
-  if (!ops.length && llm.available()) {
-    try {
-      const out = await llm.completeJSON({
-        system: `You edit an existing Norway trip. Reply with JSON only: {"ops":[...],"reply":"one or two sentences"}.
-Allowed ops:
-{"op":"move","key":"<activity key>","day":<0-based day index>|"sunniest"|"driest","weekday":0-6,"timeOfDay":"morning|afternoon|evening"}
-{"op":"remove","key":"..."} {"op":"replace","key":"...","with":"<activity type id>"}
-{"op":"add","type":"<activity type id>","label":"user's words","day":<index>,"weekday":0-6,"timeOfDay":"..."}
-{"op":"set","field":"wakeAfter|earliest","value":<minutes after midnight>} {"op":"set","field":"pace","value":"relaxed|balanced|packed"} {"op":"set","field":"transport","value":"car|public|any"}
-{"op":"hotel","tier":"cheaper|nicer|budget|comfort|upscale"} {"op":"days","delta":1} {"op":"dates","startDate":"YYYY-MM-DD"} {"op":"budget","amount":20000,"currency":"NOK"} {"op":"travelers","value":3}
-{"op":"add-destination","dest":"<destination id>","nights":2} {"op":"remove-destination","dest":"<id>"}
-Change only what the user asked for. Activity type ids: ${ACTIVITIES.map(a => a.id).join(', ')}. Destination ids: ${DESTINATIONS.map(d => d.id).join(', ')}.`,
-        user: JSON.stringify({
-          message, days: prev.days.map(d => ({ index: d.index, weekday: d.weekday, date: d.date, place: d.destName })),
-          activities: prev.spec.activities.map(a => ({ key: a.key, type: a.type, label: a.label, constraints: a.constraints })),
-          prefs: prev.spec.prefs, hotels: prev.stays.map(s => s.hotel?.name)
-        }), maxTokens: 1200
-      });
-      ops = Array.isArray(out.ops) ? out.ops : []; reply = out.reply || null;
-    } catch (e) { emit('warn', { label: 'The AI model could not be reached, so the built-in planner took over', detail: e.message }); }
-  }
-  if (!ops.length) ops = refine.parseOps(message, prev);
-  if (!ops.length) {
-    const msg = 'I could not tell what to change. Try for example: "move the hike to the sunniest day", "add a museum on Friday", "cheaper hotel" or "nothing before 9".';
-    prev.chat = [...(prev.chat || []), { role: 'user', text: message, at: new Date().toISOString() }, { role: 'assistant', text: msg, at: new Date().toISOString() }];
-    store.save(prev);
-    return { trip: prev, changes: [], reply: msg, ops: [] };
-  }
-  emit('ops', { ops });
-  // first pass for "sunniest day" style targets needs the current weather per day
-  const bestDay = (act, kind, next = prev.spec) => {
+// "Sunniest day" style targets: the best day by weather where the activity also fits the free time.
+function bestDayFor(prev) {
+  return (act, kind, next = prev.spec) => {
     const cat = ACT[act.type];
     let best = null;
     for (const d of prev.days) {
-      if (!d.weather) continue;
+      if (!d.weather || !cat) continue;
+      if (act.dest && d.destId !== act.dest) continue; // a Bergen fjord cruise stays in Bergen
       // the other score breaks ties: of two equally grey days, the dry one wins
       const v = kind === 'driest' ? (d.weather.dryScore ?? 0.5) + 0.1 * (d.weather.sunScore ?? 0.4)
         : cat.kind === 'night' ? (d.aurora?.score ?? (1 - (d.weather.cloudNight ?? d.weather.cloudDay ?? 70) / 100))
@@ -225,13 +238,24 @@ Change only what the user asked for. Activity type ids: ${ACTIVITIES.map(a => a.
     }
     return best?.i ?? null;
   };
-  const applied = refine.applyOps(prev, ops, { bestDay });
+}
+
+// Apply edit operations and re-plan, keeping everything the edit did not touch in place.
+// opts.by = 'ai' marks changes the AI made on its own (not asked for in chat);
+// opts.fresh lays the days out again instead of keeping untouched activities at their times.
+async function replan(prev, ops, emit = () => {}, opts = {}) {
+  emit('ops', { ops });
+  const applied = refine.applyOps(prev, ops, { bestDay: bestDayFor(prev), by: opts.by, keepTimes: !opts.fresh });
   const spec = { ...applied.spec, parsedBy: prev.spec.parsedBy };
+  // trips made before the location setting keep starting where they did
+  if (!spec.from && typeof spec.origin !== 'string' && prev.origin?.lat != null) spec.from = { ...prev.origin, source: prev.origin.source || 'home' };
+  registerSpec(spec);
   emit('step', { id: 'data', label: 'Updating live data', detail: 'Reusing cached forecasts and places where nothing changed' });
   const ctx = await gather(spec, emit);
   emit('step', { id: 'schedule', label: 'Re-arranging only what changed', detail: `${Object.keys(applied.pins).length} activities kept in place` });
   const res = schedule(ctx, { pins: applied.pins });
   const trip = assemble(spec, ctx, res, prev);
+  trip.ai = prev.ai || undefined; trip.packing = prev.packing || undefined;
   templateNarrate(trip);
   trip.title = prev.title && prev.planner?.ai?.enabled ? prev.title : trip.title;
   if (llm.available()) { try { await aiNarrate(trip); } catch {} }
@@ -243,11 +267,65 @@ Change only what the user asked for. Activity type ids: ${ACTIVITIES.map(a => a.
     const issue = trip.issues.find(i => i.key === n.key);
     return `${n.text.split(' moved')[0]} could not be placed${issue ? ': ' + issue.text : '.'}`;
   });
-  const text = reply || [...noteText, ...(changes.length ? [] : ['Nothing else needed to move.'])].join(' ');
-  trip.chat = [...(prev.chat || []), { role: 'user', text: message, at: new Date().toISOString() }, { role: 'assistant', text, changes, at: new Date().toISOString() }];
+  // the AI's notes on a day plan go stale once the plan changes
+  if (trip.ai) for (const k of ['guide', 'weather', 'budget', 'packing']) if (trip.ai[k]) trip.ai[k].stale = true;
+  return { trip, changes, notes: noteText };
+}
+
+async function refineTrip(tripId, message, emit = () => {}, presetOps = null) {
+  const prev = store.load(tripId);
+  if (!prev) throw new Error('Trip not found');
+  emit('step', { id: 'read', label: 'Reading your message', detail: llm.available() ? llm.describe().label : 'Built-in planner' });
+  let ops = Array.isArray(presetOps) ? presetOps : [], reply = null, sources = [], aiMeta = null;
+  const now = () => new Date().toISOString();
+  if (!ops.length && llm.available()) {
+    try {
+      const out = await features.assistant(prev, message, emit);
+      ops = out.ops; reply = out.reply; sources = out.sources; aiMeta = out.meta;
+      if (!ops.length) {
+        // a question, or advice: answer without changing the plan
+        prev.chat = [...(prev.chat || []), { role: 'user', text: message, at: now() }, { role: 'assistant', text: reply, sources, at: now(), model: aiMeta?.model }];
+        store.save(prev);
+        emit('done', { tripId: prev.id });
+        return { trip: prev, changes: [], reply, ops: [], answered: true };
+      }
+    } catch (e) { emit('warn', { label: 'The AI model could not be reached, so the built-in planner took over', detail: e.message }); }
+  }
+  if (!ops.length) ops = refine.parseOps(message, prev);
+  if (!ops.length) {
+    const msg = 'I could not tell what to change. Try for example: "move the hike to the sunniest day", "add a museum on Friday", "cheaper hotel" or "nothing before 9".';
+    prev.chat = [...(prev.chat || []), { role: 'user', text: message, at: now() }, { role: 'assistant', text: msg, at: now() }];
+    store.save(prev);
+    return { trip: prev, changes: [], reply: msg, ops: [] };
+  }
+  const { trip, changes, notes } = await replan(prev, ops, emit);
+  const failed = notes.filter(n => /could not be placed/.test(n));
+  const text = reply ? [reply, ...failed].join(' ') : [...notes, ...(changes.length ? [] : ['Nothing else needed to move.'])].join(' ');
+  trip.chat = [...(prev.chat || []), { role: 'user', text: message, at: now() }, { role: 'assistant', text, changes, sources, at: now(), model: aiMeta?.model }];
   store.save(trip);
   emit('done', { tripId: trip.id });
   return { trip, changes, reply: text, ops };
+}
+
+// The AI looks over an existing trip and improves it (the "Improve with AI" button).
+async function improveTrip(tripId, emit = () => {}) {
+  const prev = store.load(tripId);
+  if (!prev) throw new Error('Trip not found');
+  emit('step', { id: 'review', label: 'Checking the plan', detail: llm.describe().label });
+  const rv = await features.review(prev, emit);
+  const now = new Date().toISOString();
+  if (!rv.ops.length) {
+    const text = rv.notes.length ? rv.notes.join(' ') : 'The plan looks good as it is; nothing to change.';
+    prev.chat = [...(prev.chat || []), { role: 'assistant', text, at: now, model: rv.meta?.model }];
+    store.save(prev);
+    return { trip: prev, changes: [], reply: text };
+  }
+  const { trip, changes, notes } = await replan(prev, rv.ops, emit, { by: 'ai' });
+  const text = rv.notes.length ? rv.notes.join(' ') : notes.join(' ');
+  trip.chat = [...(prev.chat || []), { role: 'assistant', text, changes, at: now, model: rv.meta?.model }];
+  store.save(trip);
+  emit('done', { tripId: trip.id });
+  return { trip, changes, reply: text };
 }
 
 // Calendar export (iCalendar, Europe/Oslo time).
@@ -269,4 +347,4 @@ function ics(trip) {
   return lines.join('\r\n');
 }
 
-module.exports = { plan, refineTrip, ics, specSummary };
+module.exports = { plan, refineTrip, improveTrip, replan, ics, specSummary };

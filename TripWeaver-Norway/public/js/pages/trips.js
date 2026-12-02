@@ -1,6 +1,6 @@
 // My trips: saved plans with booking progress.
 import { api } from '../api.js';
-import { html, mount, $$, fmtDate, range, toast, plural } from '../ui.js';
+import { html, mount, $$, fmtDate, range, toast, plural, photo } from '../ui.js';
 import { icon } from '../icons.js';
 
 export async function render(main) {
@@ -11,7 +11,7 @@ export async function render(main) {
       ${trips.length ? html`<div class="trip-cards">${trips.map(t => {
         const b = t.bookings; const tot = Math.max(1, b.total);
         return html`<a class="trip-card" href="#/trip/${t.id}">
-          <img src="${t.cover}" alt="" loading="lazy">
+          ${photo(t.cover, t.coverDest)}
           <div class="tx"><h3>${t.title}</h3>
             <span class="quiet small">${fmtDate(t.startDate)} to ${fmtDate(t.endDate)}, ${t.destinations.join(', ')}, ${plural(t.travelers, 'traveller')}</span>
             ${t.estimate ? html`<span class="small">Estimate ${range(Math.round(t.estimate.min / 100) * 100, Math.round(t.estimate.max / 100) * 100)}</span>` : ''}

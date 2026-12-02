@@ -19,9 +19,12 @@ All photos are from Wikimedia Commons and are used under the licence shown. They
 | nordkapp | [0521 Approach to the harbour - Honningsvag, Norway - V-P.jpg](https://commons.wikimedia.org/wiki/File:0521_Approach_to_the_harbour_-_Honningsvag,_Norway_-_V-P.jpg) | Virtual-Pano | CC BY-SA 4.0 |
 | oslo | [Oslo_Opera_House_-_2025.jpg](https://commons.wikimedia.org/wiki/File:Oslo_Opera_House_-_2025.jpg) | Pierre Blaché | CC0 |
 | preikestolen | [Lyse_Fjord_et_Preikestolen.jpg](https://commons.wikimedia.org/wiki/File:Lyse_Fjord_et_Preikestolen.jpg) | Clementp.fr | CC BY-SA 4.0 |
+| roros | [Bergstaden Røros Røros kirke Bergstadens Ziir Hyttklokka Trøndelag Norway (2022.08.04).jpg](https://commons.wikimedia.org/wiki/File:Bergstaden_R%C3%B8ros_R%C3%B8ros_kirke_Bergstadens_Ziir_Hyttklokka_Tr%C3%B8ndelag_Norway_(2022.08.04).jpg) | Geir Hval (www.MacWhale.eu) | CC BY-SA 4.0 |
 | senja | [Sörreisa_Lenvik_IMG_4917_senja_solbergfjorden_reisfjorden.JPG](https://commons.wikimedia.org/wiki/File:S%C3%B6rreisa_Lenvik_IMG_4917_senja_solbergfjorden_reisfjorden.JPG) | Bjoertvedt | CC BY-SA 3.0 |
 | stavanger | [Breiavatnet_-_Stavanger,_Norway_2021-08-01_(02).jpg](https://commons.wikimedia.org/wiki/File:Breiavatnet_-_Stavanger,_Norway_2021-08-01_(02).jpg) | Ryan Hodnett | CC BY-SA 4.0 |
 | svalbard | [Longyearbyen-spisshus-2022.jpg](https://commons.wikimedia.org/wiki/File:Longyearbyen-spisshus-2022.jpg) | Bjørn Christian Tørrissen | CC BY-SA 4.0 |
 | trolltunga | [End Of The Day (165707503).jpeg](https://commons.wikimedia.org/wiki/File:End_Of_The_Day_(165707503).jpeg) | Robin Stumm | CC BY 3.0 |
 | tromso | [Tromsø_sentrum_(5835702754).jpg](https://commons.wikimedia.org/wiki/File:Troms%C3%B8_sentrum_(5835702754).jpg) | The Municipality of Tromsø from Tromsø, Norway | CC BY 2.0 |
 | trondheim | [Trondheim_overview_01.jpg](https://commons.wikimedia.org/wiki/File:Trondheim_overview_01.jpg) | Trondheim Havn from Trondheim, Norway | CC BY-SA 2.0 |
+| trysil | [Trysil, Norges største skisted.jpg](https://commons.wikimedia.org/wiki/File:Trysil,_Norges_st%C3%B8rste_skisted.jpg) | Trysil from Trysil, Norway (photo: Ola Matsson) | CC BY 2.0 |
+| vesteralen | [Bleik village and Bleik island, seen from Mount Royken.jpg](https://commons.wikimedia.org/wiki/File:Bleik_village_and_Bleik_island,_seen_from_Mount_Royken.jpg) | Ovuigner | Public domain |

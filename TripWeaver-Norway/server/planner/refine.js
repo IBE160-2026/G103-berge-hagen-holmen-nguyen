@@ -5,6 +5,9 @@ const U = require('../lib/util');
 const { ACTIVITIES, byId: ACT } = require('./catalog');
 const { DESTINATIONS, byId: DEST } = require('./destinations');
 const { findPrefs } = require('./parse');
+const C = require('./catalog');
+const Dst = require('./destinations');
+const { cleanVenue } = require('./custom');
 
 const WD = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7 };
@@ -56,6 +59,11 @@ function parseOps(message, trip) {
     if (prefs.wakeAfter != null) { ops.push({ op: 'set', field: 'wakeAfter', value: prefs.wakeAfter }); continue; }
     if (prefs.earliest != null) { ops.push({ op: 'set', field: 'earliest', value: prefs.earliest }); continue; }
     let m;
+    // a new starting point: "we start from Trondheim", "leaving from Bergen instead", "I live in Stavanger"
+    if ((m = /\b(?:start(?:ing)?|leav(?:e|ing)|depart(?:ing)?|travel(?:l)?ing|com(?:e|ing)|fly(?:ing)?)\s+(?:in\s+)?from\s+([a-zæøåäöü .'-]{2,40}?)(?:\s+instead)?$|\b(?:we|i)\s+live\s+in\s+([a-zæøåäöü .'-]{2,40}?)$/.exec(s))) {
+      const place = (m[1] || m[2]).trim();
+      if (!/^(here|home|my location|where i am)$/.test(place) && !/\bto\b/.test(place)) { ops.push({ op: 'origin', place: c.slice(s.indexOf(place), s.indexOf(place) + place.length) }); continue; }
+    }
     if ((m = /\b(?:add|plus|one more|an? extra|extend( the trip)? by)\s+(one|two|three|\d)\s+(?:more\s+)?days?\b/.exec(s)) || /\b(one more day|an extra day|another day)\b/.test(s)) {
       const n = m ? ({ one: 1, two: 2, three: 3 }[m[2]] || +m[2] || 1) : 1; ops.push({ op: 'days', delta: n }); continue;
     }
@@ -118,7 +126,8 @@ function applyOps(trip, ops, ctxHelpers = {}) {
         if (!act) break;
         touched.add(act.key);
         const c = act.constraints = { ...act.constraints };
-        delete c.weekday; delete c.dayNumber; delete c.timeOfDay;
+        delete c.weekday; delete c.dayNumber; delete c.timeOfDay; delete c.by;
+        if (ctxHelpers.by) c.by = ctxHelpers.by;
         if (o.day === 'sunniest' || o.day === 'driest') {
           const idx = ctxHelpers.bestDay?.(act, o.day, spec);
           if (idx != null) { c.dayNumber = idx + 1; c.hard = true; notes.push({ key: act.key, day: idx, text: `${act.label} moved to the ${o.day === 'sunniest' ? 'sunniest' : 'driest'} day that suits it (${trip.days[idx]?.weekday || 'day ' + (idx + 1)}).` }); }
@@ -126,6 +135,8 @@ function applyOps(trip, ops, ctxHelpers = {}) {
         } else if (o.weekday != null) { c.weekday = o.weekday; c.hard = true; }
         else if (o.day != null && Number.isFinite(+o.day)) { c.dayNumber = +o.day + 1; c.hard = true; }
         if (o.timeOfDay) c.timeOfDay = o.timeOfDay;
+        if (Number.isFinite(Number(o.at))) c.at = Math.round(Number(o.at)); else if (o.day != null || o.weekday != null) delete c.at;
+        if (o.day != null || o.weekday != null) delete c.date;
         break;
       }
       case 'remove':
@@ -134,23 +145,62 @@ function applyOps(trip, ops, ctxHelpers = {}) {
       case 'replace': {
         if (!act || !ACT[o.with]) break;
         const prevDay = dayOf(act.key);
-        act.type = o.with; act.label = ACT[o.with].label; act.cuisine = []; touched.add(act.key);
+        act.type = o.with; act.label = ACT[o.with].label; act.cuisine = []; delete act.venue; delete act.why; delete act.price; touched.add(act.key);
         act.constraints = { ...act.constraints, ...(prevDay && !act.constraints.weekday && !act.constraints.dayNumber ? { dayNumber: prevDay.index + 1 } : {}) };
         notes.push(`Swapped in ${ACT[o.with].label.toLowerCase()}.`);
         break;
       }
+      case 'add-custom':
       case 'add': {
-        const type = ACT[o.type] ? o.type : findType(o.label || o.type || '');
+        let type = null;
+        if (o.op === 'add-custom') {
+          const a = C.register({ ...(o.activity || {}), label: o.activity?.label || o.label });
+          if (!a) break;
+          type = a.id;
+          spec.customActivities = [...(spec.customActivities || []).filter(x => x.type !== a.id), C.customSpec(a)];
+        } else type = ACT[o.type] ? o.type : findType(o.label || o.type || '');
         if (!type) break;
-        const key = `${type}-${Date.now().toString(36).slice(-4)}`;
+        const key = `${type}-${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 4)}`;
         const c = {};
         if (o.weekday != null) { c.weekday = o.weekday; c.hard = true; }
         if (o.day != null && Number.isFinite(+o.day)) { c.dayNumber = +o.day + 1; c.hard = true; }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(o.date || '')) { c.date = o.date; c.hard = true; }
+        if (Number.isFinite(Number(o.at))) c.at = Math.round(Number(o.at));
         if (o.timeOfDay) c.timeOfDay = o.timeOfDay;
-        spec.activities.push({ key, type, label: o.label || ACT[type].label, constraints: c, cuisine: [], dest: o.dest && DEST[o.dest] ? o.dest : null });
+        const venue = cleanVenue(o.venue);
+        const label = String(o.label || o.activity?.label || ACT[type].label).slice(0, 80);
+        spec.activities.push({ key, type, label, constraints: c, cuisine: [], dest: o.dest && DEST[o.dest] ? o.dest : null, ...(venue ? { venue } : {}), ...(o.why ? { why: String(o.why).slice(0, 300) } : {}) });
         touched.add(key);
-        if (o.dest && !spec.destinations.some(d => d.id === o.dest)) spec.destinations.push({ id: o.dest, nights: null });
-        notes.push(`Added ${(o.label || ACT[type].label).toLowerCase()}.`);
+        if (o.dest && DEST[o.dest] && !spec.destinations.some(d => d.id === o.dest)) spec.destinations.push({ id: o.dest, nights: null });
+        notes.push(`Added ${label.toLowerCase()}${venue ? ` at ${venue.name}` : ''}.`);
+        break;
+      }
+      case 'set-venue': {
+        const venue = cleanVenue(o.venue);
+        if (!act || !venue) break;
+        act.venue = venue; touched.add(act.key);
+        notes.push(`${act.label} now at ${venue.name}.`);
+        break;
+      }
+      case 'add-place': {
+        const d = Dst.register(o.place);
+        if (!d) break;
+        spec.customDestinations = [...(spec.customDestinations || []).filter(x => x.id !== d.id), Dst.customSpec(d)];
+        if (!spec.destinations.some(x => x.id === d.id)) {
+          spec.destinations.push({ id: d.id, nights: o.nights || null });
+          spec.destinations = spec.destinations.map(x => ({ ...x, nights: o.nights ? x.nights : null }));
+          if (spec.days < spec.destinations.length + 1) { spec.days = spec.destinations.length + 1; spec.endDate = U.addDays(spec.startDate, spec.days - 1); }
+        }
+        notes.push(`Added ${d.name}.`);
+        break;
+      }
+      case 'origin': {
+        // where the trip starts and ends: a place name, a destination id, or a point with a name
+        const place = typeof o.place === 'string' ? o.place.trim().slice(0, 80) : null;
+        if (place) { spec.origin = DEST[place] ? place : (Object.values(DEST).find(d => U.fold(d.name) === U.fold(place))?.id || place); }
+        else if (o.lat != null && o.lon != null) spec.origin = { name: String(o.name || 'Chosen place').slice(0, 80), lat: +o.lat, lon: +o.lon, source: 'request' };
+        else break;
+        notes.push(`The trip now starts and ends in ${DEST[spec.origin]?.name || spec.origin.name || spec.origin}.`);
         break;
       }
       case 'set':
@@ -198,11 +248,11 @@ function applyOps(trip, ops, ctxHelpers = {}) {
   }
   // keep every untouched activity where it was
   const pins = {};
-  const structural = ops.some(o => ['days', 'dates', 'add-destination', 'remove-destination'].includes(o.op));
+  const structural = ops.some(o => ['days', 'dates', 'add-destination', 'remove-destination', 'add-place', 'origin'].includes(o.op));
   if (!structural) {
     for (const d of trip.days) for (const it of d.items) {
       if (!it.requestKey || touched.has(it.requestKey) || it.repeatOf) continue;
-      if (spec.activities.some(a => a.key === it.requestKey)) pins[it.requestKey] = { date: d.date, start: spec.prefs.dayStart > it.start ? null : it.start };
+      if (spec.activities.some(a => a.key === it.requestKey)) pins[it.requestKey] = { date: d.date, start: ctxHelpers.keepTimes === false || spec.prefs.dayStart > it.start ? null : it.start };
     }
   }
   return { spec, pins, notes, touched: [...touched] };

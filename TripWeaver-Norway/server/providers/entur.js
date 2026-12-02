@@ -17,8 +17,19 @@ async function geocode(text, { size = 8, lat, lon, layers } = {}) {
     id: f.properties.id, name: f.properties.name, label: f.properties.label,
     lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0],
     layer: f.properties.layer, categories: f.properties.category || [], county: f.properties.county || null,
-    locality: f.properties.locality || null, source: 'Entur'
+    locality: f.properties.locality || null, country: ISO2[f.properties.country_a] || (f.properties.country_a ? f.properties.country_a.slice(0, 2) : null), source: 'Entur'
   }));
+}
+const ISO2 = { NOR: 'NO', SWE: 'SE', FIN: 'FI', DNK: 'DK', DEU: 'DE', GBR: 'GB', RUS: 'RU' };
+
+// What is at a point in Norway (fallback when Nominatim is unavailable).
+async function reverse(lat, lon) {
+  const url = `https://api.entur.io/geocoder/v1/reverse?point.lat=${lat.toFixed(4)}&point.lon=${lon.toFixed(4)}&size=3&lang=en&boundary.circle.radius=5`;
+  const j = await cached('entur-rev', url, 30 * 86400e3, () => getJSON(url, { service: 'Entur geocoder', headers: HEAD, timeout: 10000 }));
+  const p = (j.features || [])[0]?.properties;
+  if (!p) return null;
+  const name = p.locality || p.county || p.name;
+  return { name, label: [name, p.county && p.county !== name ? p.county : null].filter(Boolean).join(', '), country: ISO2[p.country_a] || null, source: 'Entur' };
 }
 
 // ---- polyline ------------------------------------------------------------
@@ -165,4 +176,4 @@ async function flights(fromIata, toIata, date, { directOnly = false } = {}) {
   return out;
 }
 
-module.exports = { geocode, trip, flights, AIRPORTS, airport, nearestAirports, airportPlaceId, decodePolyline };
+module.exports = { geocode, reverse, trip, flights, AIRPORTS, airport, nearestAirports, airportPlaceId, decodePolyline };

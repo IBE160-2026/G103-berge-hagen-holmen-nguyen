@@ -181,10 +181,37 @@ async function namedPlace(name, lat, lon, km = 30) {
 }
 
 // Nominatim search (used sparingly, never for type-ahead, per its usage policy).
-async function nominatimSearch(q, limit = 5) {
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=no&limit=${limit}&accept-language=en&q=${encodeURIComponent(q)}`;
-  const rows = await cached('nominatim', url, 7 * 86400e3, () => getJSON(url, { service: 'OpenStreetMap Nominatim', timeout: 12000 }));
-  return rows.map(r => ({ id: `nominatim:${r.osm_type}/${r.osm_id}`, name: r.name || r.display_name.split(',')[0], label: r.display_name, lat: +r.lat, lon: +r.lon, kind: r.type, source: 'OpenStreetMap Nominatim' }));
+// world: search every country (a starting point abroad), otherwise Norway only.
+async function nominatimSearch(q, limit = 5, { world = false } = {}) {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2${world ? '' : '&countrycodes=no'}&limit=${limit}&accept-language=en&addressdetails=1&q=${encodeURIComponent(q)}`;
+  const rows = await cached('nominatim', url, 7 * 86400e3, async () => { await nomThrottle(); return getJSON(url, { service: 'OpenStreetMap Nominatim', timeout: 12000 }); });
+  return rows.map(r => ({
+    id: `nominatim:${r.osm_type}/${r.osm_id}`, name: r.name || r.display_name.split(',')[0], label: shortLabel(r) || r.display_name,
+    lat: +r.lat, lon: +r.lon, kind: r.type, country: (r.address?.country_code || '').toUpperCase() || null, source: 'OpenStreetMap Nominatim'
+  }));
 }
 
-module.exports = { places, overpass, nominatimSearch, namedPlace, CATS };
+// "Lillestrøm, Akershus" or "Gothenburg, Sweden": a place name people recognise, from Nominatim's address parts.
+function placeName(a = {}) {
+  return a.city || a.town || a.village || a.hamlet || a.suburb || a.municipality || a.island || a.county || a.state || null;
+}
+function shortLabel(r) {
+  const a = r.address || {};
+  const name = r.name && !/^\d/.test(r.name) ? r.name : placeName(a);
+  const area = (a.country_code || '').toLowerCase() === 'no' ? (a.county || a.state) : a.country;
+  return [name, area && area !== name ? area : null].filter(Boolean).join(', ') || null;
+}
+
+// What is at a point: the town or village, its area and the country. Zoom 14 names the suburb or village.
+async function nominatimReverse(lat, lon) {
+  const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&zoom=14&addressdetails=1&accept-language=en`;
+  const r = await cached('nominatim-rev', url, 30 * 86400e3, async () => { await nomThrottle(); return getJSON(url, { service: 'OpenStreetMap Nominatim', timeout: 12000 }); });
+  if (!r || r.error) return null;
+  const a = r.address || {};
+  const name = placeName(a) || r.name || null;
+  const country = (a.country_code || '').toUpperCase() || null;
+  const area = country === 'NO' ? (a.county || a.state) : a.country;
+  return { name, label: [name, area && area !== name ? area : null].filter(Boolean).join(', ') || r.display_name, country, source: 'OpenStreetMap Nominatim' };
+}
+
+module.exports = { places, overpass, nominatimSearch, nominatimReverse, namedPlace, CATS };

@@ -22,7 +22,8 @@ function yymmdd(d) { return d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10); }
 function flightLinks({ from, to, date, adults = 1, operators = [] }) {
   const out = [
     { label: 'Google Flights', url: `https://www.google.com/travel/flights?q=${enc(`Flights from ${from} to ${to} on ${date} one way`)}&hl=en&curr=NOK` },
-    { label: 'Skyscanner', url: `https://www.skyscanner.net/transport/flights/${from.toLowerCase()}/${to.toLowerCase()}/${yymmdd(date)}/?adultsv2=${adults}&rtn=0&currency=NOK` }
+    // Skyscanner's address needs airport codes; a city abroad only gets the Google Flights search
+    ...(/^[A-Z]{3}$/.test(from) && /^[A-Z]{3}$/.test(to) ? [{ label: 'Skyscanner', url: `https://www.skyscanner.net/transport/flights/${from.toLowerCase()}/${to.toLowerCase()}/${yymmdd(date)}/?adultsv2=${adults}&rtn=0&currency=NOK` }] : [])
   ];
   for (const op of operators) {
     const key = Object.keys(AIRLINE_SITES).find(k => op && op.toLowerCase().startsWith(k.toLowerCase()));
