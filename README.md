@@ -12,6 +12,14 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 - Nhatphong Nguyen
 
 ---
+## Live demo
+
+TripWeaver Norway er tilgjengelig som en live webapplikasjon på Vercel:
+
+**[Åpne TripWeaver Norway](https://tripweaver-vercel.vercel.app/)**
+
+Live-versjonen kan brukes direkte i nettleseren uten lokal installasjon.
+---
 
 # TripWeaver Norway
 
