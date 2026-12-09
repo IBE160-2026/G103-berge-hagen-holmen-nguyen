@@ -1,0 +1,7 @@
+# keys, local data and Vercel's link file stay out of Git
+config/settings.json
+data/
+.env
+.env.local
+.vercel/
+node_modules/
