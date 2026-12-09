@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: I01 repeated planning creates separate saved trips; deletion is isolated
+ok 1 - I01 repeated planning creates separate saved trips; deletion is isolated
+  ---
+  duration_ms: 96.13622
+  type: 'test'
+  ...
+# Subtest: I02 budget refinement persists and preserves trip dates and travelers
+ok 2 - I02 budget refinement persists and preserves trip dates and travelers
+  ---
+  duration_ms: 22.479948
+  type: 'test'
+  ...
+# Subtest: I03 repeated duration changes recalculate dates, nights and costs
+ok 3 - I03 repeated duration changes recalculate dates, nights and costs
+  ---
+  duration_ms: 24.348003
+  type: 'test'
+  ...
+# Subtest: I04 traveler edit updates group size and reconciles cost lines
+ok 4 - I04 traveler edit updates group size and reconciles cost lines
+  ---
+  duration_ms: 14.998523
+  type: 'test'
+  ...
+# Subtest: I05 add and remove museum activity through refinement
+ok 5 - I05 add and remove museum activity through refinement
+  ---
+  duration_ms: 19.307167
+  type: 'test'
+  ...
+# Subtest: I06 repeated absolute budget edits do not duplicate or change the budget
+ok 6 - I06 repeated absolute budget edits do not duplicate or change the budget
+  ---
+  duration_ms: 9.06115
+  type: 'test'
+  ...
+# Subtest: I07 transport provider returning no departures gives an empty result
+ok 7 - I07 transport provider returning no departures gives an empty result
+  ---
+  duration_ms: 2.81681
+  type: 'test'
+  ...
+# [POST /api/transit] QA simulated Entur outage
+# Subtest: I08 transport outage is isolated from destinations
+ok 8 - I08 transport outage is isolated from destinations
+  ---
+  duration_ms: 4.197178
+  type: 'test'
+  ...
+# Subtest: I09 hotel search without live data returns estimates, no live offers
+ok 9 - I09 hotel search without live data returns estimates, no live offers
+  ---
+  duration_ms: 3.625982
+  type: 'test'
+  ...
+# Subtest: I10 hotel provider outage preserves estimated prices and reports live failure
+ok 10 - I10 hotel provider outage preserves estimated prices and reports live failure
+  ---
+  duration_ms: 3.518476
+  type: 'test'
+  ...
+# Subtest: I11 AI assistant outage falls back to built-in refinement
+ok 11 - I11 AI assistant outage falls back to built-in refinement
+  ---
+  duration_ms: 7.298532
+  type: 'test'
+  ...
+# Subtest: I12 negative budget operation must not persist a negative amount
+not ok 12 - I12 negative budget operation must not persist a negative amount
+  ---
+  duration_ms: 8.647925
+  type: 'test'
+  location: '/tmp/twqa2/TripWeaver-Vercel/tests/integration.test.js:34:1'
+  failureType: 'testCodeFailure'
+  error: 'Persisted budget: -500'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/tmp/twqa2/TripWeaver-Vercel/tests/integration.test.js:34:332)
+    process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 362.233788
