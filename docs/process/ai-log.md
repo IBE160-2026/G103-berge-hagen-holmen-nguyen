@@ -578,3 +578,9 @@ Priority should be given to sessions that materially affect:
 ---
 
 **End of TripWeaver Norway – AI Development Log v1.0**
+
+---
+
+## AI-11 – Independent QA and integration (9–10 December 2026)
+
+Task requests: "Bare å begynne med testing.", "Kan du lage en branch på repoet som ikke endrer main?", "Se gjennom main og vurder endringene der i forhold til hva vi har gjort", and permission to begin integration without updating main. AI assisted with deterministic tests, code review, documentation and Git integration. Lars manually exercised browser flows and supplied screenshots/results; AI evaluated these against expected behavior. Test code and historical TAP evidence remain under qa/v1.3.1. The first security setup caused three false failures due to import order; corrected setup and 14/14 security tests passed. Failed assertions were retained. Historic Grok evidence supplied by Nhatphong was labelled historical, not newly executed. Main and QA branches were reconciled only on lars/qa-testing; 75 integrated tests run locally, 71 pass, 4 fail. No application implementation fixes or main merge were performed. See [QA process history](../../qa/v1.3.1/docs/process/ai-qa-log.md), [integrated run](../testing/final-validation/integrated-qa-report.md), [manual browser report](../testing/final-validation/manual-browser-report.md).

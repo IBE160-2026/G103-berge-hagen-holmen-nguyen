@@ -10,6 +10,28 @@ product: "TripWeaver Norway"
 
 # TripWeaver Norway – Bug Log
 
+## Consolidation – 10 December 2026
+
+The original four IDs are retained. The QA-only archive used overlapping IDs; the integrated mapping is old QA BUG-001–008 → current BUG-005–012. Historical files under qa/v1.3.1 retain their original IDs and are not the current log.
+
+| Current ID | Finding | Current status |
+|---|---|---|
+| BUG-001 | Partner phrase traveler count | Historical not reproducible; referenced regression suite not present on main; exact case needs retest |
+| BUG-002 | Five days parsed as four | Historical not reproducible; referenced regression suite not present on main; exact case needs retest |
+| BUG-003 | Malformed JSON returns 502 | Resolved in Vercel implementation; A09 locally passed (HTTP 400), not a new code fix |
+| BUG-004 | Silent clamping of out-of-range text duration | Open, code inspection and prior report |
+| BUG-005 | Impossible calendar date | Open; P11 fails |
+| BUG-006 | Norwegian traveler count | Requirement clarification; P10 fails |
+| BUG-007 | One day with explicit overnight stay | Open edge case; S03 fails |
+| BUG-008 | Negative budget operation persists | Open; I12 fails |
+| BUG-009 | Daily totals omit some cost components | Open; manual M05, source cause identified |
+| BUG-010 | Mobile More → desktop missing page | Open; manual M09, source cause identified |
+| BUG-011 | Technical offline error | Open; manual M10 |
+| BUG-012 | Low contrast in navigation attribution | Open; manual M12, source cause identified |
+
+Original BUG-003 source observation predates the current Vercel implementation: readBody in server/app.js now attaches status 400, and the central handler preserves 4xx statuses. A09 confirms this on the matched local baseline. No new application fix was made during QA integration. The previous four-entry log below is preserved as historical evidence; this summary takes precedence.
+
+
 This log records defects found while testing, with cause, fix and retest. It only contains what was actually observed or reproduced. Status values: **Fixed**, **Not reproducible**, **Open**.
 
 Retests are automated where possible. Run them with:
@@ -88,3 +110,20 @@ Related documents: `docs/testing/qa-test-report.md` (manual QA), `docs/testing/m
 | --- | --- |
 | Provider-failure behaviour (one external service down) has so far been verified manually only (`manual-test-plan.md`, MT-09). | `qa-test-report.md`, QA-023 |
 | When no destination is named, the planner suggests one (marked "suggested") instead of asking for one. | `tests/parse.test.js` → `no destination named` |
+
+---
+
+## Detailed integrated findings (BUG-005–012)
+
+| ID / evidence | Expected | Actual | Cause / proposed fix | Retest |
+|---|---|---|---|---|
+| BUG-005 / P11 | Valid calendar date or explicit rejection | Impossible date 2099-02-31 retained | normalizeSpec uses regex and string comparison; validate real calendar dates | P11 + invalid month/non-leap/leap date; pending |
+| BUG-006 / P10 | Three travelers if Norwegian supported | Default two for "tre personer" | English-only traveler expressions; agree language scope, then extend parser or document limitation | P10 after team decision; pending |
+| BUG-007 / S03 | Zero nights for single day or reject contradictory spec | One night | allocateDays adjustment cannot remove final one-night allocation; enforce invariant or reject conflict | S02/S03 and full API conflicting request; pending |
+| BUG-008 / I12 | Reject negative amount without persistence | -500 saved | refine applies coerced amount without range validation; validate server operations and currency | I12/I02/I06 + invalid values; pending |
+| BUG-009 / M05 | Day totals reconcile with overall estimate or clearly label exclusions | Four days 16,150 vs 18,645 NOK; five days 20,500 vs 23,630 NOK | budgetBuiltin perDay excludes transport and snack/grocery totals, rounds to 50; allocate all categories or label exclusions | Repeat both scenarios and assert reconciliation; pending |
+| BUG-010 / M09 | Valid desktop route when switching layouts | "This page does not exist" | setLayout preserves #/more; desktop router lacks it; map incompatible routes to valid page | More → desktop, both directions; pending |
+| BUG-011 / M10 | Actionable network message and recovery | Failed to fetch dynamically imported module planning.js; reconnect then trip creation worked | Dynamic import error exposed to UI; provide offline/retry message and test actual loaded-module API failure | Offline/reconnect and planning request; pending |
+| BUG-012 / M12 | Sufficient attribution text contrast | Lighthouse 97; Maps and Data spans fail | .rail-foot uses #7d8a93 on white; use existing darker --slate #56636c and verify rendered ratios | Lighthouse and visual/manual check; pending |
+
+Severity proposal: BUG-005/007/008/009 medium, BUG-006 requirement-dependent, BUG-010/011/012 low. No production code fixes or post-fix retests for these eight findings. The first four have been reproduced in the current local 75-test suite, with P10 treated as a scope-dependent assertion. Additional observations: hotels not found in Oslo/Bergen; trip extension moves existing activities; verify intended behavior. Deletion regression ruled out by tester explanation (Bergen recreated).

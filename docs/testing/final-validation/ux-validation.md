@@ -1044,3 +1044,19 @@ Overall UX status:
 ---
 
 **End of TripWeaver Norway – UX Validation Report v1.0**
+
+---
+
+## Browser QA update – 10 December 2026
+
+Lars's Vercel session supersedes the previous pending status for the tested cases only.
+
+| Area | Evidence | Result |
+|---|---|---|
+| Keyboard navigation and visible focus | M08: Tab, Shift+Tab, Enter, Esc, dialog and focus screenshots; tester confirmed no trap in tested flow | PASS |
+| Mobile layout | M09: Plan, Trips, Explore, Now, More, itinerary visible | PARTIAL; layout switch BUG-010, tablet dimensions/other pages pending |
+| Accessibility | M12: Lighthouse desktop Plan 97/100, 28 passed audits, one contrast audit failed, two attribution spans | PARTIAL; BUG-012, not comprehensive WCAG verification |
+| Network failure UX | M10: visible dynamic import error, recovery after reconnect; direct backend failure not reached | PARTIAL; BUG-011 |
+| Budget | M03/M05: clear over-budget warning; daily totals inconsistent | PARTIAL; BUG-009 |
+
+See [manual browser report](manual-browser-report.md) and [consolidated bug log](../bug-log.md). Full screenshot package is separate pending upload.

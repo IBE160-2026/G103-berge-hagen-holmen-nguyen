@@ -219,3 +219,9 @@ Itinerary
 | Built-in planner fallback               | Existing Bergen/Flåm and Oslo tests | PASS   |
 
 These tests strengthen the evidence that TripWeaver Norway supports both a deterministic built-in planning flow and optional AI-assisted planning for more complex requests.
+
+---
+
+## Integrated QA evidence – 10 December 2026
+
+The core desktop planning and trip persistence flows were exercised on Vercel (M01–M08). Built-in planner works without an external key; external Grok is documented from prior group evidence only. Cost reconciliation, mobile layout switching, network errors and accessibility are partial (M05/M09/M10/M12). See [manual browser report](manual-browser-report.md), [integrated automated run](integrated-qa-report.md) and [bug log](../bug-log.md). This update does not expand MVP scope or claim full release verification. The existing README lists packing list as removed, while the Vercel UI displays a Packing tab; clarify final scope with the team.

@@ -105,3 +105,9 @@ NEGATIVE TEST EVIDENCE: PARTIAL
 PROVIDER FAILURE TESTING: PASS
 
 End of TripWeaver Norway – QA Test Report v1.1
+
+---
+
+## QA integration update – 10 December 2026
+
+Current reproducible baseline: 75 automated tests, 71 pass, 4 fail on Node 22.16.0; Node 24 and final release retest pending. See [integrated QA report](final-validation/integrated-qa-report.md) and [manual browser results](final-validation/manual-browser-report.md). The older 87-test statement and references to absent test files are historical and not verified on main. The browser results supply new evidence for empty/short input, repeated clicks, itinerary, refinement, save/reopen/delete, keyboard and focus; cost breakdown, layout switch, offline message and accessibility remain partial. Earlier provider-outage evidence is separate from the simulated tests. Historical Grok evidence is not a new API run. Original screenshot links not found in the tree remain pending; separate QA evidence package is available.

@@ -3,14 +3,14 @@
 **Course:** IBE160 – Programmering med KI  
 **Project:** TripWeaver Norway  
 **Test type:** Manual functional testing  
-**Status:** Completed  
+**Status:** Historical manual plan; see current QA integration update below  
 **Date:** 10 December 2026
 
 ## 1. Purpose
 
 The purpose of this test is to verify that the main TripWeaver flows work correctly and that the application handles invalid input, empty fields and repeated actions without crashing or producing unexpected duplicate results.
 
-Manual tests cover what the user sees in the browser. The same cases are covered at code level by the automated tests in `tests/` (see section 6). Defects found are recorded in `docs/testing/bug-log.md`.
+Manual tests cover what the user sees in the browser. Some cases are covered at code level; historical references in section 6 must be reconciled with the actual integrated suite. Defects found are recorded in `docs/testing/bug-log.md`.
 
 ---
 
@@ -146,7 +146,7 @@ Run the automated tests with:
 npm test
 ```
 
-The suite (87 tests) passed on 10 December 2026. It starts the real server on a free port and needs no API keys. The trip-creation flow test uses live data providers and is reported as skipped if no internet access is available.
+Historical report stated that 87 tests passed on 10 December 2026; that suite is not available in the current main tree. See the current integrated run below. It starts the real server on a free port and needs no API keys. The trip-creation flow test uses live data providers and is reported as skipped if no internet access is available.
 
 | Manual test         | Automated test                                                                                          | File                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------- | --------------------- |
@@ -186,3 +186,9 @@ Defects found during testing are documented in `docs/testing/bug-log.md` (BUG-00
 The tested TripWeaver MVP core flows completed successfully.
 
 Negative input and repeated-user-action scenarios were also tested, providing evidence that the application handles common failure cases in a controlled way. Two known limitations remain open and are documented: invalid duration inside the free-text description (BUG-004) and the HTTP status for malformed request bodies (BUG-003).
+
+---
+
+## QA integration update – 10 December 2026
+
+Current reproducible baseline: 75 automated tests, 71 pass, 4 fail on Node 22.16.0; Node 24 and final release retest pending. See [integrated QA report](final-validation/integrated-qa-report.md) and [manual browser results](final-validation/manual-browser-report.md). The older 87-test statement and references to absent test files are historical and not verified on main. The browser results supply new evidence for empty/short input, repeated clicks, itinerary, refinement, save/reopen/delete, keyboard and focus; cost breakdown, layout switch, offline message and accessibility remain partial. Earlier provider-outage evidence is separate from the simulated tests. Historical Grok evidence is not a new API run. Original screenshot links not found in the tree remain pending; separate QA evidence package is available.

@@ -583,3 +583,9 @@ This supports the IBE160 requirement that the team demonstrate active control ov
 ---
 
 **End of TripWeaver Norway – AI Decisions, Corrections and Rejections v1.0**
+
+---
+
+## AI-D13 – Preserve failing QA evidence and reconcile reports
+
+**Accepted with modifications.** Keep four failing automated assertions rather than weakening them. P10 is explicitly requirement-dependent; S03 is a contradictory input edge case. Separate local mocked tests, manual hosted results and historical Grok evidence. Reject unsupported claim of 87 reproducible passing tests; actual integrated run is 71/75. The first security test setup error was corrected, not treated as an application defect. Preserve original bug IDs in archived records and map new IDs in the consolidated log. Do not invent fixes, screen evidence or release certification. No main update authorized. See [integrated QA report](../testing/final-validation/integrated-qa-report.md).

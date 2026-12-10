@@ -406,34 +406,25 @@ Dette ble brukt for å teste KI-assistert research og kombinasjon med strukturer
 
 # Automatiserte tester
 
-Prosjektet har en enkel automatisert smoke-test basert på Node.js sin innebygde test runner.
-
-Fra `TripWeaver-Vercel`:
+Fra `TripWeaver-Vercel/`:
 
 ```bash
 npm test
 ```
 
-Verifisert resultat:
+Testpakken bruker Node.js sin innebygde test runner. Den inkluderer to smoke-tester og 73 tester av parser, kostnader, planlegging, HTTP/API, integrasjon og sikkerhet. Testoppsettet blokkerer ekstern fetch-trafikk (unntatt lokal loopback), bruker midlertidig lagring og simulerte datakilder. Ingen betalte API-nøkler er nødvendige.
+
+Siste lokale integrerte kjøring (10. desember 2026, Node 22.16.0):
 
 ```text
-tests 2
-pass 2
-fail 0
+tests 75
+pass 71
+fail 4
+skipped 0
+exit code 1
 ```
 
-Testene kontrollerer blant annet:
-
-- at nødvendige prosjektfiler finnes
-- at `package.json` er gyldig JSON
-
-Testfilen ligger i:
-
-```text
-TripWeaver-Vercel/tests/smoke.test.cjs
-```
-
-Full automatisert testdekning er ikke implementert. Automatiserte smoke-tester brukes derfor sammen med manuell QA-, funksjons- og UX-testing.
+De fire avvikene beholdes som feilede tester frem til rettelse eller avklart krav. Se [integrert testrapport](docs/testing/final-validation/integrated-qa-report.md) og [samlet buglogg](docs/testing/bug-log.md). Node 24.x er prosjektets deklarerte kjøremiljø og må retestes før innlevering. Resultatet er ikke en ny produksjonstest.
 
 ---
 
@@ -592,7 +583,8 @@ G103-berge-hagen-holmen-nguyen/
 │   │   ├── planner/
 │   │   └── providers/
 │   ├── tests/
-│   │   └── smoke.test.cjs
+│   │   ├── smoke.test.cjs
+│   │   └── øvrige QA-tester og setup.cjs
 │   ├── .env.example
 │   ├── package.json
 │   ├── vercel.json
@@ -629,7 +621,7 @@ Den nåværende MVP-en har noen kjente begrensninger:
 - svært fremtidige værdata er ikke ekte prognoser
 - fremtidige transporttabeller kan mangle
 - enkelte naturlige språk-formuleringer kan tolkes feil
-- full automatisert testdekning er ikke implementert
+- full automatisert testdekning er ikke implementert; fire åpne testavvik og flere manuelle funn er dokumentert
 
 TripWeaver viser derfor når data er estimert eller må bekreftes hos leverandøren.
 
@@ -670,7 +662,7 @@ Hvis en nøkkel blir eksponert, skal den fjernes fra aktiv bruk og roteres.
 
 TripWeaver Norway er utviklet som MVP for IBE160.
 
-Kjerneflyten er testet med realistiske reisescenarioer, automatiserte smoke-tester, manuell testing og UX/QA-validering.
+Kjerneflyten er testet med realistiske reisescenarioer, automatiserte QA- og smoke-tester, manuell testing og UX/QA-validering.
 
 Prosjektet dokumenterer:
 

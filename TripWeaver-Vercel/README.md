@@ -166,3 +166,9 @@ vercel.json            Vercel settings: routes, phone or desktop page, function 
 - Photos: Wikimedia Commons authors, listed in `public\img\destinations\CREDITS.md` and shown on each destination page
 - Avalanche warnings: NVE / Varsom (NLOD). Ensemble, marine and seasonal forecasts: Open-Meteo (CC BY 4.0). Web search for local models: Tavily.
 - Weather data: MET Norway (CC BY 4.0). Map data: © OpenStreetMap contributors (ODbL). Transport data: Entur (NLOD). Flight data: Avinor.
+
+---
+
+## Quality assurance (10 December 2026)
+
+Run `npm test` from this folder. It runs 75 tests including the two original smoke checks and the QA suite with local fixtures. Latest local result: 71 pass, 4 fail, no skips, Node 22.16.0; retest on declared Node 24.x. Nonzero exit is expected while the documented assertions remain unresolved. See [integrated report](../docs/testing/final-validation/integrated-qa-report.md) and [bug log](../docs/testing/bug-log.md). No external API keys are required.
