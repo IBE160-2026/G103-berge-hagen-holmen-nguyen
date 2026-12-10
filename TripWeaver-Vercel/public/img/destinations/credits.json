@@ -1,0 +1,194 @@
+{
+ "alesund": {
+  "artist": "Ysgrimor",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:View_on_%C3%85lesund.jpg",
+  "file": "View_on_Ålesund.jpg",
+  "subject": "Ålesund"
+ },
+ "alta": {
+  "artist": "DXR",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Nordlyskatedralen,_Alta,_Northeast_view_20150611_1.jpg",
+  "file": "Nordlyskatedralen,_Alta,_Northeast_view_20150611_1.jpg",
+  "subject": "Northern Lights Cathedral"
+ },
+ "atlantic-road": {
+  "artist": "DXR",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Storseisundbrua,_Southwest_view_20150604_2.jpg",
+  "file": "Storseisundbrua, Southwest view 20150604 2.jpg",
+  "subject": "Atlantic Ocean Road"
+ },
+ "bergen": {
+  "artist": "Diego Delso",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Bryggen,_Bergen,_Noruega,_2019-09-08,_DD_115-117_PAN.jpg",
+  "file": "Bryggen,_Bergen,_Noruega,_2019-09-08,_DD_115-117_PAN.jpg",
+  "subject": "Bryggen"
+ },
+ "bodo": {
+  "artist": "Clemensfranz",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Saltstraumen.jpg",
+  "file": "Saltstraumen.jpg",
+  "subject": "Saltstraumen"
+ },
+ "flam": {
+  "artist": "Karamell",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Naer%C3%B8yfjorden.jpg",
+  "file": "Naerøyfjorden.jpg",
+  "subject": "Nærøyfjord"
+ },
+ "geiranger": {
+  "artist": "Andreas Trepte",
+  "license": "CC BY-SA 2.5",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Geirangerfjord_.jpg",
+  "file": "Geirangerfjord_.jpg",
+  "subject": "Geirangerfjord"
+ },
+ "jotunheimen": {
+  "artist": "Silverkey (Mickaël Delcey)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Besseggen_Bessvatnet_Gjende.jpg",
+  "file": "Besseggen Bessvatnet Gjende.jpg",
+  "subject": "Besseggen"
+ },
+ "kirkenes": {
+  "artist": "Harvey Barrison from Massapequa, NY, USA",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Kirkenes_2013_06_10_2082_(10412267505).jpg",
+  "file": "Kirkenes_2013_06_10_2082_(10412267505).jpg",
+  "subject": "Kirkenes"
+ },
+ "kristiansand": {
+  "artist": "Knut Arne Gjertsen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Posebyen_i_Kristiansand.jpg",
+  "file": "Posebyen_i_Kristiansand.jpg",
+  "subject": "Posebyen"
+ },
+ "lillehammer": {
+  "artist": "Christian David",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Lillehammer_Church_in_June_2024.jpg",
+  "file": "Lillehammer Church in June 2024.jpg",
+  "subject": "Lillehammer"
+ },
+ "lofoten": {
+  "artist": "Lukas Beck",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Moskenes_Reinebringen_lub_2025-07-21_img09_Aussicht.jpg",
+  "file": "Moskenes_Reinebringen_lub_2025-07-21_img09_Aussicht.jpg",
+  "subject": "Lofoten"
+ },
+ "nordkapp": {
+  "artist": "Virtual-Pano",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:0521_Approach_to_the_harbour_-_Honningsvag,_Norway_-_V-P.jpg",
+  "file": "0521 Approach to the harbour - Honningsvag, Norway - V-P.jpg",
+  "subject": "Honningsvåg"
+ },
+ "oslo": {
+  "artist": "Pierre Blaché",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Oslo_Opera_House_-_2025.jpg",
+  "file": "Oslo_Opera_House_-_2025.jpg",
+  "subject": "Oslo Opera House"
+ },
+ "preikestolen": {
+  "artist": "Clementp.fr",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Lyse_Fjord_et_Preikestolen.jpg",
+  "file": "Lyse_Fjord_et_Preikestolen.jpg",
+  "subject": "Preikestolen"
+ },
+ "roros": {
+  "artist": "Geir Hval (www.MacWhale.eu)",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Bergstaden_R%C3%B8ros_R%C3%B8ros_kirke_Bergstadens_Ziir_Hyttklokka_Tr%C3%B8ndelag_Norway_(2022.08.04).jpg",
+  "file": "Bergstaden Røros Røros kirke Bergstadens Ziir Hyttklokka Trøndelag Norway (2022.08.04).jpg",
+  "subject": "Røros church and Hyttklokka"
+ },
+ "senja": {
+  "artist": "Bjoertvedt",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:S%C3%B6rreisa_Lenvik_IMG_4917_senja_solbergfjorden_reisfjorden.JPG",
+  "file": "Sörreisa_Lenvik_IMG_4917_senja_solbergfjorden_reisfjorden.JPG",
+  "subject": "Senja"
+ },
+ "stavanger": {
+  "artist": "Ryan Hodnett",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Breiavatnet_-_Stavanger,_Norway_2021-08-01_(02).jpg",
+  "file": "Breiavatnet_-_Stavanger,_Norway_2021-08-01_(02).jpg",
+  "subject": "Stavanger"
+ },
+ "svalbard": {
+  "artist": "Bjørn Christian Tørrissen",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Longyearbyen-spisshus-2022.jpg",
+  "file": "Longyearbyen-spisshus-2022.jpg",
+  "subject": "Longyearbyen"
+ },
+ "trolltunga": {
+  "artist": "Robin Stumm",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:End_Of_The_Day_(165707503).jpeg",
+  "file": "End Of The Day (165707503).jpeg",
+  "subject": "Trolltunga"
+ },
+ "tromso": {
+  "artist": "The Municipality of Tromsø from Tromsø, Norway",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Troms%C3%B8_sentrum_(5835702754).jpg",
+  "file": "Tromsø_sentrum_(5835702754).jpg",
+  "subject": "Tromsø"
+ },
+ "trondheim": {
+  "artist": "Trondheim Havn from Trondheim, Norway",
+  "license": "CC BY-SA 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Trondheim_overview_01.jpg",
+  "file": "Trondheim_overview_01.jpg",
+  "subject": "Trondheim"
+ },
+ "trysil": {
+  "artist": "Trysil from Trysil, Norway (photo: Ola Matsson)",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Trysil,_Norges_st%C3%B8rste_skisted.jpg",
+  "file": "Trysil, Norges største skisted.jpg",
+  "subject": "Trysilfjellet"
+ },
+ "vesteralen": {
+  "artist": "Ovuigner",
+  "license": "Public domain",
+  "licenseUrl": null,
+  "descUrl": "https://commons.wikimedia.org/wiki/File:Bleik_village_and_Bleik_island,_seen_from_Mount_Royken.jpg",
+  "file": "Bleik village and Bleik island, seen from Mount Royken.jpg",
+  "subject": "Bleik and Bleiksøya, Andøya"
+ }
+}

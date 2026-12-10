@@ -1,0 +1,10 @@
+# Not needed on Vercel: the Windows launcher, its Node.js copy, local data and keys
+runtime/
+data/
+config/
+tests/
+*.bat
+*.zip
+.env
+.env.*
+!.env.example
