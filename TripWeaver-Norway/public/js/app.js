@@ -1,10 +1,12 @@
 // App shell: navigation, hash router with view transitions, shared state.
 import { api } from './api.js';
-import { html, mount, $, errorBox, reducedMotion, installPhotoFallback } from './ui.js';
+import { html, mount, $, errorBox, reducedMotion, installPhotoFallback, installLinkGuard } from './ui.js';
 import { icon } from './icons.js';
 import { state } from './state.js';
 import { destroyMaps } from './map.js';
 import { loadLocation, refreshDevice } from './location.js';
+import { watchLock } from './lock.js';
+import { setLayout } from './layout.js';
 
 const NAV = [
   { href: '#/', label: 'Plan', icon: 'plan', match: /^#\/?$|^#\/plan|^#\/trip/ },
@@ -43,8 +45,12 @@ export function renderRailFoot() {
     <span class="pill ${ai?.enabled ? 'good' : ''}" title="Who reads your requests">${icon('sparkle')}${ai?.enabled ? ai.label.replace(/ \(.+/, '') : 'Built-in planner'}</span>
     ${ai?.enabled ? html`<span>Research: ${ai.searchLabel}</span>` : ''}
     <span>Maps: ${maps}</span>
-    <span>Data: MET Norway, Entur, Avinor, OpenStreetMap</span>`);
+    <span>Data: MET Norway, Entur, Avinor, OpenStreetMap</span>
+    <button type="button" class="link-btn rail-switch" id="toPhone">${icon('mobile')}Phone layout</button>`);
+  $('#toPhone')?.addEventListener('click', () => setLayout('mobile'));
 }
+
+export { setLayout } from './layout.js';
 
 let cleanup = null;
 let current = 0;
@@ -74,7 +80,7 @@ async function route() {
   if (document.startViewTransition && !reducedMotion() && state.booted) {
     // animate to whatever has rendered after a moment; slow data keeps filling in afterwards
     const t = document.startViewTransition(() => Promise.race([go(), new Promise(r => setTimeout(r, 1200))]));
-    t.finished.catch(() => {});
+    t.ready.catch(() => {}); t.finished.catch(() => {}); // a resize can cancel the animation; the page still renders
   } else await go();
   state.booted = true;
   main.focus({ preventScroll: true });
@@ -83,11 +89,11 @@ async function route() {
 
 async function boot() {
   installPhotoFallback();
+  installLinkGuard();
   renderNav();
-  try {
-    const [health, settings] = await Promise.all([api('/api/health'), api('/api/settings')]);
-    state.health = health; state.settings = settings;
-  } catch (e) { console.error(e); }
+  try { state.health = await api('/api/health'); } catch (e) { console.error(e); }
+  if (watchLock(state.health)) return; // private site without the right code: only the code screen
+  try { state.settings = await api('/api/settings'); } catch (e) { console.error(e); }
   // where trips start; when it follows this device, refresh it quietly in the background
   loadLocation().then(refreshDevice).catch(() => {});
   renderRailFoot();

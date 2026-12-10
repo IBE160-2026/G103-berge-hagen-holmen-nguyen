@@ -75,16 +75,16 @@ export async function render(main, [id]) {
     <div style="margin-top:12px">${sourceLinks(g.sources)}</div>${aiMeta(g.meta)}`);
   const igLoad = async () => {
     const m = $('#igMonth').value;
-    try { const g = await api(`/api/ai/destination/${d.id}?month=${m}`); if (!g.none) { igRender(g); if ($('#igGo')) $('#igGo').innerHTML = String(html`${icon('refresh')}Rewrite`); } else mount($('#igBody'), aiOn() ? html`<p class="quiet small" style="margin-top:10px">No guide for this month yet.</p>` : connectCard('an insider guide')); }
+    try { const g = await getGuide(d.id, m); if (!g.none) { igRender(g); if ($('#igGo')) $('#igGo').innerHTML = String(html`${icon('refresh')}Rewrite`); } else mount($('#igBody'), aiOn() ? html`<p class="quiet small" style="margin-top:10px">No guide for this month yet.</p>` : connectCard('an insider guide')); }
     catch { mount($('#igBody'), ''); }
   };
   $('#igMonth').addEventListener('change', igLoad);
   // open on the first month that already has a guide, if any
-  for (const m of months) { try { const g = await api(`/api/ai/destination/${d.id}?month=${m}`); if (!g.none) { $('#igMonth').value = m; break; } } catch { break; } }
+  for (const m of months) { try { const g = await getGuide(d.id, m); if (!g.none) { $('#igMonth').value = m; break; } } catch { break; } }
   $('#igGo')?.addEventListener('click', async () => {
     const b = $('#igGo'); b.disabled = true;
     const log = researchLog($('#igLog'), `Writing an insider guide to ${d.name}`);
-    try { await runAI(`/api/ai/destination/${d.id}`, { month: $('#igMonth').value }, log); log.done(); setTimeout(() => mount($('#igLog'), ''), 1200); await igLoad(); }
+    try { const r = await runAI(`/api/ai/destination/${d.id}`, { month: $('#igMonth').value }, log); keepGuide(d.id, $('#igMonth').value, r?.guide); log.done(); setTimeout(() => mount($('#igLog'), ''), 1200); await igLoad(); }
     catch (e) { log.warn({ label: 'Stopped', detail: e.message }); toast?.(e.message); }
     b.disabled = false;
   });
@@ -144,4 +144,15 @@ export async function render(main, [id]) {
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; $$('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadTab(TABS.find(t => t.id === b.dataset.t)); });
   loadTab(TABS[0]);
   return () => { map?.destroy(); map = null; };
+}
+
+// Insider guides: the server keeps them, and this browser keeps its own copy (on the hosted app the
+// server's copy may be on another machine, or gone after a while).
+const gkey = (id, m) => `tw-guide:${id}:${m}`;
+function keepGuide(id, m, g) { if (!g) return; try { localStorage.setItem(gkey(id, m), JSON.stringify(g)); } catch {} }
+async function getGuide(id, m) {
+  try { const g = JSON.parse(localStorage.getItem(gkey(id, m)) || 'null'); if (g) return g; } catch {}
+  const g = await api(`/api/ai/destination/${id}?month=${m}`);
+  if (!g.none) keepGuide(id, m, g);
+  return g;
 }

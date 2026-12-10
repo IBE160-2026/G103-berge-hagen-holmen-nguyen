@@ -1,6 +1,8 @@
 // Where trips start: this device's position, a place you set, or the home city. Shared by every page.
 import { api } from './api.js';
 import { html, raw, mount, $, $$, debounce, toast } from './ui.js';
+import { updatePrefs } from './clientprefs.js';
+import { state } from './state.js';
 import { icon } from './icons.js';
 import { createMap } from './map.js';
 
@@ -20,12 +22,16 @@ function changed(r) {
   for (const fn of [...listeners]) { try { fn(current.location); } catch (e) { console.error(e); } }
 }
 
+// Windows app: the server saves it on this PC. Hosted: the server names the place and this browser
+// keeps it (it goes with each request).
 export async function saveLocation(loc) {
   const r = await api('/api/location', { method: 'POST', body: loc });
+  if (r.keep) updatePrefs({ prefs: { location: r.keep } });
   changed({ location: r.location, saved: true });
   return r.location;
 }
 export async function clearLocation() {
+  if (state.health?.mode === 'hosted') updatePrefs({ prefs: { location: '' } });
   const r = await api('/api/location', { method: 'DELETE' });
   changed({ location: r.location, saved: false });
   return r.location;
@@ -44,12 +50,14 @@ export function devicePosition({ timeout = 15000 } = {}) {
     if (!('geolocation' in navigator)) return reject(new Error('This browser cannot share its location.'));
     // browsers share the position only with secure pages; http://localhost counts, a network address does not
     if (!window.isSecureContext) return reject(new Error(`Browsers share your position only with secure pages. Open the app as http://localhost:${location.port || 8686} on this PC, or set a place instead.`));
+    const hosted = state.health?.mode === 'hosted';
     navigator.geolocation.getCurrentPosition(
       p => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, accuracy: p.coords.accuracy }),
       e => reject(Object.assign(new Error(e.code === 1
         ? 'Location access is blocked for this page. Allow it with the location icon at the right of the address bar, or set a place instead.'
         : e.code === 3 ? 'Finding your location took too long.'
-          : 'The computer could not tell where it is. On Windows, turn on Location in Settings > Privacy & security > Location, or set a place instead.'), { code: e.code })),
+          : hosted ? 'This device could not tell where it is. Turn on location services, or set a place instead.'
+            : 'The computer could not tell where it is. On Windows, turn on Location in Settings > Privacy & security > Location, or set a place instead.'), { code: e.code })),
       { enableHighAccuracy: false, timeout, maximumAge: 5 * 60e3 });
   });
 }
@@ -102,7 +110,7 @@ export async function openLocationDialog() {
         <div class="loc-cur" id="locCur"></div>
         <div class="loc-device">
           <button type="button" class="btn" id="locDevice">${icon('locate')}Use my current location</button>
-          <p class="small quiet" id="locStatus" role="status" aria-live="polite">Your browser asks first. Nothing leaves this PC except the place lookup.</p>
+          <p class="small quiet" id="locStatus" role="status" aria-live="polite">${state.health?.mode === 'hosted' ? 'Your browser asks first. The place is kept in this browser.' : 'Your browser asks first. Nothing leaves this PC except the place lookup.'}</p>
         </div>
         <div class="loc-or"><span>or choose a place</span></div>
         <div class="loc-search">

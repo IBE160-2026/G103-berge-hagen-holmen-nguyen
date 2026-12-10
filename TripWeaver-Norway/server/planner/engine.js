@@ -13,6 +13,7 @@ const store = require('./store');
 const { registerSpec } = require('./custom');
 const features = require('../ai/features');
 const originMod = require('./origin');
+const { timeLeft } = require('../lib/context');
 
 // ---------- AI prompts ------------------------------------------------------------
 function specPrompt(text, form, today) {
@@ -42,9 +43,9 @@ Request: """${text}"""`
   };
 }
 
-async function aiSpec(text, form, today) {
+async function aiSpec(text, form, today, timeout = 90000) {
   const p = specPrompt(text, form, today);
-  const raw = await llm.completeJSON({ feature: 'read-request', system: p.system, user: p.user, maxTokens: 2500 });
+  const raw = await llm.completeJSON({ feature: 'read-request', system: p.system, user: p.user, maxTokens: 2500, timeout });
   const builtIn = parseRequest(text, form, today);
   // fill gaps from the built-in parser so a terse model answer still works
   const merged = {
@@ -65,7 +66,7 @@ async function aiSpec(text, form, today) {
   return normalizeSpec(merged);
 }
 
-async function aiNarrate(trip) {
+async function aiNarrate(trip, timeout = 90000) {
   const compact = {
     request: trip.request,
     days: trip.days.map(d => ({ index: d.index, date: d.date, weekday: d.weekday, place: d.destName, weather: d.weather ? `${d.weather.symbol?.label}, ${d.weather.tMin}–${d.weather.tMax} °C (${d.weather.confidence})` : null,
@@ -76,7 +77,7 @@ async function aiNarrate(trip) {
   const raw = await llm.completeJSON({
     feature: 'write-up',
     system: 'You write short, plain-English copy for a Norway trip plan. Use only facts in the data: never add venues, prices, times or claims. Reply with JSON only: {"title": "max 6 words", "summary": "2 sentences", "days": [{"index": 0, "title": "max 6 words", "note": "one practical sentence"}], "tips": ["up to 3 practical tips"]}',
-    user: JSON.stringify(compact), maxTokens: 1500
+    user: JSON.stringify(compact), maxTokens: 1500, timeout
   });
   if (raw.title) trip.title = String(raw.title).slice(0, 70);
   if (raw.summary) trip.summary = String(raw.summary).slice(0, 500);
@@ -131,7 +132,7 @@ function bookingsFor(trip) {
 function assemble(spec, ctx, res, prev) {
   const now = new Date().toISOString();
   const trip = {
-    id: prev?.id || U.uid('trip_'), version: (prev?.version || 0) + 1, createdAt: prev?.createdAt || now, updatedAt: now,
+    id: prev?.id || U.uid('trip_', 12), version: (prev?.version || 0) + 1, createdAt: prev?.createdAt || now, updatedAt: now,
     request: spec.request, spec, origin: ctx.origin, stays: res.stays,
     days: res.days.map(d => ({
       index: d.index, date: d.date, weekday: d.weekday, destId: d.destId, destName: d.destName, role: d.role, title: d.title, note: d.note || '',
@@ -186,8 +187,9 @@ async function plan({ text, form = {}, research = false }, emit = () => {}) {
     try { ({ spec, research: findings } = await researchedSpec(text, form, today, emit)); }
     catch (e) { emit('warn', { label: 'AI research failed, so the plan uses a quick read of your request instead', detail: e.message }); }
   }
-  if (!spec && ai) {
-    try { spec = await aiSpec(text, form, today); }
+  // Hosted on Vercel a request has a time limit (timeLeft): the quick read leaves time for the rest of the plan
+  if (!spec && ai && timeLeft() > 55000) {
+    try { spec = await aiSpec(text, form, today, Math.min(90000, timeLeft() - 40000)); }
     catch (e) { emit('warn', { label: 'The AI model could not be reached, so the built-in planner took over', detail: e.message }); }
   }
   if (!spec) spec = parseRequest(text, form, today);
@@ -199,9 +201,11 @@ async function plan({ text, form = {}, research = false }, emit = () => {}) {
   if (findings) trip.ai = { research: findings };
   emit('step', { id: 'explain', label: 'Writing up the plan', detail: ai ? llm.describe().label : 'Built-in planner' });
   templateNarrate(trip);
-  if (ai) { try { await aiNarrate(trip); } catch (e) { emit('warn', { label: 'AI summary skipped', detail: e.message }); } }
+  // the AI write-up and the plan check are extras: with a time limit they run only when there is time for them
+  if (ai && timeLeft() > 45000) { try { await aiNarrate(trip, Math.min(90000, timeLeft() - 30000)); } catch (e) { emit('warn', { label: 'AI summary skipped', detail: e.message }); } }
   // research mode: let the AI look over the finished schedule once and fix what it can
-  if (ai && research) {
+  if (ai && research && timeLeft() < 60000) emit('warn', { label: 'Plan check skipped', detail: 'There was not enough time left on the hosted app for it. The plan is complete without it.' });
+  else if (ai && research) {
     try {
       emit('step', { id: 'review', label: 'Checking the plan', detail: 'The AI looks over the days, weather fit and issues' });
       const rv = await features.review(trip, emit);
@@ -258,7 +262,7 @@ async function replan(prev, ops, emit = () => {}, opts = {}) {
   trip.ai = prev.ai || undefined; trip.packing = prev.packing || undefined;
   templateNarrate(trip);
   trip.title = prev.title && prev.planner?.ai?.enabled ? prev.title : trip.title;
-  if (llm.available()) { try { await aiNarrate(trip); } catch {} }
+  if (llm.available() && timeLeft() > 30000) { try { await aiNarrate(trip, Math.min(90000, timeLeft() - 15000)); } catch {} }
   const changes = refine.diff(prev, trip);
   const noteText = applied.notes.map(n => {
     if (typeof n === 'string') return n;

@@ -5,6 +5,8 @@ import { icon } from '../icons.js';
 import { lightBand, daylightText, legend } from '../lightband.js';
 import { state } from '../state.js';
 import { locationButton, locationNow } from '../location.js';
+import { listTrips, hosted } from '../tripstore.js';
+import { newPlan } from '../planrun.js';
 
 const researchPref = () => { try { return localStorage.getItem('tw-research') !== 'off'; } catch { return true; } };
 const EXAMPLES = [
@@ -64,7 +66,7 @@ export async function render(main) {
           <div>${icon('ticket')}<b>You book</b><p>Each booking opens the provider’s own site, prefilled. You mark it booked and keep the reference.</p></div>
         </div>
       </section>
-      <section class="panel"><h3>Recent trips</h3><p class="sub">Saved on this PC.</p><div class="recent" id="recent">${[1, 2].map(() => html`<div class="skel" style="height:54px"></div>`)}</div></section>
+      <section class="panel"><h3>Recent trips</h3><p class="sub">${hosted() ? 'Saved in this browser.' : 'Saved on this PC.'}</p><div class="recent" id="recent">${[1, 2].map(() => html`<div class="skel" style="height:54px"></div>`)}</div></section>
     </div>
   </div>`);
 
@@ -84,14 +86,10 @@ export async function render(main) {
     const text = (fd.get('text') || '').toString().trim();
     if (text.length < 8) { toast('Describe the trip in a sentence or two.'); ta.focus(); return; }
     $('#go').disabled = true;
-    try {
-      const research = !!$('#research')?.checked;
-      try { if ($('#research')) localStorage.setItem('tw-research', research ? 'on' : 'off'); } catch {}
-      const r = await api('/api/plan', { method: 'POST', body: { text, research, form: { startDate: fd.get('startDate'), days: +fd.get('days'), travelers: +fd.get('travelers'), budget: fd.get('budget') ? +fd.get('budget') : null, currency: fd.get('currency'), from: locationNow() } } });
-      if (r.research) sessionStorage.setItem(`research:${r.jobId}`, '1');
-      sessionStorage.setItem(`req:${r.jobId}`, text);
-      location.hash = `#/plan/${r.jobId}`;
-    } catch (err) { toast(err.message, 'bad'); $('#go').disabled = false; }
+    const research = !!$('#research')?.checked;
+    try { if ($('#research')) localStorage.setItem('tw-research', research ? 'on' : 'off'); } catch {}
+    const id = newPlan({ text, research, form: { startDate: fd.get('startDate'), days: +fd.get('days'), travelers: +fd.get('travelers'), budget: fd.get('budget') ? +fd.get('budget') : null, currency: fd.get('currency'), from: locationNow() } });
+    location.hash = `#/plan/${id}`;
   });
 
   // daylight bands for today, south to north
@@ -103,7 +101,7 @@ export async function render(main) {
     })}`);
   }).catch(() => mount($('#bands'), html`<p style="color:#b9c6d8">Daylight data is not available right now.</p>`));
 
-  api('/api/trips').then(({ trips }) => {
+  listTrips().then(trips => {
     mount($('#recent'), trips.length ? html`${trips.slice(0, 3).map(t => html`<a href="#/trip/${t.id}">${photo(t.cover, t.coverDest)}<div><b>${t.title}</b><div class="quiet small">${fmtDate(t.startDate, { weekday: false })} to ${fmtDate(t.endDate, { weekday: false })}, ${t.destinations.join(', ')}</div></div><span class="quiet small">${t.estimate ? range(Math.round(t.estimate.min / 1000) * 1000, Math.round(t.estimate.max / 1000) * 1000) : ''}</span></a>`)}`
       : html`<p class="quiet">No trips yet. Describe one above, or start from an example.</p>`);
   }).catch(() => mount($('#recent'), html`<p class="quiet">Could not load saved trips.</p>`));

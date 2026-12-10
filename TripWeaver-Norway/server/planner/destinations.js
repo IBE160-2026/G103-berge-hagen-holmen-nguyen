@@ -254,8 +254,10 @@ const AREAS = [
 
 const fs = require('fs');
 const path = require('path');
-const IMG_DIR = path.join(__dirname, '..', '..', 'public', 'img', 'destinations');
-const hasPhoto = id => { try { return fs.statSync(path.join(IMG_DIR, `${id}.jpg`)).size > 1000; } catch { return false; } };
+// Which places have a photo: the photo credits list (public/img/destinations/credits.json), so the
+// hosted server knows without carrying the pictures themselves.
+const PHOTOS = (() => { try { return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'img', 'destinations', 'credits.json'), 'utf8')))); } catch { return new Set(); } })();
+const hasPhoto = id => PHOTOS.has(id);
 
 // ---- places the AI adds (any town, island or valley in Norway). Kept in the trip spec and
 // registered again whenever the trip is loaded, so the scheduler can treat them like the rest.

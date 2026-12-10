@@ -81,8 +81,9 @@ function fold(s) {
     .normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
-function uid(prefix = '') {
-  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Ids: time plus random bytes. Trips get 12 random bytes, so a trip link cannot be guessed.
+function uid(prefix = '', bytes = 4) {
+  return prefix + Date.now().toString(36) + require('crypto').randomBytes(bytes).toString('hex');
 }
 
 function pick(obj, keys) { const o = {}; for (const k of keys) if (obj[k] !== undefined) o[k] = obj[k]; return o; }

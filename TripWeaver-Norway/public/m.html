@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TripWeaver Norway</title>
+  <meta name="description" content="Plan a Norway trip from a plain-language request, then follow it day by day: live weather, daylight, timetables and booking links.">
+  <meta name="theme-color" content="#142033">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TripWeaver">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icon-180.png">
+  <link rel="preload" href="/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/m/m.css">
+  <script>
+    // The phone layout. On a wide screen with a mouse (and no layout chosen) the desktop layout fits better.
+    (function () { try { if (!/(?:^|;\s*)tw-ui=/.test(document.cookie) && matchMedia('(min-width: 1000px) and (pointer: fine)').matches) location.replace('/app.html' + location.hash); } catch (e) {} })();
+  </script>
+</head>
+<body class="m">
+  <div class="m-app" id="app">
+    <main class="m-main" id="main" tabindex="-1"></main>
+    <nav class="m-tabs" id="tabs" aria-label="Main"></nav>
+  </div>
+  <div class="toasts m-toasts" id="toasts" role="status" aria-live="polite"></div>
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/m/js/app.js"></script>
+</body>
+</html>

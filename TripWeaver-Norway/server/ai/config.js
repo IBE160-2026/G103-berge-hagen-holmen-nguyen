@@ -15,9 +15,10 @@ const DEPTH = {
 
 const hostOf = u => { try { return new URL(u).hostname; } catch { return ''; } };
 
-// Native web search that failed for a provider and model (for example switched off for the
-// organisation) is skipped for an hour, and the app's own search tool is used instead.
+// Native web search that a key was refused (for example switched off for the organisation, or a
+// model without it) is skipped for an hour, and the app's own search tool is used instead.
 const nativeBroken = new Map();
+const brokenKey = c => `${c.provider}|${c.model}|${require('crypto').createHash('sha256').update(String(c.apiKey || '')).digest('hex').slice(0, 12)}`;
 
 function config() {
   const s = settings.get();
@@ -49,12 +50,12 @@ function research() {
 function capabilities(c = config()) {
   if (!c) return { enabled: false, tools: false, nativeSearch: false, webSearch: false, fetch: false };
   const r = research();
-  const brokenUntil = nativeBroken.get(`${c.provider}|${c.model}`) || 0;
+  const brokenUntil = nativeBroken.get(brokenKey(c)) || 0;
   const native = ['anthropic', 'openai', 'xai'].includes(c.provider) && r.webSearch && brokenUntil < Date.now();
   return { enabled: true, tools: true, nativeSearch: native, webSearch: r.webSearch, fetch: r.webSearch };
 }
 
-function markNativeBroken(c, minutes = 60) { nativeBroken.set(`${c.provider}|${c.model}`, Date.now() + minutes * 60e3); }
+function markNativeBroken(c, minutes = 60) { nativeBroken.set(brokenKey(c), Date.now() + minutes * 60e3); }
 
 function available() { return !!config(); }
 function describe() {

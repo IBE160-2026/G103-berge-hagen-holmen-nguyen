@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = path.join(__dirname, '..', '..', 'data', 'cache');
+const ROOT = path.join(require('./paths').DATA, 'cache');
 const mem = new Map();          // key -> { expires, value, savedAt }
 const inflight = new Map();     // key -> Promise
 const MEM_MAX = 1500;

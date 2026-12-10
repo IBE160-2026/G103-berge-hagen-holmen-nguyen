@@ -1,6 +1,6 @@
 // Shared pieces for the AI features: a live research log, running AI jobs, sources and the
 // "who wrote this" line, and the card that points to Settings when no AI model is set up.
-import { api, follow } from './api.js';
+import { stream } from './api.js';
 import { html, raw, mount } from './ui.js';
 import { icon } from './icons.js';
 import { state } from './state.js';
@@ -32,9 +32,9 @@ export function researchLog(el, title = 'Working on it') {
   return { step: d => add('', d), warn: d => add('warn', d), done: () => el.querySelector('.ai-run')?.classList.add('finished') };
 }
 
-export async function runAI(url, body, log) {
-  const { jobId } = await api(url, { method: 'POST', body });
-  return follow(jobId, { step: d => log?.step(d), warn: d => log?.warn(d) });
+// Run an AI task and show its steps in the log; resolves with the task's result.
+export function runAI(url, body, log) {
+  return stream(url, body, { step: d => log?.step(d), warn: d => log?.warn(d) });
 }
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };

@@ -1,289 +1,404 @@
 ---
 title: "TripWeaver Norway – User Survey Results"
-version: "1.0"
+version: "1.2"
 status: "UX research evidence"
-updated: "2026-12-07"
+updated: "2026-12-09"
 course: "IBE160 – Programmering med KI"
 team: "G103 – Team Alpha Omega"
 product: "TripWeaver Norway"
-author: "Bjørnar"
+author: "Bjørnar Berge/NhatPhong Nguyen"
 ---
 
 # TripWeaver Norway – Resultater fra spørreundersøkelsen
 
 ## 1. Formål
 
-Denne undersøkelsen ble gjennomført for å få bedre innsikt i hvordan studenter planlegger fritidsreiser, hvilke problemer de opplever i dagens løsninger, hvilke funksjoner de mener er viktigst, og hvor stor tillit de har til KI-baserte reiseplanleggere.
+Formålet med spørreundersøkelsen var å undersøke hvordan potensielle brukere planlegger reiser i dag, hvilke problemer de møter, hvilke funksjoner de prioriterer, og hvordan de stiller seg til bruk av KI i en reiseplanlegger.
 
-Resultatene brukes som grunnlag for å prioritere design og funksjonalitet i TripWeaver Norway.
+Resultatene brukes som brukerinnsikt for TripWeaver Norway og som grunnlag for prioriteringer i MVP-en, UX-design og videre brukertesting.
+
+---
 
 ## 2. Sammendrag
 
-48 personer svarte på undersøkelsen mellom 3. og 5. desember 2026.
+48 personer svarte på undersøkelsen mellom **3. og 5. desember 2026**.
 
 De viktigste funnene er:
 
-- **Budsjett er det største problemet og den viktigste funksjonen.**
-  - 57 % oppgir at det er vanskelig å holde seg innenfor budsjettet.
-  - 77 % har budsjett blant sine tre viktigste funksjoner.
-- **Transport og overnatting er også svært viktige.**
-  - 60 % har transport med tider blant topp 3.
-  - 46 % har overnatting blant topp 3.
-- **Brukerne ønsker informasjon samlet på ett sted.**
-  - 38 % oppgir at informasjonen er spredt på for mange nettsider.
-- **KI er kjent, men tilliten må fortjenes.**
-  - 60 % har brukt KI til reiseplanlegging.
-  - Gjennomsnittlig sannsynlighet for å bruke en KI-assistent er 3,1 av 5.
-  - 71 % ønsker at planen viser hvor informasjonen kommer fra.
-- **Appen bør være gratis.**
-  - 72 % ønsker at appen skal være gratis, eventuelt med reklame.
-- **Lavere prioriterte funksjoner:** dagslys/nordlys, kart og pakkeliste.
+- **Budsjett er det største problemet og den viktigste funksjonen.** 57 % sier at det er vanskeligst å holde seg innenfor budsjettet, og 77 % har budsjett blant sine tre viktigste funksjoner.
+- **Transport og overnatting kommer deretter.** 60 % har transport med tider blant topp 3, og 46 % har overnatting.
+- **Alt på ett sted er et tydelig behov.** 38 % opplever at informasjonen er spredt på for mange nettsider.
+- **KI er kjent, men tillit må bygges.** 60 % har brukt KI til reiseplanlegging, og 71 % ønsker å se hvor informasjonen kommer fra.
+- **Gratis løsning er viktig.** 72 % ønsker at appen skal være gratis, eventuelt med reklame.
+- **Videre brukertesting er mulig.** 28 personer sa ja til at de kunne kontaktes for senere brukertest.
 
-## 3. Respondentene
+![Sammendrag av spørreundersøkelsen](evidence/undersøkelser/survey-summary.png)
+
+### Betydning for TripWeaver
+
+Resultatene støtter at TripWeaver bør prioritere:
+
+1. budsjett og kostnadsestimat,
+2. transport med tider,
+3. overnatting,
+4. tydelig kildevisning,
+5. samlet og oversiktlig reiseplanlegging,
+6. mulighet for at brukeren kan endre planen selv.
+
+---
+
+## 3. Om respondentene
 
 Utvalget består hovedsakelig av unge studenter.
 
-### Alder
+- 67 % er mellom 18 og 20 år.
+- 65 % er bachelorstudenter.
+- 48 % bor i Molde.
+- Alle 48 respondentene svarte på spørsmålene om alder, studiestatus og bosted.
 
-| Aldersgruppe | Antall | Andel |
-|---|---:|---:|
-| 18–20 | 32 | 67 % |
-| 21–24 | 11 | 23 % |
-| 25–29 | 3 | 6 % |
-| Under 18 | 2 | 4 % |
+![Respondentprofil](evidence/undersøkelser/survey-respondent-profile.png)
 
-### Studie-/arbeidssituasjon
+### Tolkning
 
-| Gruppe | Antall | Andel |
-|---|---:|---:|
-| Bachelorstudent | 31 | 65 % |
-| Elev på videregående | 8 | 17 % |
-| I jobb | 4 | 8 % |
-| Annet | 3 | 6 % |
-| Masterstudent | 2 | 4 % |
+Utvalget passer relativt godt med en studentorientert tidlig målgruppe, men resultatene kan ikke generaliseres til alle reisende.
 
-### Bosted
+Dette tas derfor med som en begrensning i analysen.
 
-| Sted | Antall | Andel |
-|---|---:|---:|
-| Molde | 23 | 48 % |
-| Oslo / Østlandet | 12 | 25 % |
-| Bergen / Vestlandet ellers | 8 | 17 % |
-| Trondheim / Midt-Norge | 2 | 4 % |
-| Annet sted i Møre og Romsdal | 2 | 4 % |
-| Utlandet | 1 | 2 % |
+---
 
 ## 4. Reisevaner
 
-De fleste respondentene reiser 1–5 ganger i året og reiser oftest med venner eller familie.
+De fleste respondentene reiser mellom **én og fem ganger i året**.
 
-### Reisehyppighet
+Viktige funn inkluderer:
 
-| Hyppighet | Antall | Andel |
-|---|---:|---:|
-| 1–2 ganger i året | 20 | 42 % |
-| 3–5 ganger i året | 19 | 40 % |
-| Sjeldnere enn én gang i året | 5 | 10 % |
-| Mer enn 5 ganger i året | 4 | 8 % |
+- 42 % reiser 1–2 ganger i året.
+- 40 % reiser 3–5 ganger i året.
+- 73 % reiser med venner.
+- 73 % reiser med familie.
+- 75 % bruker bil.
+- 69 % bruker fly.
+- 42 % bruker tog.
+- Den vanligste oppgitte kostnaden for en helgetur er **2 500–5 000 kr**.
 
-### Hvem de reiser med
+![Reisevaner](evidence/undersøkelser/survey-travel-behaviour.png)
 
-| Reisefølge | Antall | Andel |
-|---|---:|---:|
-| Venner | 35 | 73 % |
-| Familie | 35 | 73 % |
-| Kjæreste / partner | 9 | 19 % |
-| Alene | 7 | 15 % |
-| Studentforening / klasse | 4 | 8 % |
+### Betydning for TripWeaver
 
-### Transport
+Dette støtter behovet for en løsning som kan kombinere flere transportformer og samtidig gi brukeren oversikt over kostnader.
 
-| Transportmiddel | Antall | Andel |
-|---|---:|---:|
-| Bil | 36 | 75 % |
-| Fly | 33 | 69 % |
-| Tog | 20 | 42 % |
-| Buss / ekspressbuss | 14 | 29 % |
-| Båt / ferje / hurtigbåt | 6 | 13 % |
-| Leiebil | 2 | 4 % |
+Det støtter også TripWeavers fokus på:
 
-### Kostnad for helgetur
+- transport,
+- kostnadsestimat,
+- reiser med flere personer,
+- helge- og flerdagsturer.
 
-| Kostnad | Antall | Andel |
-|---|---:|---:|
-| 2 500–5 000 kr | 18 | 38 % |
-| 1 000–2 500 kr | 14 | 29 % |
-| Vet ikke | 7 | 15 % |
-| Over 5 000 kr | 5 | 10 % |
-| Under 1 000 kr | 4 | 8 % |
+---
 
-## 5. Hvordan brukerne planlegger i dag
+## 5. Dagens største planleggingsutfordringer
 
-De fleste googler seg fram og bruker 30 minutter til 1 time på å planlegge en helgetur.
+Budsjett skiller seg tydelig ut som den største utfordringen.
 
-### Planleggingsmetoder
+Blant respondentene som svarte på dette spørsmålet:
 
-| Metode | Antall | Andel |
-|---|---:|---:|
-| Googler meg fram | 31 | 65 % |
-| Reiseapper / bookingsider | 22 | 46 % |
-| Spør venner / familie | 21 | 44 % |
-| Noen andre planlegger | 20 | 42 % |
-| Sosiale medier | 17 | 35 % |
-| Spør en KI | 16 | 33 % |
-| Annet | 4 | 8 % |
+- 57 % valgte **å holde seg innenfor budsjettet**.
+- 38 % mener informasjonen er **spredt på for mange nettsider**.
+- 38 % opplever det som vanskelig å **finne passende overnatting**.
+- 32 % opplever det som vanskelig å **finne billig transport**.
+- 30 % opplever utfordringer med å bli enige med dem de reiser sammen med.
 
-### Mest brukte apper og nettsteder
+![Planleggingsutfordringer](evidence/undersøkelser/survey-main-challenges.png)
 
-| Tjeneste | Antall | Andel |
-|---|---:|---:|
-| Google Maps | 32 | 67 % |
-| Booking.com / Hotels.com | 27 | 56 % |
-| Airbnb | 25 | 52 % |
-| Entur / Vy | 19 | 40 % |
-| ChatGPT / andre KI-verktøy | 18 | 38 % |
-| Yr / Storm | 14 | 29 % |
-| Skyscanner / Google Flights / flyselskaper | 10 | 21 % |
-| Tripadvisor | 10 | 21 % |
-| Visit Norway / turistsider | 2 | 4 % |
+### Designkonsekvens
 
-### Tid brukt på planlegging
+Dette støtter sentrale deler av TripWeaver-konseptet:
 
-| Tid | Antall | Andel |
-|---|---:|---:|
-| 30 minutter – 1 time | 21 | 45 % |
-| 1–3 timer | 11 | 23 % |
-| Mer enn 3 timer | 10 | 21 % |
-| Under 30 minutter | 5 | 11 % |
+- samle informasjon fra flere datakilder,
+- vise budsjett og kostnadsestimat,
+- presentere transport og overnatting sammen med resten av reiseplanen,
+- redusere behovet for å bytte mellom mange nettsider.
 
-## 6. KI-assistent
+---
 
-60 % har allerede brukt KI til å planlegge en reise.
+## 6. Hvordan respondentene planlegger reiser i dag
 
-### Erfaring med KI
+Respondentene bruker i dag flere separate tjenester for å planlegge en reise.
 
-| Svar | Antall | Andel |
-|---|---:|---:|
-| Ja, flere ganger | 26 | 54 % |
-| Ja, én gang | 3 | 6 % |
-| Nei, men kunne tenke meg det | 11 | 23 % |
-| Nei, ikke interessert | 8 | 17 % |
+Blant de viktigste funnene:
 
-### Sannsynlighet for å bruke KI-assistent
+- 65 % googler seg fram.
+- 46 % bruker reiseapper eller bookingsider.
+- 44 % spør venner eller familie.
+- 42 % lar noen andre bidra med planleggingen.
+- 35 % bruker sosiale medier.
+- 33 % spør en KI.
 
-Gjennomsnitt: **3,1 av 5**
+Blant konkrete tjenester brukes blant annet:
 
-| Score | Antall | Andel |
-|---|---:|---:|
-| 5 – svært sannsynlig | 6 | 13 % |
-| 4 | 12 | 25 % |
-| 3 | 16 | 33 % |
-| 2 | 8 | 17 % |
-| 1 – svært usannsynlig | 6 | 13 % |
+- Google Maps – 67 %
+- Booking.com / Hotels.com – 56 %
+- Airbnb – 52 %
+- Entur / Vy – 40 %
+- ChatGPT / andre KI-verktøy – 38 %
+- Yr / Storm – 29 %
+- Skyscanner / Google Flights / flyselskaper – 21 %
+- Tripadvisor – 21 %
 
-### Hva skaper tillit?
+Når det gjelder tidsbruk på planlegging av en helgetur:
 
-| Faktor | Antall | Andel |
-|---|---:|---:|
-| Viser hvor informasjonen kommer fra | 34 | 71 % |
-| Priser og avganger er oppdaterte | 28 | 58 % |
-| Sier ifra når noe er usikkert | 25 | 52 % |
-| Jeg kan endre planen selv | 23 | 48 % |
-| Ville ikke stolt på den uansett | 6 | 13 % |
-| Venner har anbefalt den | 4 | 8 % |
+- 45 % bruker 30 minutter–1 time.
+- 23 % bruker 1–3 timer.
+- 21 % bruker mer enn 3 timer.
+- 11 % bruker under 30 minutter.
 
-## 7. Viktige funksjoner
+![Planleggingsverktøy og tjenester](evidence/undersøkelser/survey-planning-tools.png)
 
-Budsjett er klart viktigst.
+### Betydning for TripWeaver
 
-- **Budsjett:** 77 % har det blant topp 3.
-- **Transport:** 60 % har transport med tider blant topp 3.
-- **Overnatting:** 46 % har overnatting blant topp 3.
-- Budsjett fikk høyest nytteverdi med **3,2 av 4**.
+Resultatene støtter produktideen om å redusere fragmentering.
 
-Lavere prioriterte funksjoner var dagslys/nordlys, pakkeliste og kart.
+TripWeaver forsøker å samle informasjon som ellers krever flere tjenester i én arbeidsflyt:
 
-## 8. Betalingsvilje
+**reiseønske → datainnhenting → itinerary → transport → vær → aktiviteter → overnatting → budsjett**
 
-| Svar | Antall | Andel |
-|---|---:|---:|
-| Gratis med reklame er OK | 19 | 41 % |
-| Nei, den må være gratis | 14 | 30 % |
-| Kanskje, kommer an på hva den kan | 6 | 13 % |
-| Ja, under 50 kr engangs | 4 | 9 % |
-| Ja, under 30 kr per måned | 3 | 7 % |
+---
 
-Totalt ønsker **72 %** at appen skal være gratis, enten helt gratis eller med reklame.
+## 7. KI-assistent og tillit
 
-## 9. Interesse for brukertesting
+60 % av respondentene har allerede brukt KI til reiseplanlegging minst én gang.
 
-| Svar | Antall | Andel |
-|---|---:|---:|
-| Ja | 28 | 65 % |
-| Nei | 15 | 35 % |
+Gjennomsnittlig sannsynlighet for å bruke en KI-assistent var **3,1 av 5**.
 
-Dette gir gruppen et godt grunnlag for videre UX-testing.
+Det viktigste for at respondentene skal stole på løsningen er:
 
-## 10. Viktige temaer fra fritekstsvar
+- 71 % ønsker å se hvor informasjonen kommer fra.
+- 58 % ønsker oppdaterte priser og avganger.
+- 52 % ønsker at systemet sier fra når noe er usikkert.
+- 48 % ønsker å kunne endre planen selv.
+- 13 % sier at de ikke ville stolt på en KI-plan uansett.
 
-Gjennomgående temaer var:
+![KI-bruk og tillit](evidence/undersøkelser/survey-ai-trust.png)
 
-- alt samlet på ett sted
-- bedre oversikt
-- budsjett og pris
-- troverdige og oppdaterte opplysninger
-- enklere planlegging
-- bedre samhandling mellom ulike transport- og reisetjenester
-- enkel og oversiktlig design
-- tilpasning til brukerens interesser
+### Designkonsekvens
 
-## 11. Konsekvenser for TripWeaver
+Resultatene støtter at TripWeaver ikke bør presentere KI-generert informasjon som ubetinget sannhet.
 
-### Budsjett må være tydelig
-TripWeaver bør gjøre budsjett synlig i reiseplanen, vise kostnadsestimater og gjøre det enkelt å sammenligne billigere alternativer.
+Løsningen bør derfor:
 
-### Transport og overnatting må prioriteres
-Disse områdene bør være enkle å finne og forstå i reiseplanen.
+- vise kilder når det er mulig,
+- skille mellom live, estimert, historisk og sesongbasert informasjon,
+- informere brukeren når data er usikre,
+- la brukeren endre og raffinere planen,
+- hente faktadata fra strukturerte datakilder der dette er mulig.
 
-### Informasjon bør samles på ett sted
-Resultatene støtter TripWeavers hovedidé om å samle transport, vær, overnatting, aktiviteter, budsjett og reiseplan i én samlet brukeropplevelse.
+Dette samsvarer med TripWeavers arkitektur, der den eksterne KI-modellen er valgfri og ikke eneste kilde til informasjon.
 
-### KI må være transparent
-TripWeaver bør vise datakilder der det er relevant, skille mellom bekreftet data, estimater og KI-genererte forslag, og gjøre det tydelig når informasjon er usikker.
+---
 
-## 12. Metode
+## 8. Viktigste funksjoner
 
-**Verktøy:** Tally-skjema med 23 spørsmål fordelt på 6 sider.  
-**Periode:** 3.–5. desember 2026.  
-**Antall svar:** 48 fullførte svar.  
-**Distribusjon:** Skjemaet ble delt med studenter via klassechatter og sosiale medier.
+Respondentene rangerte **budsjett, transport og overnatting** høyest.
 
-Bare alder, studienivå og reisehyppighet var obligatoriske.
+| Funksjon                     | Blant topp 3 | Gjennomsnittlig nytte |
+| ---------------------------- | -----------: | --------------------: |
+| Budsjett                     |         77 % |               3,2 / 4 |
+| Transport med tider          |         60 % |               2,9 / 4 |
+| Overnatting                  |         46 % |               2,8 / 4 |
+| Aktiviteter og severdigheter |         44 % |               2,8 / 4 |
+| Værmelding                   |         19 % |               2,7 / 4 |
+| Kart                         |         15 % |               2,2 / 4 |
+| Offline                      |         15 % |               2,7 / 4 |
+| Dele med venner              |         15 % |               2,7 / 4 |
+| Dagslys og nordlys           |          6 % |               1,9 / 4 |
+| Pakkeliste                   |          4 % |               2,2 / 4 |
 
-## 13. Begrensninger
+![Prioriterte funksjoner](evidence/undersøkelser/survey-important-features.png)
 
-Utvalget er ikke tilfeldig og består i stor grad av unge studenter og personer fra Molde.
+### Konsekvens for MVP
 
-Resultatene gjelder derfor først og fremst denne målgruppen og kan ikke uten videre generaliseres til alle potensielle brukere.
+Resultatene støtter at MVP-en prioriterer:
 
-## 14. Personvern
+- budsjett og kostnadsestimat,
+- transport,
+- overnatting,
+- aktiviteter og severdigheter,
+- vær og reisebetingelser.
 
-Fornavn og e-postadresser er ikke inkludert i denne dokumentasjonen.
+Resultatene støtter samtidig beslutningen om å redusere eller flytte enkelte mindre prioriterte funksjoner utenfor MVP-en.
 
-Rådata med navn og e-post skal ikke legges i GitHub-repoet. Rådataene oppbevares kun i Tally og slettes når emnet er ferdig.
+Et tydelig eksempel er **pakkeliste**, som bare ble valgt blant topp tre av 4 % av respondentene.
 
-## 15. Konklusjon
+---
 
-Undersøkelsen støtter hovedideen bak TripWeaver Norway.
+## 9. Betalingsvilje og videre brukertest
 
-De viktigste UX-prioriteringene er:
+Undersøkelsen viser lav betalingsvilje.
 
-1. tydelig budsjett
-2. enkel transportoversikt
-3. tydelig overnatting
-4. samlet informasjon på ett sted
-5. kildehenvisning og transparens
-6. enkel og oversiktlig brukeropplevelse
+Blant 46 respondenter:
 
-**Status:** Survey completed and documented.  
-**Neste steg:** Bruk funnene som evidens i `ux-validation.md` og dokumenter hvilke designvalg som ble endret eller bekreftet på grunn av undersøkelsen.
+- 41 % mener gratis med reklame er OK.
+- 30 % mener appen må være gratis.
+- 13 % svarer at betaling avhenger av hva løsningen kan.
+- 9 % kan betale under 50 kr som engangsbeløp.
+- 7 % kan betale under 30 kr per måned.
+
+Samlet betyr dette at **72 % foretrekker en gratis løsning**, enten helt gratis eller reklamefinansiert.
+
+28 av 43 respondenter, tilsvarende **65 %**, sa ja til at de kunne kontaktes for senere brukertest.
+
+![Betalingsvilje og brukertest](evidence/undersøkelser/survey-payment-and-user-testing.png)
+
+### Betydning for prosjektet
+
+For IBE160-MVP-en støtter dette beslutningen om å prioritere:
+
+- funksjonalitet,
+- brukervennlighet,
+- validering,
+- gratis tilgang til hovedfunksjonene,
+
+framfor betalingsløsninger og direkte kommersiell booking.
+
+---
+
+## 10. Fritekstsvar – hovedtemaer
+
+Fritekstsvarene viser flere gjennomgående behov:
+
+- alt samlet på ett sted,
+- enkel og oversiktlig løsning,
+- budsjett og prisinformasjon,
+- troverdig og oppdatert informasjon,
+- transportinformasjon,
+- kart,
+- gode overnattingsforslag,
+- praktiske reiseruter,
+- personalisering,
+- bedre samhandling mellom ulike tjenester.
+
+Eksempler på temaer som går igjen er:
+
+> «Alt på en plass.»
+
+> «Samla info.»
+
+> «Mer oversiktlig.»
+
+> «At ting faktisk henger sammen.»
+
+> «En god og oversiktlig planlegger.»
+
+Fritekstsvarene støtter derfor hovedproblemet TripWeaver forsøker å løse: at reiseplanlegging ofte krever informasjon fra mange separate tjenester.
+
+---
+
+## 11. Metode
+
+Undersøkelsen ble gjennomført med følgende oppsett:
+
+| Område                 | Beskrivelse                         |
+| ---------------------- | ----------------------------------- |
+| Verktøy                | Tally                               |
+| Antall spørsmål        | 23                                  |
+| Antall sider           | 6                                   |
+| Periode                | 3.–5. desember 2026                 |
+| Fullførte svar         | 48                                  |
+| Distribusjon           | Klassechatter og sosiale medier     |
+| Obligatoriske spørsmål | Alder, studienivå og reisehyppighet |
+
+Prosentandelene er beregnet ut fra antallet som svarte på hvert spørsmål.
+
+På spørsmål der respondentene kunne velge flere alternativer, kan prosentandelene derfor summere til mer enn 100 %.
+
+---
+
+## 12. Personvern
+
+Fornavn og e-postadresser er ikke inkludert i denne dokumentasjonen eller i GitHub-repositoryet.
+
+Rådata som inneholder navn eller e-postadresser lagres kun i Tally.
+
+Disse dataene skal ikke legges i GitHub og skal slettes etter at emnet er ferdig, i tråd med informasjonen respondentene fikk.
+
+---
+
+## 13. Sporbarhet fra brukerinnsikt til produkt
+
+| Survey-funn                               | Produktkonsekvens i TripWeaver                           |
+| ----------------------------------------- | -------------------------------------------------------- |
+| 77 % prioriterer budsjett                 | Kostnadsestimat og budsjettvarsler prioriteres           |
+| 60 % prioriterer transport                | Transportinformasjon og tider inngår i reiseplanen       |
+| 46 % prioriterer overnatting              | Overnatting inngår som egen del av løsningen             |
+| 44 % prioriterer aktiviteter              | Aktiviteter og severdigheter inngår i itinerary          |
+| 38 % mener informasjon er spredt          | TripWeaver samler flere datakilder i én flyt             |
+| 71 % ønsker synlige kilder                | Kilde- og datatransparens prioriteres                    |
+| 58 % ønsker oppdaterte priser og avganger | Live eller oppdaterte datakilder brukes der det er mulig |
+| 52 % ønsker usikkerhet kommunisert        | Estimert, historisk og usikker informasjon merkes        |
+| 48 % ønsker å endre planen selv           | Brukeren kan endre og raffinere reisen                   |
+| 72 % ønsker gratis løsning                | Direkte betaling er ikke prioritert i MVP                |
+| 4 % prioriterer pakkeliste                | Pakkeliste ble nedprioritert / fjernet fra MVP           |
+
+---
+
+## 14. Begrensninger
+
+Undersøkelsen har flere metodiske begrensninger.
+
+Utvalget:
+
+- er ikke tilfeldig,
+- består hovedsakelig av unge studenter,
+- har stor representasjon fra Molde,
+- har enkelte spørsmål med færre enn 48 svar.
+
+Resultatene dokumenterer derfor behov og preferanser i den undersøkte målgruppen, men kan ikke alene brukes som bevis på hvordan alle reisende vil bruke TripWeaver.
+
+Spørreundersøkelsen bør derfor vurderes sammen med:
+
+- UX-validering,
+- fysisk enhetstesting,
+- funksjonell testing,
+- QA-testing,
+- eventuell videre brukertesting med personer som faktisk gjennomfører oppgaver i TripWeaver.
+
+---
+
+## 15. Relatert dokumentasjon
+
+Se også:
+
+- `docs/planning/ux-design.md`
+- `docs/planning/prd.md`
+- `docs/testing/ux-validation.md`
+- `docs/testing/qa-test-report.md`
+- `docs/testing/functional-scope-validation.md`
+- `docs/process/traceability.md`
+- `docs/testing/evidence/undersøkelser/`
+
+---
+
+## 16. Konklusjon
+
+Spørreundersøkelsen gir tydelig støtte til hovedideen bak TripWeaver Norway.
+
+Resultatene viser særlig behov for:
+
+**budsjett → transport → overnatting → samlet informasjon → kildevisning**
+
+Dette samsvarer godt med retningen til den ferdige MVP-en.
+
+Undersøkelsen viser også at KI kan være nyttig i reiseplanlegging, men at tillit avhenger av at TripWeaver viser hvor informasjonen kommer fra, bruker oppdaterte data, kommuniserer usikkerhet og gir brukeren kontroll over planen.
+
+Survey-resultatene har derfor påvirket både:
+
+- funksjonsprioritering,
+- scope,
+- informasjonsarkitektur,
+- tillitsdesign,
+- bruk av datakilder,
+- planlegging av videre brukertesting.
+
+**Status:** Survey completed and documented.
+
+**Neste steg:** Kombiner surveyfunnene med `ux-validation.md`, QA-resultater og fysisk testing av Vercel-versjonen for å dokumentere at behovene som ble identifisert faktisk støttes av den ferdige løsningen.

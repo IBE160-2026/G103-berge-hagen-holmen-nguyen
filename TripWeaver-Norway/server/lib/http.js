@@ -1,6 +1,7 @@
 'use strict';
 // Outbound HTTP with timeouts, an identifying User-Agent, and clear errors.
 const settings = require('./settings');
+const context = require('./context');
 
 class UpstreamError extends Error {
   constructor(message, { status, service, url } = {}) {
@@ -9,14 +10,18 @@ class UpstreamError extends Error {
 }
 
 async function request(url, opts = {}) {
-  const { timeout = 15000, headers = {}, method = 'GET', body, service = new URL(url).host, retries = 1 } = opts;
+  const { timeout = 15000, headers = {}, method = 'GET', body, service = new URL(url).host, retries = 1, redirect = 'follow' } = opts;
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt++) {
+    // hosted on Vercel, no call may outlive the request (see context.timeLeft)
+    const left = context.timeLeft();
+    if (left < 1500) throw lastErr || new UpstreamError(`${service} was not asked: the hosted app ran out of time for this request`, { service, url });
+    const wait = Math.min(timeout, left);
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeout);
+    const timer = setTimeout(() => ctrl.abort(), wait);
     try {
       const res = await fetch(url, {
-        method, body, signal: ctrl.signal,
+        method, body, signal: ctrl.signal, redirect,
         headers: { 'User-Agent': settings.userAgent(), 'Accept-Language': 'en', ...headers }
       });
       if (res.status === 429 || res.status >= 500) {
@@ -27,7 +32,7 @@ async function request(url, opts = {}) {
       return res;
     } catch (e) {
       lastErr = e.name === 'AbortError'
-        ? new UpstreamError(`${service} did not answer within ${Math.round(timeout / 1000)} s`, { service, url })
+        ? new UpstreamError(`${service} did not answer within ${Math.round(wait / 1000)} s${wait < timeout ? ' (the time left for this request on the hosted app)' : ''}`, { service, url })
         : (e instanceof UpstreamError ? e : new UpstreamError(`${service} could not be reached (${e.cause?.code || e.message})`, { service, url }));
       if (attempt < retries) { await new Promise(r => setTimeout(r, 600 * (attempt + 1))); continue; }
     } finally {
@@ -41,7 +46,11 @@ async function getJSON(url, opts = {}) {
   const res = await request(url, { ...opts, headers: { Accept: 'application/json', ...(opts.headers || {}) } });
   if (!res.ok) {
     let detail = '';
-    try { detail = (await res.text()).slice(0, 300); } catch {}
+    try {
+      const text = await res.text();
+      // error pages in HTML say nothing useful to a traveller; keep short plain-text or JSON reasons only
+      detail = /^\s*</.test(text) ? '' : text.replace(/\s+/g, ' ').trim().slice(0, 200);
+    } catch {}
     throw new UpstreamError(`${opts.service || new URL(url).host} answered ${res.status}${detail ? ': ' + detail : ''}`, { status: res.status, service: opts.service, url });
   }
   return res.json();

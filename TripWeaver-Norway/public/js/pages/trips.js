@@ -1,13 +1,17 @@
 // My trips: saved plans with booking progress.
-import { api } from '../api.js';
-import { html, mount, $$, fmtDate, range, toast, plural, photo } from '../ui.js';
+import { html, mount, $, $$, fmtDate, range, toast, plural, photo } from '../ui.js';
 import { icon } from '../icons.js';
+import { listTrips, deleteTrip, importTrip, hosted, serverCopies } from '../tripstore.js';
 
 export async function render(main) {
+  const where = !hosted() ? 'Plans are saved on this PC in the app’s data folder.'
+    : serverCopies() ? 'Plans are saved in this browser, with a copy on the server so a trip’s link opens on your other devices.'
+      : 'Plans are saved in this browser. To move one to another device, export it and import it there.';
   const draw = async () => {
-    const { trips } = await api('/api/trips');
+    const trips = await listTrips();
     mount(main, html`<div class="page">
-      <div class="page-head"><div><h1 style="font-size:40px">My trips</h1><p>Plans are saved on this PC in the app’s data folder.</p></div><a class="btn" href="#/">${icon('sparkle')}Plan a new trip</a></div>
+      <div class="page-head"><div><h1 style="font-size:40px">My trips</h1><p>${where}</p></div>
+        <div class="row">${hosted() ? html`<label class="btn ghost" for="importFile">${icon('upload')}Import a trip</label><input type="file" id="importFile" accept=".json,application/json" hidden>` : ''}<a class="btn" href="#/">${icon('sparkle')}Plan a new trip</a></div></div>
       ${trips.length ? html`<div class="trip-cards">${trips.map(t => {
         const b = t.bookings; const tot = Math.max(1, b.total);
         return html`<a class="trip-card" href="#/trip/${t.id}">
@@ -23,8 +27,14 @@ export async function render(main) {
     $$('[data-del]').forEach(b => b.addEventListener('click', async e => {
       e.preventDefault(); e.stopPropagation();
       if (!confirm('Delete this trip? This cannot be undone.')) return;
-      await api(`/api/trips/${b.dataset.del}`, { method: 'DELETE' }); toast('Trip deleted'); draw();
+      try { await deleteTrip(b.dataset.del); toast('Trip deleted'); } catch (err) { toast(err.message, 'bad'); }
+      draw();
     }));
+    $('#importFile')?.addEventListener('change', async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { const t = await importTrip(f); toast(`Imported ${t.title}`); location.hash = `#/trip/${t.id}`; }
+      catch (err) { toast(err.message, 'bad'); }
+    });
   };
   await draw();
 }

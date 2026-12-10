@@ -120,7 +120,7 @@ ${acts}`;
 
 async function researchSpec(text, form, today, emit) {
   const res = await agent.run({
-    feature: 'plan', emit, json: true, maxTokens: 10000, tools: ALL_TOOLS,
+    feature: 'plan', emit, reserveMs: 70000, json: true, maxTokens: 10000, tools: ALL_TOOLS,
     system: researchPrompt(),
     input: JSON.stringify({ today, form, request: text })
   });
@@ -179,7 +179,7 @@ function opsContext(trip) {
 
 async function review(trip, emit) {
   const res = await agent.run({
-    feature: 'review', emit, json: true, maxTokens: 3000, tools: ['weather_forecast', 'hourly_forecast', 'fetch_page', 'find_places', 'trip_details'],
+    feature: 'review', emit, reserveMs: 15000, json: true, maxTokens: 3000, tools: ['weather_forecast', 'hourly_forecast', 'fetch_page', 'find_places', 'trip_details'],
     limits: { rounds: 6, searches: 2, fetches: 3 }, tripFull: () => fullTrip(trip),
     system: `You review a Norway trip that TripWeaver's scheduler has just laid out. Look at the days, times, weather fit, daylight, the issues list and the pace. Suggest at most 5 ops that clearly improve the plan: move a weather-sensitive activity to a better day, fix a clash with opening hours you verified, ease an overfull day, or replace something that cannot happen. Do not re-plan things that are fine. If the plan is already good, return no ops.
 ${RULES}
@@ -194,7 +194,7 @@ Schema: {"ops":[...],"notes":["what you changed and why, one sentence each"]}`,
 async function assistant(trip, message, emit) {
   const history = (trip.chat || []).slice(-6).map(m => ({ role: m.role, text: str(m.text, 600) }));
   const res = await agent.run({
-    feature: 'chat', emit, json: true, maxTokens: 3500, tools: [...ALL_TOOLS, 'trip_details'], tripFull: () => fullTrip(trip),
+    feature: 'chat', emit, reserveMs: 10000, json: true, maxTokens: 3500, tools: [...ALL_TOOLS, 'trip_details'], tripFull: () => fullTrip(trip),
     limits: { rounds: Math.min(10, cfg.research().limits.rounds) },
     system: `You are the trip assistant inside TripWeaver. The traveller writes about the trip below. Answer a question, change the plan, or both.
 - Questions (is it open, what does it cost, how do I get there, what should I wear, what is on): look it up with the tools and answer in 2–6 sentences with the facts and times. List the pages you used in "sources".
@@ -212,7 +212,7 @@ Schema: {"reply":"what you found or did, in plain words","ops":[...],"sources":[
 // ---------------------------------------------------------------- guide
 async function guide(trip, emit) {
   const res = await agent.run({
-    feature: 'guide', emit, json: true, maxTokens: 14000, tools: [...SETS.research, 'find_places', 'geocode', 'destination_info', 'trip_details'], tripFull: () => fullTrip(trip),
+    feature: 'guide', emit, reserveMs: 8000, json: true, maxTokens: 14000, tools: [...SETS.research, 'find_places', 'geocode', 'destination_info', 'trip_details'], tripFull: () => fullTrip(trip),
     system: `You are TripWeaver's local guide for Norway. Write a practical, warm travel guide to the trip below.
 Research first: open the websites of the venues and tour operators in the plan (fetch_page with find set to words like "opening hours, price, season"), and search the web for what is missing: current opening hours and prices for the trip dates, seasonal closures, how to get there, and events on the trip dates. ${EXPLORE}
 For each planned activity and meal, say what it is, why it is worth it and what the traveller needs to know on the day. Skip transport and hotel items unless there is something useful to say.
@@ -255,7 +255,7 @@ Only list events you actually found for the trip dates.`,
 // ---------------------------------------------------------------- weather briefing (trip)
 async function weather(trip, emit) {
   const res = await agent.run({
-    feature: 'weather', emit, json: true, maxTokens: 9000, tools: [...SETS.weather, 'web_search', 'fetch_page', 'trip_details'], tripFull: () => fullTrip(trip),
+    feature: 'weather', emit, reserveMs: 8000, json: true, maxTokens: 9000, tools: [...SETS.weather, 'web_search', 'fetch_page', 'trip_details'], tripFull: () => fullTrip(trip),
     system: `You are TripWeaver's weather forecaster for Norway. Turn the raw forecasts into a clear briefing for this trip and say what the weather means for each planned activity.
 Check before you write, for each place in the trip: weather_forecast for the trip dates; ensemble_forecast to judge how certain each day is; hourly_forecast for days within 9 days to find the best hours; marine_forecast for boat trips, kayaking, RIB rides and whale safaris; avalanche_warning in winter for mountain activities; aurora_forecast for northern lights nights; and seasonal_outlook with climate_normals for dates more than 15 days ahead. Search the web only when it matters (mountain pass closures, ferry cancellations, storm warnings).
 Be honest about certainty: days far ahead are typical weather, not a forecast. Say what would change the plan and when to look again.
@@ -292,7 +292,7 @@ Schema:
 // ---------------------------------------------------------------- budget
 async function budget(trip, emit) {
   const res = await agent.run({
-    feature: 'budget', emit, json: true, maxTokens: 9000, tools: [...SETS.research, 'hotel_search', 'flight_search', 'public_transport', 'exchange_rates', 'find_places', 'trip_details'], tripFull: () => fullTrip(trip),
+    feature: 'budget', emit, reserveMs: 8000, json: true, maxTokens: 9000, tools: [...SETS.research, 'hotel_search', 'flight_search', 'public_transport', 'exchange_rates', 'find_places', 'trip_details'], tripFull: () => fullTrip(trip),
     system: `You are TripWeaver's budget planner. Produce a detailed, realistic cost picture for this trip in NOK.
 Research real prices: open the websites of the tour operators, attractions and transport in the plan (find "price, pris, tickets, billetter"), use hotel_search and flight_search for stays and flights, exchange_rates for conversion, and web searches for typical costs (a restaurant main course, a beer, coffee, ski passes, ferry tickets, parking, tolls). A verified price beats an estimate; mark which is which. ${EXPLORE}
 Cover every booking item, every hotel night for every room, meals for every day, local transport and the journeys to and from the trip. Category totals must add up to the overall total.
@@ -336,7 +336,7 @@ Schema:
 // ---------------------------------------------------------------- packing list
 async function packing(trip, emit) {
   const res = await agent.run({
-    feature: 'packing', emit, json: true, maxTokens: 6000, tools: ['weather_forecast', 'climate_normals', 'daylight', 'web_search', 'fetch_page', 'trip_details'], tripFull: () => fullTrip(trip),
+    feature: 'packing', emit, reserveMs: 8000, json: true, maxTokens: 6000, tools: ['weather_forecast', 'climate_normals', 'daylight', 'web_search', 'fetch_page', 'trip_details'], tripFull: () => fullTrip(trip),
     limits: { searches: Math.min(6, cfg.research().limits.searches), fetches: Math.min(6, cfg.research().limits.fetches) },
     system: `You are TripWeaver's packing assistant. Make a packing list for this exact trip: the forecast or typical weather per day (temperatures, rain, wind, snow), daylight (polar night, midnight sun), every planned activity, the number of travellers and the trip length.
 Check the forecast with weather_forecast, and climate_normals for dates more than 15 days ahead, if the trip data is thin. Look up what operators lend for activities (thermal suits for dog sledding or whale safaris, boots for glacier walks) so people do not pack what is provided.
@@ -368,7 +368,7 @@ function normPacking(j, extraSources = []) {
 // ---------------------------------------------------------------- destination insider guide (Explore)
 async function destinationGuide(dest, month, emit) {
   const res = await agent.run({
-    feature: 'destination', emit, json: true, maxTokens: 6000, tools: [...SETS.research, 'find_places', 'weather_forecast', 'climate_normals', 'daylight', 'aurora_forecast', 'destination_info'],
+    feature: 'destination', emit, reserveMs: 8000, json: true, maxTokens: 6000, tools: [...SETS.research, 'find_places', 'weather_forecast', 'climate_normals', 'daylight', 'aurora_forecast', 'destination_info'],
     system: `You are a local expert writing a short insider guide to one Norwegian destination for someone visiting in the month given. Research what is open and happening that month (web search, operators' and venues' pages), check typical weather and daylight for the month, and name specific places. ${EXPLORE}
 ${RULES}
 Schema:
@@ -401,7 +401,7 @@ Schema:
 async function placeWeather({ name, lat, lon, from, days, plans }, emit) {
   const to = U.addDays(from, Math.max(0, days - 1));
   const res = await agent.run({
-    feature: 'place-weather', emit, json: true, maxTokens: 6000, tools: [...SETS.weather, 'web_search', 'fetch_page'],
+    feature: 'place-weather', emit, reserveMs: 8000, json: true, maxTokens: 6000, tools: [...SETS.weather, 'web_search', 'fetch_page'],
     system: `You are TripWeaver's weather forecaster for Norway. Write a briefing for one place and date range. Use weather_forecast, ensemble_forecast (certainty), hourly_forecast (best hours within 9 days), marine_forecast near the coast, avalanche_warning in winter mountains, aurora_forecast in the north from September to March, daylight, and seasonal_outlook with climate_normals beyond 15 days. Be honest about certainty.
 ${RULES}
 Schema:

@@ -23,9 +23,3 @@ TripWeaver-Norway/config/settings.json
 TripWeaver-Norway/data/cache/
 TripWeaver-Norway/data/trips/
 TripWeaver-Norway/config/settings.json
-
-.DS_Store
-TripWeaver-Norway/data/cache/
-TripWeaver-Norway/data/trips/
-TripWeaver-Norway/config/settings.json
-TripWeaver-Norway/runtime/node.exe
