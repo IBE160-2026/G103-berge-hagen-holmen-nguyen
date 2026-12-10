@@ -16,10 +16,10 @@ The original four IDs are retained. The QA-only archive used overlapping IDs; th
 
 | Current ID | Finding | Current status |
 |---|---|---|
-| BUG-001 | Partner phrase traveler count | Historical not reproducible; referenced regression suite not present on main; exact case needs retest |
-| BUG-002 | Five days parsed as four | Historical not reproducible; referenced regression suite not present on main; exact case needs retest |
+| BUG-001 | Partner phrase traveler count | Not reproduced in direct parser retest (5 days, 2 travelers); browser retest pending |
+| BUG-002 | Five days parsed as four | Not reproduced in direct parser retest (5 days, 2 travelers); browser retest pending |
 | BUG-003 | Malformed JSON returns 502 | Resolved in Vercel implementation; A09 locally passed (HTTP 400), not a new code fix |
-| BUG-004 | Silent clamping of out-of-range text duration | Open, code inspection and prior report |
+| BUG-004 | Silent clamping of out-of-range text duration | Open; direct parser retest returns 4/14 days for 0/20 with no notes |
 | BUG-005 | Impossible calendar date | Open; P11 fails |
 | BUG-006 | Norwegian traveler count | Requirement clarification; P10 fails |
 | BUG-007 | One day with explicit overnight stay | Open edge case; S03 fails |
@@ -127,3 +127,7 @@ Related documents: `docs/testing/qa-test-report.md` (manual QA), `docs/testing/m
 | BUG-012 / M12 | Sufficient attribution text contrast | Lighthouse 97; Maps and Data spans fail | .rail-foot uses #7d8a93 on white; use existing darker --slate #56636c and verify rendered ratios | Lighthouse and visual/manual check; pending |
 
 Severity proposal: BUG-005/007/008/009 medium, BUG-006 requirement-dependent, BUG-010/011/012 low. No production code fixes or post-fix retests for these eight findings. The first four have been reproduced in the current local 75-test suite, with P10 treated as a scope-dependent assertion. Additional observations: hotels not found in Oslo/Bergen; trip extension moves existing activities; verify intended behavior. Deletion regression ruled out by tester explanation (Bergen recreated).
+
+### Additional retest results (10 December)
+
+Direct parser check: "Five days in Tromsø with my partner" → five days and two travelers; original BUG-001/002 not reproduced at parser level. Zero and 20 days silently become four and 14, with no notes (BUG-004). A09 passed for malformed JSON (HTTP 400). No new application fixes made. These direct parser checks are outside the 75-test count.
