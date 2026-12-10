@@ -2,7 +2,7 @@
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
-Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og kvalitetssikring med KI.
+Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing, kvalitetssikring og bruk av KI.
 
 ## Medlemmer
 
@@ -12,16 +12,12 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 - Nhatphong Nguyen
 
 ---
-## Live demo
-
-TripWeaver Norway er tilgjengelig som en live webapplikasjon på Vercel:
-
-**[Åpne TripWeaver Norway](https://tripweaver-vercel.vercel.app/)**
-
-Live-versjonen kan brukes direkte i nettleseren uten lokal installasjon.
----
 
 # TripWeaver Norway
+
+**Live-applikasjon:**
+
+https://tripweaver-vercel.vercel.app/
 
 **TripWeaver Norway** er en reiseplanlegger utviklet for å gjøre planlegging av reiser i Norge enklere.
 
@@ -44,7 +40,7 @@ Applikasjonen bruker flere eksterne datakilder og kan i tillegg kobles til en va
 
 ---
 
-## MVP
+# MVP
 
 Den endelige MVP-en fokuserer på en komplett reiseplanleggingsflyt:
 
@@ -70,13 +66,13 @@ Direkte booking og betaling er ikke en del av den endelige MVP-en.
 
 ---
 
-## Hovedfunksjoner
+# Hovedfunksjoner
 
 TripWeaver Norway støtter blant annet:
 
 - opprettelse av reiser
 - naturlig språk som input
-- innebygd planlegger uten KI-nøkkel
+- innebygd planlegger uten ekstern KI-nøkkel
 - valgfri ekstern KI-modell
 - flerdagers itinerary
 - flere destinasjoner
@@ -101,10 +97,10 @@ TripWeaver Norway støtter blant annet:
 
 ## Frontend
 
-Frontend ligger hovedsakelig i:
+Frontend ligger hovedsakelig under:
 
 ```text
-public/
+TripWeaver-Vercel/public/
 ```
 
 Applikasjonen bruker JavaScript, HTML og CSS med modulbaserte sider.
@@ -121,28 +117,24 @@ public/js/pages/flights.js
 public/js/pages/stays.js
 ```
 
----
-
 ## Backend
 
-Backend kjører på Node.js.
+Backend kjører på **Node.js 24.x**.
 
 Hovedfil:
 
 ```text
-server/server.js
+TripWeaver-Vercel/server/server.js
 ```
 
 Backend koordinerer frontend, planner-modulene og eksterne datakilder.
-
----
 
 ## Planner
 
 Reiseplanleggingslogikken ligger i:
 
 ```text
-server/planner/
+TripWeaver-Vercel/server/planner/
 ```
 
 Viktige moduler inkluderer:
@@ -159,14 +151,12 @@ store.js
 booking.js
 ```
 
----
-
 ## Providers
 
 Eksterne tjenester er skilt ut i egne provider-moduler:
 
 ```text
-server/providers/
+TripWeaver-Vercel/server/providers/
 ```
 
 Blant providerne finnes støtte for:
@@ -181,7 +171,7 @@ Blant providerne finnes støtte for:
 - Wikipedia
 - valgfri LLM/KI-provider
 
-Dette gjør at eksterne tjenester kan endres uten å bygge om hele applikasjonen.
+Denne oppdelingen gjør det mulig å håndtere eksterne tjenester separat fra resten av applikasjonen.
 
 ---
 
@@ -200,7 +190,7 @@ TripWeaver bruker eller støtter blant annet:
 
 Eksterne tjenester kan være utilgjengelige eller ha begrensninger.
 
-TripWeaver forsøker derfor å kommunisere tydelig når informasjon er:
+TripWeaver forsøker derfor å kommunisere når informasjon er:
 
 - live
 - estimert
@@ -220,7 +210,7 @@ Standardalternativet er:
 Built-in planner
 ```
 
-En ekstern OpenAI-kompatibel KI-provider kan konfigureres dersom brukeren ønsker mer avansert naturlig språk, research eller planendringer.
+En ekstern OpenAI-kompatibel KI-provider kan konfigureres dersom brukeren ønsker mer avansert behandling av naturlig språk, research eller planendringer.
 
 KI brukes som støtte og er ikke eneste kilde til faktainformasjon.
 
@@ -232,33 +222,41 @@ Vær, transport, kart og andre faktadata hentes fra strukturerte datakilder der 
 
 For lokal kjøring trenger du:
 
-- Node.js
+- **Node.js 24.x**
+- npm
+- Git
 - en moderne nettleser
 - internettilkobling for eksterne datakilder
 
-Kontroller Node.js:
+Kontroller Node.js-versjonen:
 
 ```bash
 node --version
+```
+
+Prosjektets `package.json` er konfigurert for:
+
+```text
+Node.js 24.x
 ```
 
 ---
 
 # Installering
 
-Klon repoet:
+Klon repositoryet:
 
 ```bash
 git clone https://github.com/IBE160-2026/G103-berge-hagen-holmen-nguyen.git
 ```
 
-Gå inn i prosjektet:
+Gå inn i Vercel-versjonen av TripWeaver:
 
 ```bash
-cd G103-berge-hagen-holmen-nguyen
+cd G103-berge-hagen-holmen-nguyen/TripWeaver-Vercel
 ```
 
-Hvis prosjektet har Node-avhengigheter som må installeres:
+Installer avhengigheter:
 
 ```bash
 npm install
@@ -268,21 +266,25 @@ npm install
 
 # Starte TripWeaver
 
-Fra prosjektets rotmappe:
+Fra `TripWeaver-Vercel`:
 
 ```bash
+npm start
+```
+
+Dette kjører:
+
+```text
 node server/server.js --open
 ```
 
-Applikasjonen starter lokalt og åpnes i nettleseren.
-
-Standard lokal adresse er normalt:
+Applikasjonen starter lokalt og åpnes normalt på:
 
 ```text
 http://localhost:8686
 ```
 
-Hvis nettleseren ikke åpnes automatisk, åpne adressen manuelt.
+Hvis nettleseren ikke åpnes automatisk, kan adressen åpnes manuelt.
 
 ---
 
@@ -290,7 +292,7 @@ Hvis nettleseren ikke åpnes automatisk, åpne adressen manuelt.
 
 TripWeaver kan kjøres med den innebygde planleggeren uten en ekstern KI-nøkkel.
 
-Dette gjør at sensor eller andre brukere kan teste hovedfunksjonaliteten uten å konfigurere en betalt KI-tjeneste.
+Dette gjør at sensor og andre brukere kan teste hovedfunksjonaliteten uten å konfigurere en betalt KI-tjeneste.
 
 Valgfri KI konfigureres gjennom applikasjonens **Settings**-side.
 
@@ -301,7 +303,7 @@ Valgfri KI konfigureres gjennom applikasjonens **Settings**-side.
 Eksempel på miljøkonfigurasjon finnes i:
 
 ```text
-.env.example
+TripWeaver-Vercel/.env.example
 ```
 
 Ekte API-nøkler eller andre hemmeligheter skal ikke legges i Git.
@@ -333,11 +335,31 @@ TripWeaver kan deretter generere en reiseplan med:
 
 ---
 
+# Screenshots
+
+## Planlegg en reise
+
+Brukeren kan beskrive reisen, destinasjonen og ønskene sine før planen genereres.
+
+![TripWeaver trip planning](docs/testing/evidence/TLF-app-bilder/tester-p01-plan-input.png)
+
+## Generert itinerary
+
+TripWeaver genererer en dag-for-dag-plan basert på reisen og tilgjengelig informasjon.
+
+![TripWeaver generated itinerary](docs/testing/evidence/TLF-app-bilder/tester-p01-itinerary.png)
+
+## Reiseoversikt og budsjett
+
+Trip overview viser blant annet reiselengde, budsjett og varsler dersom den planlagte reisen kan overskride budsjettet.
+
+![TripWeaver trip overview and budget warning](docs/testing/evidence/TLF-app-bilder/tester-p01-trip-overview-budget-warning.png)
+
+---
+
 # Testing
 
 Prosjektet er testet med flere komplette reisescenarioer.
-
-Blant scenarioene er:
 
 ## Bergen og Flåm
 
@@ -368,7 +390,7 @@ Testet med:
 
 ## KI-assistert Sør-Norge-test
 
-Testet med en mer kompleks naturlig språk-forespørsel med blant annet:
+Det er også gjennomført testing med en mer kompleks naturlig språk-forespørsel med blant annet:
 
 - fiske
 - kajakk
@@ -382,6 +404,39 @@ Dette ble brukt for å teste KI-assistert research og kombinasjon med strukturer
 
 ---
 
+# Automatiserte tester
+
+Prosjektet har en enkel automatisert smoke-test basert på Node.js sin innebygde test runner.
+
+Fra `TripWeaver-Vercel`:
+
+```bash
+npm test
+```
+
+Verifisert resultat:
+
+```text
+tests 2
+pass 2
+fail 0
+```
+
+Testene kontrollerer blant annet:
+
+- at nødvendige prosjektfiler finnes
+- at `package.json` er gyldig JSON
+
+Testfilen ligger i:
+
+```text
+TripWeaver-Vercel/tests/smoke.test.cjs
+```
+
+Full automatisert testdekning er ikke implementert. Automatiserte smoke-tester brukes derfor sammen med manuell QA-, funksjons- og UX-testing.
+
+---
+
 # Testdokumentasjon
 
 Detaljert testing ligger under:
@@ -390,16 +445,26 @@ Detaljert testing ligger under:
 docs/testing/
 ```
 
+Endelig validering ligger i:
+
+```text
+docs/testing/final-validation/
+```
+
 Viktige dokumenter:
 
 ```text
-docs/testing/functional-scope-validation.md
-docs/testing/qa-test-report.md
-docs/testing/ux-validation.md
+docs/testing/final-validation/functional-scope-validation.md
+docs/testing/final-validation/qa-test-report.md
+docs/testing/final-validation/ux-validation.md
+
 docs/testing/code-architecture-review.md
+docs/testing/manual-test-plan.md
+docs/testing/bug-log.md
+docs/testing/user-survey-result.md
 ```
 
-Testbevis og skjermbilder ligger under:
+Testbevis, brukerundersøkelse og skjermbilder ligger under:
 
 ```text
 docs/testing/evidence/
@@ -486,7 +551,7 @@ docs/process/traceability.md
 
 Prosjektet har brukt Git og GitHub til versjonskontroll.
 
-Blant dokumentert arbeid finnes:
+Et eksempel fra MVP-integrasjonen:
 
 ```text
 Branch: phong/tripweaver-mvp
@@ -499,7 +564,58 @@ Den første MVP-integrasjonen var en stor commit.
 
 Denne historikken er beholdt i stedet for å bli skrevet om.
 
-Senere arbeid bruker mindre og mer fokuserte commits der det er naturlig.
+Senere arbeid har brukt mindre og mer fokuserte commits der dette har vært naturlig.
+
+---
+
+# Repository-struktur
+
+For sluttleveransen er de viktigste delene av repositoryet:
+
+```text
+G103-berge-hagen-holmen-nguyen/
+├── README.md
+├── productbrief.md
+│
+├── TripWeaver-Norway/
+│   ├── api/
+│   ├── public/
+│   ├── server/
+│   └── README.md
+│
+├── TripWeaver-Vercel/
+│   ├── api/
+│   ├── public/
+│   ├── server/
+│   │   ├── ai/
+│   │   ├── lib/
+│   │   ├── planner/
+│   │   └── providers/
+│   ├── tests/
+│   │   └── smoke.test.cjs
+│   ├── .env.example
+│   ├── package.json
+│   ├── vercel.json
+│   └── README.md
+│
+└── docs/
+    ├── planning/
+    ├── process/
+    └── testing/
+        ├── evidence/
+        │   ├── TLF-app-bilder/
+        │   └── undersøkelser/
+        ├── final-validation/
+        │   ├── functional-scope-validation.md
+        │   ├── qa-test-report.md
+        │   └── ux-validation.md
+        ├── bug-log.md
+        ├── code-architecture-review.md
+        ├── manual-test-plan.md
+        └── user-survey-result.md
+```
+
+`TripWeaver-Vercel/` er versjonen som brukes for Vercel-deploy og er den enkleste versjonen for sensor å starte lokalt.
 
 ---
 
@@ -515,7 +631,7 @@ Den nåværende MVP-en har noen kjente begrensninger:
 - enkelte naturlige språk-formuleringer kan tolkes feil
 - full automatisert testdekning er ikke implementert
 
-TripWeaver viser derfor tydelig når data er estimert eller må bekreftes hos leverandøren.
+TripWeaver viser derfor når data er estimert eller må bekreftes hos leverandøren.
 
 ---
 
@@ -537,27 +653,6 @@ Dette ble gjort for å prioritere en komplett og testbar kjerneflyt.
 
 ---
 
-# Repository-struktur
-
-Hovedstrukturen er:
-
-```text
-G103-berge-hagen-holmen-nguyen/
-├── README.md
-├── productbrief.md
-├── .env.example
-├── public/
-├── server/
-└── docs/
-    ├── planning/
-    ├── process/
-    └── testing/
-```
-
-Målet for sluttleveransen er at denne strukturen skal være den tydelige autoritative versjonen av TripWeaver Norway.
-
----
-
 # Sikkerhet
 
 Repositoryet skal ikke inneholde:
@@ -567,7 +662,7 @@ Repositoryet skal ikke inneholde:
 - private tokens
 - andre hemmeligheter
 
-Hvis du oppdager en eksponert nøkkel, skal den fjernes og roteres.
+Hvis en nøkkel blir eksponert, skal den fjernes fra aktiv bruk og roteres.
 
 ---
 
@@ -575,15 +670,17 @@ Hvis du oppdager en eksponert nøkkel, skal den fjernes og roteres.
 
 TripWeaver Norway er utviklet som MVP for IBE160.
 
-Kjerneflyten er testet med flere realistiske reisescenarioer.
+Kjerneflyten er testet med realistiske reisescenarioer, automatiserte smoke-tester, manuell testing og UX/QA-validering.
 
-Prosjektet dokumenterer både:
+Prosjektet dokumenterer:
 
 - funksjonalitet som fungerer
 - kjente begrensninger
 - endret scope
 - KI-bruk
 - testing
+- brukerundersøkelse
 - tekniske beslutninger
+- sporbarhet fra planlegging til implementasjon og test
 
 Dette gjør det mulig å følge utviklingen fra opprinnelig idé til ferdig MVP.
