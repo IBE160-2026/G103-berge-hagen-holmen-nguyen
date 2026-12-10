@@ -8,6 +8,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "start": "node server/server.js --open"
+    "start": "node server/server.js --open",
+    "test": "node --test tests/*.test.cjs"
   }
 }
