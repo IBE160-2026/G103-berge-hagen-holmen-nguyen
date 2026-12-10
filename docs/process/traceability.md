@@ -1277,3 +1277,31 @@ The objective is to show how planning decisions resulted in actual implementatio
 ---
 
 **End of TripWeaver Norway – Traceability Matrix v1.0**
+
+---
+
+## Integrated QA evidence – 10 December 2026 (supersedes earlier pending status only for tested cases)
+
+Implementation: main `f8dfdcf` under `TripWeaver-Vercel/`; QA integration `6ed8d9d`. Local 75-test run with 71 passes, 4 failures; Vercel browser evidence separate.
+
+| Requirement / existing test | Executed evidence | Updated status |
+|---|---|---|
+| FR-001–003 / T-001 | A18, M03, M06 | Core flow verified; invalid date BUG-005 open |
+| FR-004 / T-002 | A07–09, P07, P11, I12, M02 | Partial; malformed JSON 400 passes, date/budget failures remain |
+| FR-005–006 | P01–10, I04–05, M03, M06 | Partial; Norwegian support clarification |
+| FR-007–010 / T-003 | A04–05, M01/M09 Explore | Selected navigation/data verified; full detail not tested |
+| FR-011–014 / T-004–005 | A15/A18, M01/M03 | Mocked failure and visible uncertainty verified |
+| FR-015–018 / T-006–007 | S06–07, M01/M03 | Map display verified; routing failure not fully tested |
+| FR-019–022 / T-008–009 | I07–08, M01 | Transport/flight display and mocked transport outage verified in scope |
+| FR-023–025 | I09–10, M05 | Partial; estimates/no false booking visible, no concrete hotels returned |
+| FR-026–027 | A18, I03–05, M03/M06 | Core itinerary/edit flow verified; contradictory nights open |
+| FR-028 / T-010 | A16/A18/I01–02, M07 | Save/reopen/delete verified for local/browser cases |
+| FR-029 | C01–10, I02–04/I12, M05 | Partial; negative budget and daily totals open |
+| FR-030 | I02–06/I11–12, M06 | Partial; negative operation and schedule-preservation concern |
+| FR-031–033 / T-005/T-014 | A01/A15/A18/I08–11, M10/M11 | Mocked fallback and historical external AI evidence; network UX partial |
+| NFR-004 / T-011 | A07–09, I01/I06, P11/I12, M02/M04 | Partial; no duplicate observed; direct invalid operations remain |
+| NFR-002–003 / T-012 | M08/M09/M12 | Keyboard/focus verified; responsive/accessibility partial |
+| NFR-006/008 / T-013 | Smoke and integrated Node 22 run | Partial; final Node 24 clone pending |
+| G-08 / T-015 | QA log, test source and commit history | Evidence added; review pending |
+
+See [integrated report](../testing/final-validation/integrated-qa-report.md), [manual browser results](../testing/final-validation/manual-browser-report.md), [bug log](../testing/bug-log.md) and [AI QA history](../../qa/v1.3.1/docs/process/ai-qa-log.md).

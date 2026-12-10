@@ -1,0 +1,11 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const {allocateDays}=require('../server/planner/context');const {lightWindow,travel,weatherScore}=require('../server/planner/schedule');
+test('S01 four days two destinations, three nights',()=>{const a=allocateDays({days:4,startDate:'2027-01-10',destinations:[{id:'oslo'},{id:'bergen'}]});assert.equal(a.days.length,4);assert.equal(a.stays.reduce((s,x)=>s+x.nights,0),3);assert.equal(a.days[0].role,'arrive');assert.equal(a.days[3].role,'depart');assert.equal(a.days[3].date,'2027-01-13');assert.ok(a.days.some(d=>d.role==='transfer'));});
+test('S02 one-day trip has zero hotel nights',()=>{const a=allocateDays({days:1,startDate:'2027-01-10',destinations:[{id:'oslo'}]});assert.equal(a.days[0].role,'single');assert.equal(a.stays[0].nights,0);});
+test('S03 one-day trip with explicit nights still has zero hotel nights',()=>{const a=allocateDays({days:1,startDate:'2027-01-10',destinations:[{id:'oslo',nights:1}]});assert.equal(a.stays[0].nights,0);});
+test('S04 midnight sun has full light window',()=>assert.deepEqual(lightWindow({polar:'midnight-sun'}),{start:0,end:1440,len:1440,polar:'midnight-sun'}));
+test('S05 daylight and twilight joined',()=>{const x=lightWindow({solarNoon:720,segments:[{phase:'civil',from:480,to:540},{phase:'day',from:540,to:900},{phase:'civil',from:900,to:960}]});assert.deepEqual([x.start,x.end,x.len],[480,960,480]);});
+test('S06 same location no travel time',()=>assert.deepEqual(travel({lat:59.9,lon:10.7},{lat:59.9,lon:10.7},'car'),{minutes:0,km:0,mode:'none'}));
+test('S07 nearby points walking',()=>{const r=travel({lat:59.9,lon:10.7},{lat:59.901,lon:10.702},'car');assert.equal(r.mode,'walk');assert.ok(r.minutes>0);});
+test('S08 missing weather remains unknown',()=>assert.deepEqual(weatherScore({weather:{}},{destId:'oslo',date:'2027-01-10'},{},{constraints:{}}),{s:0,fit:null}));

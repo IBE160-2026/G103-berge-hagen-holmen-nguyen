@@ -1,0 +1,357 @@
+TAP version 13
+# Subtest: A01 health and built-in mode
+ok 1 - A01 health and built-in mode
+  ---
+  duration_ms: 64.182689
+  type: 'test'
+  ...
+# Subtest: A02 desktop HTML
+ok 2 - A02 desktop HTML
+  ---
+  duration_ms: 8.771759
+  type: 'test'
+  ...
+# Subtest: A03 mobile HTML differs from desktop
+ok 3 - A03 mobile HTML differs from desktop
+  ---
+  duration_ms: 10.593355
+  type: 'test'
+  ...
+# Subtest: A04 destinations contains Oslo
+ok 4 - A04 destinations contains Oslo
+  ---
+  duration_ms: 8.244053
+  type: 'test'
+  ...
+# Subtest: A05 unknown destination
+ok 5 - A05 unknown destination
+  ---
+  duration_ms: 4.617134
+  type: 'test'
+  ...
+# Subtest: A06 weather missing coordinates
+ok 6 - A06 weather missing coordinates
+  ---
+  duration_ms: 3.38011
+  type: 'test'
+  ...
+# Subtest: A07 empty planning input
+ok 7 - A07 empty planning input
+  ---
+  duration_ms: 7.728994
+  type: 'test'
+  ...
+# Subtest: A08 short planning input
+ok 8 - A08 short planning input
+  ---
+  duration_ms: 4.740368
+  type: 'test'
+  ...
+# [POST /api/plan] Invalid JSON
+# Subtest: A09 malformed JSON
+ok 9 - A09 malformed JSON
+  ---
+  duration_ms: 5.934243
+  type: 'test'
+  ...
+# Subtest: A10 unknown API
+ok 10 - A10 unknown API
+  ---
+  duration_ms: 2.968987
+  type: 'test'
+  ...
+# Subtest: A11 missing trip
+ok 11 - A11 missing trip
+  ---
+  duration_ms: 2.837721
+  type: 'test'
+  ...
+# Subtest: A12 empty refinement
+ok 12 - A12 empty refinement
+  ---
+  duration_ms: 3.372198
+  type: 'test'
+  ...
+# Subtest: A13 transit missing endpoints
+ok 13 - A13 transit missing endpoints
+  ---
+  duration_ms: 4.578707
+  type: 'test'
+  ...
+# Subtest: A14 unknown settings service
+ok 14 - A14 unknown settings service
+  ---
+  duration_ms: 6.952486
+  type: 'test'
+  ...
+# [GET /api/weather] QA simulated MET outage
+# Subtest: A15 provider failure isolated; other endpoint still works
+ok 15 - A15 provider failure isolated; other endpoint still works
+  ---
+  duration_ms: 5.739037
+  type: 'test'
+  ...
+# Subtest: A16 saved trip lifecycle using isolated fixture
+ok 16 - A16 saved trip lifecycle using isolated fixture
+  ---
+  duration_ms: 14.373872
+  type: 'test'
+  ...
+# Subtest: A17 hosted route rewrite works locally
+ok 17 - A17 hosted route rewrite works locally
+  ---
+  duration_ms: 2.27997
+  type: 'test'
+  ...
+# Subtest: A18 full built-in planning through HTTP with simulated external services
+ok 18 - A18 full built-in planning through HTTP with simulated external services
+  ---
+  duration_ms: 48.023545
+  type: 'test'
+  ...
+# Subtest: C01 known fixture totals and line reconciliation
+ok 19 - C01 known fixture totals and line reconciliation
+  ---
+  duration_ms: 4.574601
+  type: 'test'
+  ...
+# Subtest: C02 budget within
+ok 20 - C02 budget within
+  ---
+  duration_ms: 0.830819
+  type: 'test'
+  ...
+# Subtest: C03 budget tight
+ok 21 - C03 budget tight
+  ---
+  duration_ms: 0.241901
+  type: 'test'
+  ...
+# Subtest: C04 budget over
+ok 22 - C04 budget over
+  ---
+  duration_ms: 0.893632
+  type: 'test'
+  ...
+# Subtest: C05 FX converts to NOK using supplied fixture rate
+ok 23 - C05 FX converts to NOK using supplied fixture rate
+  ---
+  duration_ms: 0.567466
+  type: 'test'
+  ...
+# Subtest: C06 missing FX does not invent converted budget
+ok 24 - C06 missing FX does not invent converted budget
+  ---
+  duration_ms: 0.198185
+  type: 'test'
+  ...
+# Subtest: C07 rail group cost scales per traveler
+ok 25 - C07 rail group cost scales per traveler
+  ---
+  duration_ms: 0.304343
+  type: 'test'
+  ...
+# Subtest: C08 car cost independent of traveler count
+ok 26 - C08 car cost independent of traveler count
+  ---
+  duration_ms: 0.205377
+  type: 'test'
+  ...
+# Subtest: C09 unknown journey not priced as confirmed
+ok 27 - C09 unknown journey not priced as confirmed
+  ---
+  duration_ms: 0.386516
+  type: 'test'
+  ...
+# Subtest: C10 hotel budget tier cheaper than upscale
+ok 28 - C10 hotel budget tier cheaper than upscale
+  ---
+  duration_ms: 0.860002
+  type: 'test'
+  ...
+# Subtest: P01 English duration and group size
+ok 29 - P01 English duration and group size
+  ---
+  duration_ms: 22.842358
+  type: 'test'
+  ...
+# Subtest: P02 explicit NOK budget
+ok 30 - P02 explicit NOK budget
+  ---
+  duration_ms: 1.359477
+  type: 'test'
+  ...
+# Subtest: P03 EUR budget with k shorthand
+ok 31 - P03 EUR budget with k shorthand
+  ---
+  duration_ms: 0.524061
+  type: 'test'
+  ...
+# Subtest: P04 weekend and date span
+ok 32 - P04 weekend and date span
+  ---
+  duration_ms: 11.888526
+  type: 'test'
+  ...
+# Subtest: P05 solo travel
+ok 33 - P05 solo travel
+  ---
+  duration_ms: 2.73627
+  type: 'test'
+  ...
+# Subtest: P06 form values when text omits them
+ok 34 - P06 form values when text omits them
+  ---
+  duration_ms: 5.499941
+  type: 'test'
+  ...
+# Subtest: P07 duration and travelers bounded
+ok 35 - P07 duration and travelers bounded
+  ---
+  duration_ms: 0.455579
+  type: 'test'
+  ...
+# Subtest: P08 remove duplicate and unknown destinations
+ok 36 - P08 remove duplicate and unknown destinations
+  ---
+  duration_ms: 1.010887
+  type: 'test'
+  ...
+# Subtest: P09 past dates corrected
+ok 37 - P09 past dates corrected
+  ---
+  duration_ms: 0.869156
+  type: 'test'
+  ...
+# Subtest: P10 Norwegian traveler count (language support candidate)
+not ok 38 - P10 Norwegian traveler count (language support candidate)
+  ---
+  duration_ms: 4.268936
+  type: 'test'
+  location: '/tmp/ibe160qa/TripWeaver-Vercel/tests/parser.test.js:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 3
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 3
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/ibe160qa/TripWeaver-Vercel/tests/parser.test.js:18:77)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P11 impossible calendar date must be rejected or corrected
+not ok 39 - P11 impossible calendar date must be rejected or corrected
+  ---
+  duration_ms: 0.906492
+  type: 'test'
+  location: '/tmp/ibe160qa/TripWeaver-Vercel/tests/parser.test.js:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '2099-03-03'
+    - '2099-02-31'
+             ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '2099-02-31'
+  actual: '2099-03-03'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/ibe160qa/TripWeaver-Vercel/tests/parser.test.js:19:136)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S01 four days two destinations, three nights
+ok 40 - S01 four days two destinations, three nights
+  ---
+  duration_ms: 2.04522
+  type: 'test'
+  ...
+# Subtest: S02 one-day trip has zero hotel nights
+ok 41 - S02 one-day trip has zero hotel nights
+  ---
+  duration_ms: 0.223924
+  type: 'test'
+  ...
+# Subtest: S03 one-day trip with explicit nights still has zero hotel nights
+not ok 42 - S03 one-day trip with explicit nights still has zero hotel nights
+  ---
+  duration_ms: 1.387599
+  type: 'test'
+  location: '/tmp/ibe160qa/TripWeaver-Vercel/tests/schedule.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/ibe160qa/TripWeaver-Vercel/tests/schedule.test.js:6:176)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S04 midnight sun has full light window
+ok 43 - S04 midnight sun has full light window
+  ---
+  duration_ms: 0.820784
+  type: 'test'
+  ...
+# Subtest: S05 daylight and twilight joined
+ok 44 - S05 daylight and twilight joined
+  ---
+  duration_ms: 0.159477
+  type: 'test'
+  ...
+# Subtest: S06 same location no travel time
+ok 45 - S06 same location no travel time
+  ---
+  duration_ms: 0.351645
+  type: 'test'
+  ...
+# Subtest: S07 nearby points walking
+ok 46 - S07 nearby points walking
+  ---
+  duration_ms: 0.140649
+  type: 'test'
+  ...
+# Subtest: S08 missing weather remains unknown
+ok 47 - S08 missing weather remains unknown
+  ---
+  duration_ms: 0.228801
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 44
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 416.568486

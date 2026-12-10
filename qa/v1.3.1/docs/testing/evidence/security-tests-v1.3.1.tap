@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: SEC01 locked health does not expose AI or keys
+ok 1 - SEC01 locked health does not expose AI or keys
+  ---
+  duration_ms: 34.186906
+  type: 'test'
+  ...
+# Subtest: SEC02 anonymous settings denied
+ok 2 - SEC02 anonymous settings denied
+  ---
+  duration_ms: 3.422533
+  type: 'test'
+  ...
+# Subtest: SEC03 wrong access code denied
+ok 3 - SEC03 wrong access code denied
+  ---
+  duration_ms: 2.906313
+  type: 'test'
+  ...
+# Subtest: SEC04 valid access code allows destinations
+ok 4 - SEC04 valid access code allows destinations
+  ---
+  duration_ms: 2.907785
+  type: 'test'
+  ...
+# Subtest: SEC05 settings mask synthetic secret
+ok 5 - SEC05 settings mask synthetic secret
+  ---
+  duration_ms: 3.757242
+  type: 'test'
+  ...
+# Subtest: SEC06 fetch guard rejects http://localhost/
+ok 6 - SEC06 fetch guard rejects http://localhost/
+  ---
+  duration_ms: 0.564812
+  type: 'test'
+  ...
+# Subtest: SEC07 fetch guard rejects http://127.0.0.1/
+ok 7 - SEC07 fetch guard rejects http://127.0.0.1/
+  ---
+  duration_ms: 0.273318
+  type: 'test'
+  ...
+# Subtest: SEC08 fetch guard rejects http://10.0.0.1/
+ok 8 - SEC08 fetch guard rejects http://10.0.0.1/
+  ---
+  duration_ms: 0.331845
+  type: 'test'
+  ...
+# Subtest: SEC09 fetch guard rejects http://192.168.0.1/
+ok 9 - SEC09 fetch guard rejects http://192.168.0.1/
+  ---
+  duration_ms: 0.474989
+  type: 'test'
+  ...
+# Subtest: SEC10 fetch guard rejects http://169.254.169.254/
+ok 10 - SEC10 fetch guard rejects http://169.254.169.254/
+  ---
+  duration_ms: 0.21428
+  type: 'test'
+  ...
+# Subtest: SEC11 fetch guard rejects http://[::1]/
+ok 11 - SEC11 fetch guard rejects http://[::1]/
+  ---
+  duration_ms: 0.883127
+  type: 'test'
+  ...
+# Subtest: SEC12 fetch guard rejects ftp://example.com/
+ok 12 - SEC12 fetch guard rejects ftp://example.com/
+  ---
+  duration_ms: 0.088982
+  type: 'test'
+  ...
+# Subtest: SEC13 fetch guard rejects https://test:pass@example.com/
+ok 13 - SEC13 fetch guard rejects https://test:pass@example.com/
+  ---
+  duration_ms: 0.091697
+  type: 'test'
+  ...
+# Subtest: SEC14 fetch guard rejects https://example.com:8443/
+ok 14 - SEC14 fetch guard rejects https://example.com:8443/
+  ---
+  duration_ms: 0.208896
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 192.158599
