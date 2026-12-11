@@ -4,13 +4,13 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 ## 1. Deltaker
 
-| Felt | Verdi |
-| --- | --- |
-| Mobil | iPhone |
-| Nettleser | Safari |
-| Studie | Student, politikk, jus og administrasjon, Molde |
-| Dato | 9.12.2026 |
-| Testleder | Bjørnar Berge |
+| Felt      | Verdi                                   |
+| --------- | --------------------------------------- | --- |
+| Mobil     | iPhone                                  |
+| Nettleser | chrome                                  |
+| Studie    | Bachelorstudent, 3. år logistikk, Molde |
+| Dato      | 9.12.2026                               |
+| Testleder | NhatPhong Nguyen                        |     |
 
 ## 2. Oppgaver
 
@@ -22,11 +22,11 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
-| Oppgave | Resultat |
-| --- | --- |
-| Oppgave 1: Plan | Klarte |
-| Oppgave 2: Budsjett | Klarte |
-| Oppgave 3: Overnatting | Klarte |
+| Oppgave                | Resultat |
+| ---------------------- | -------- |
+| Oppgave 1: Plan        | Klarte   |
+| Oppgave 2: Budsjett    | Klarte   |
+| Oppgave 3: Overnatting | Klarte   |
 
 ## 4. Observasjoner
 
@@ -38,27 +38,35 @@ Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
 ## 5. Skjermbilder
 
-![P02: Ferdig reiseplan for 2 dager i Lofoten. Den flytende «Change»-knappen dekker en del av dagslys-feltet.](bilder/tester-p02-itinerary.jpg)
+Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-*tester-p02-itinerary.jpg – Ferdig reiseplan for 2 dager i Lofoten. Den flytende «Change»-knappen dekker en del av dagslys-feltet.*
+**test-planlegging-p02.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
-### Bilder som bør legges til
+![P02: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p02.png)
 
-Ta helst 2–3 ekte skjermbilder fra P02-testen. Anbefalte filnavn:
+**dag-1-tromsø.png** – Reiseplanen, dag 1
 
-```text
-bilder/tester-p02-plan.jpg
-bilder/tester-p02-budget.jpg
-bilder/tester-p02-stays.jpg
-```
+![P02: Reiseplanen, dag 1](bilder/dag-1-troms%C3%B8.png)
 
-Når filene finnes, kan disse linjene brukes:
+**dag-2-tromsø.png** – Reiseplanen, dag 2
 
-```markdown
-![P02: planlegging](bilder/tester-p02-plan.jpg)
-![P02: budsjett](bilder/tester-p02-budget.jpg)
-![P02: overnatting](bilder/tester-p02-stays.jpg)
-```
+![P02: Reiseplanen, dag 2](bilder/dag-2-troms%C3%B8.png)
+
+**dag-3-tromsø.png** – Reiseplanen, dag 3
+
+![P02: Reiseplanen, dag 3](bilder/dag-3-troms%C3%B8.png)
+
+**dag-4-tomsø.png** – Reiseplanen, dag 4
+
+![P02: Reiseplanen, dag 4](bilder/dag-4-toms%C3%B8.png)
+
+**kart-budsjett-tromsø.png** – Kart og budsjettstatus
+
+![P02: Kart og budsjettstatus](bilder/kart-budsjett-troms%C3%B8.png)
+
+**Hotell-p02.png** – Overnatting (hotell og bookinglenker)
+
+![P02: Overnatting (hotell og bookinglenker)](bilder/Hotell-p02.png)
 
 ## 6. Kort vurdering
 

@@ -1,13 +1,14 @@
 # Bildedokumentasjon – P04
 
-Denne mappen inneholder skjermbilder fra den faktiske brukertesten med P04. Bildene brukes som bevis sammen med `../rapport-p04.md`.
+Skjermbilder fra den faktiske brukertesten med P04. Bildene brukes som bevis sammen med `../rapport-p04.md`.
 
-## Anbefalt dokumentasjon
+## Filer
 
-Ta 2–3 skjermbilder under testen:
+- `test-planlegging-p04.png` – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+- `dag-1-trondheim.png` – Reiseplanen, dag 1
+- `dag-2-trondheim.png` – Reiseplanen, dag 2
+- `dag-3-trondheim.png` – Reiseplanen, dag 3
+- `kart-budsjett-trondheim.png` – Kart og budsjettstatus
+- `Hotell-p04.png` – Overnatting (hotell og bookinglenker)
 
-1. `tester-p04-plan.jpg` – deltakeren planlegger reisen.
-2. `tester-p04-budget.jpg` – deltakeren vurderer pris/budsjett.
-3. `tester-p04-stays.jpg` – deltakeren finner overnatting.
-
-Bruk bare ekte skjermbilder fra testen. Unngå navn, e-post, varsler eller andre personopplysninger i bildet.
+Bare ekte skjermbilder fra testen skal ligge her. Unngå navn, e-post, varsler eller andre personopplysninger.

@@ -4,13 +4,13 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 ## 1. Deltaker
 
-| Felt | Verdi |
-| --- | --- |
-| Mobil | iPhone |
-| Nettleser | Safari |
-| Studie | Bachelorstudent, 1. år logistikk, Molde |
-| Dato | 9.12.2026 |
-| Testleder | Bjørnar Berge |
+| Felt      | Verdi                                   |
+| --------- | --------------------------------------- |
+| Mobil     | iPhone                                  |
+| Nettleser | chrome                                  |
+| Studie    | Bachelorstudent, 3. år logistikk, Molde |
+| Dato      | 9.12.2026                               |
+| Testleder | NhatPhong Nguyen                        |
 
 ## 2. Oppgaver
 
@@ -22,11 +22,11 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
-| Oppgave | Resultat |
-| --- | --- |
-| Oppgave 1: Plan | Klarte (brukte litt lengre tid) |
-| Oppgave 2: Budsjett | Klarte |
-| Oppgave 3: Overnatting | Klarte |
+| Oppgave                | Resultat                        |
+| ---------------------- | ------------------------------- |
+| Oppgave 1: Plan        | Klarte (brukte litt lengre tid) |
+| Oppgave 2: Budsjett    | Klarte                          |
+| Oppgave 3: Overnatting | Klarte                          |
 
 ## 4. Observasjoner
 
@@ -38,27 +38,35 @@ Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
 ## 5. Skjermbilder
 
-![P03: Budget-fanen med 14 785 kr typisk og «Over budget» mot 5 000 kr.](bilder/tester-p03-budget.jpg)
+Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-*tester-p03-budget.jpg – Budget-fanen med 14 785 kr typisk og «Over budget» mot 5 000 kr.*
+**tester-p03-budget.jpg**
 
-### Bilder som bør legges til
+![P03: tester-p03-budget.jpg](tester-p03-budget.jpg)
 
-Ta helst 2–3 ekte skjermbilder fra P03-testen. Anbefalte filnavn:
+**test-planlegging-p03.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
-```text
-bilder/tester-p03-plan.jpg
-bilder/tester-p03-budget.jpg
-bilder/tester-p03-stays.jpg
-```
+![P03: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p03.png)
 
-Når filene finnes, kan disse linjene brukes:
+**dag-1-Lofoten.png** – Reiseplanen, dag 1
 
-```markdown
-![P03: planlegging](bilder/tester-p03-plan.jpg)
-![P03: budsjett](bilder/tester-p03-budget.jpg)
-![P03: overnatting](bilder/tester-p03-stays.jpg)
-```
+![P03: Reiseplanen, dag 1](bilder/dag-1-Lofoten.png)
+
+**dag-2-Lofoten.png** – Reiseplanen, dag 2
+
+![P03: Reiseplanen, dag 2](bilder/dag-2-Lofoten.png)
+
+**dag-3-Lofoten.png** – Reiseplanen, dag 3
+
+![P03: Reiseplanen, dag 3](bilder/dag-3-Lofoten.png)
+
+**kart-budsjett-Lofoten.png** – Kart og budsjettstatus
+
+![P03: Kart og budsjettstatus](bilder/kart-budsjett-Lofoten.png)
+
+**Hotell-p03.png** – Overnatting (hotell og bookinglenker)
+
+![P03: Overnatting (hotell og bookinglenker)](bilder/Hotell-p03.png)
 
 ## 6. Kort vurdering
 
