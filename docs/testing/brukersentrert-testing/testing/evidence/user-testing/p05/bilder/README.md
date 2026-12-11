@@ -1,13 +1,13 @@
 # Bildedokumentasjon – P05
 
-Denne mappen inneholder skjermbilder fra den faktiske brukertesten med P05. Bildene brukes som bevis sammen med `../rapport-p05.md`.
+Skjermbilder fra den faktiske brukertesten med P05. Bildene brukes som bevis sammen med `../rapport-p05.md`.
 
-## Anbefalt dokumentasjon
+## Filer
 
-Ta 2–3 skjermbilder under testen:
+- `test-planlegging-p05.png` – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+- `dag-1-stavanger.png` – Reiseplanen, dag 1
+- `dag-2-stavanger.png` – Reiseplanen, dag 2
+- `kart-budsjett-stavanger.png` – Kart og budsjettstatus
+- `Hotell-p05.png` – Overnatting (hotell og bookinglenker)
 
-1. `tester-p05-plan.jpg` – deltakeren planlegger reisen.
-2. `tester-p05-budget.jpg` – deltakeren vurderer pris/budsjett.
-3. `tester-p05-stays.jpg` – deltakeren finner overnatting.
-
-Bruk bare ekte skjermbilder fra testen. Unngå navn, e-post, varsler eller andre personopplysninger i bildet.
+Bare ekte skjermbilder fra testen skal ligge her. Unngå navn, e-post, varsler eller andre personopplysninger.

@@ -4,13 +4,13 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 ## 1. Deltaker
 
-| Felt | Verdi |
-| --- | --- |
-| Mobil | iPhone |
-| Nettleser | Safari |
-| Studie | Bachelorstudent, 1. år logistikk, Molde |
-| Dato | 9.12.2026 |
-| Testleder | Bjørnar Berge |
+| Felt      | Verdi                                   |
+| --------- | --------------------------------------- |
+| Mobil     | iPhone                                  |
+| Nettleser | chrome                                  |
+| Studie    | Bachelorstudent, 3. år logistikk, Molde |
+| Dato      | 9.12.2026                               |
+| Testleder | NhatPhong Nguyen                        |
 
 ## 2. Oppgaver
 
@@ -22,11 +22,11 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
-| Oppgave | Resultat |
-| --- | --- |
-| Oppgave 1: Plan | Klarte |
-| Oppgave 2: Budsjett | Klarte |
-| Oppgave 3: Overnatting | Klarte |
+| Oppgave                | Resultat |
+| ---------------------- | -------- |
+| Oppgave 1: Plan        | Klarte   |
+| Oppgave 2: Budsjett    | Klarte   |
+| Oppgave 3: Overnatting | Klarte   |
 
 ## 4. Observasjoner
 
@@ -38,25 +38,31 @@ Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
 ## 5. Skjermbilder
 
-Ingen skjermbilder finnes i kildematerialet for denne deltakeren ennå.
+Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-### Bilder som bør legges til
+**test-planlegging-p01.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
-Ta helst 2–3 ekte skjermbilder fra P01-testen. Anbefalte filnavn:
+![P01: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p01.png)
 
-```text
-bilder/tester-p01-plan.jpg
-bilder/tester-p01-budget.jpg
-bilder/tester-p01-stays.jpg
-```
+**dag-1.png** – Reiseplanen, dag 1
 
-Når filene finnes, kan disse linjene brukes:
+![P01: Reiseplanen, dag 1](bilder/dag-1.png)
 
-```markdown
-![P01: planlegging](bilder/tester-p01-plan.jpg)
-![P01: budsjett](bilder/tester-p01-budget.jpg)
-![P01: overnatting](bilder/tester-p01-stays.jpg)
-```
+**dag-2.png** – Reiseplanen, dag 2
+
+![P01: Reiseplanen, dag 2](bilder/dag-2.png)
+
+**dag-3.png** – Reiseplanen, dag 3
+
+![P01: Reiseplanen, dag 3](bilder/dag-3.png)
+
+**kart-budsjett.png** – Kart og budsjettstatus
+
+![P01: Kart og budsjettstatus](bilder/kart-budsjett.png)
+
+**Hotell-p01.png** – Overnatting (hotell og bookinglenker)
+
+![P01: Overnatting (hotell og bookinglenker)](bilder/Hotell-p01.png)
 
 ## 6. Kort vurdering
 

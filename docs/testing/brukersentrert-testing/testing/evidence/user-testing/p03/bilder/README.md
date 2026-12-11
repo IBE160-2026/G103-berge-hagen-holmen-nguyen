@@ -1,17 +1,14 @@
 # Bildedokumentasjon – P03
 
-Denne mappen inneholder skjermbilder fra den faktiske brukertesten med P03. Bildene brukes som bevis sammen med `../rapport-p03.md`.
+Skjermbilder fra den faktiske brukertesten med P03. Bildene brukes som bevis sammen med `../rapport-p03.md`.
 
-## Anbefalt dokumentasjon
+## Filer
 
-Ta 2–3 skjermbilder under testen:
+- `test-planlegging-p03.png` – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+- `dag-1-Lofoten.png` – Reiseplanen, dag 1
+- `dag-2-Lofoten.png` – Reiseplanen, dag 2
+- `dag-3-Lofoten.png` – Reiseplanen, dag 3
+- `kart-budsjett-Lofoten.png` – Kart og budsjettstatus
+- `Hotell-p03.png` – Overnatting (hotell og bookinglenker)
 
-1. `tester-p03-plan.jpg` – deltakeren planlegger reisen.
-2. `tester-p03-budget.jpg` – deltakeren vurderer pris/budsjett.
-3. `tester-p03-stays.jpg` – deltakeren finner overnatting.
-
-Bruk bare ekte skjermbilder fra testen. Unngå navn, e-post, varsler eller andre personopplysninger i bildet.
-
-## Bevis som allerede finnes
-
-- `tester-p03-budget.jpg`
+Bare ekte skjermbilder fra testen skal ligge her. Unngå navn, e-post, varsler eller andre personopplysninger.

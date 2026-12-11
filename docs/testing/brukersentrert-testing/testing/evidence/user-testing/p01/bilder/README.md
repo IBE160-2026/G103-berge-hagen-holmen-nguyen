@@ -1,13 +1,14 @@
 # Bildedokumentasjon – P01
 
-Denne mappen inneholder skjermbilder fra den faktiske brukertesten med P01. Bildene brukes som bevis sammen med `../rapport-p01.md`.
+Skjermbilder fra den faktiske brukertesten med P01. Bildene brukes som bevis sammen med `../rapport-p01.md`.
 
-## Anbefalt dokumentasjon
+## Filer
 
-Ta 2–3 skjermbilder under testen:
+- `test-planlegging-p01.png` – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+- `dag-1.png` – Reiseplanen, dag 1
+- `dag-2.png` – Reiseplanen, dag 2
+- `dag-3.png` – Reiseplanen, dag 3
+- `kart-budsjett.png` – Kart og budsjettstatus
+- `Hotell-p01.png` – Overnatting (hotell og bookinglenker)
 
-1. `tester-p01-plan.jpg` – deltakeren planlegger reisen.
-2. `tester-p01-budget.jpg` – deltakeren vurderer pris/budsjett.
-3. `tester-p01-stays.jpg` – deltakeren finner overnatting.
-
-Bruk bare ekte skjermbilder fra testen. Unngå navn, e-post, varsler eller andre personopplysninger i bildet.
+Bare ekte skjermbilder fra testen skal ligge her. Unngå navn, e-post, varsler eller andre personopplysninger.

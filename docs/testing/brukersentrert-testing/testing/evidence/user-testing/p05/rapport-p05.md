@@ -6,13 +6,13 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 ## 1. Deltaker
 
-| Felt | Verdi |
-| --- | --- |
-| Mobil | TODO |
-| Nettleser | TODO |
-| Studie / alder | TODO |
-| Dato | TODO |
-| Testleder | TODO |
+| Felt      | Verdi                                   |
+| --------- | --------------------------------------- |
+| Mobil     | iPhone                                  |
+| Nettleser | chrome                                  |
+| Studie    | Bachelorstudent, 3. år logistikk, Molde |
+| Dato      | 9.12.2026                               |
+| Testleder | NhatPhong Nguyen                        |
 
 ## 2. Oppgaver
 
@@ -24,11 +24,11 @@ Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonym
 
 Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
-| Oppgave | Resultat |
-| --- | --- |
-| Oppgave 1: Plan | TODO |
-| Oppgave 2: Budsjett | TODO |
-| Oppgave 3: Overnatting | TODO |
+| Oppgave                | Resultat |
+| ---------------------- | -------- |
+| Oppgave 1: Plan        | TODO     |
+| Oppgave 2: Budsjett    | TODO     |
+| Oppgave 3: Overnatting | TODO     |
 
 ## 4. Observasjoner
 
@@ -41,21 +41,27 @@ Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
 ## 5. Skjermbilder
 
-Ta helst 2–3 ekte skjermbilder under testen og lagre dem som:
+Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-```text
-bilder/tester-p05-plan.jpg
-bilder/tester-p05-budget.jpg
-bilder/tester-p05-stays.jpg
-```
+**test-planlegging-p05.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
-Når bildene finnes:
+![P05: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p05.png)
 
-```markdown
-![P05: planlegging](bilder/tester-p05-plan.jpg)
-![P05: budsjett](bilder/tester-p05-budget.jpg)
-![P05: overnatting](bilder/tester-p05-stays.jpg)
-```
+**dag-1-stavanger.png** – Reiseplanen, dag 1
+
+![P05: Reiseplanen, dag 1](bilder/dag-1-stavanger.png)
+
+**dag-2-stavanger.png** – Reiseplanen, dag 2
+
+![P05: Reiseplanen, dag 2](bilder/dag-2-stavanger.png)
+
+**kart-budsjett-stavanger.png** – Kart og budsjettstatus
+
+![P05: Kart og budsjettstatus](bilder/kart-budsjett-stavanger.png)
+
+**Hotell-p05.png** – Overnatting (hotell og bookinglenker)
+
+![P05: Overnatting (hotell og bookinglenker)](bilder/Hotell-p05.png)
 
 ## 6. Kort vurdering
 
