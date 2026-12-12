@@ -1,69 +1,99 @@
 # Brukertest P01 – TripWeaver Norway
 
-Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonymisert som P01.
+Denne testen er en del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonymisert som P01.
+
+## Sammendrag og teststatus
+
+Den 9. desember 2026 ble det gjennomført en fysisk brukertest
+av TripWeaver Norway for å evaluere applikasjonens
+brukervennlighet, navigasjon og sentrale funksjonalitet.
+
+Deltakeren (P01) gjennomførte testen på en iPhone med
+Google Chrome og løste følgende tre oppgaver uten hjelp:
+
+- Planlegging av en helgetur til Bergen for to personer.
+- Kontroll av reisekostnader innenfor et budsjett på 5 000 kr.
+- Søk etter overnatting i Lofoten for to netter.
+
+### Teststatus
+
+| Måleparameter | Resultat |
+|---|---|
+| Teststatus | Gjennomført |
+| Antall oppgaver | 3 |
+| Fullførte oppgaver | 3 av 3 |
+| Oppgavegjennomføring | 100 % |
+| Behov for hjelp | Ingen |
+| Observerte feil | Ingen |
+| Opplevd brukervennlighet | Enkel og oversiktlig |
+| Ville brukt applikasjonen | Ja |
+| Dokumentasjon | Observasjoner og skjermbilder |
+
+### Videre arbeid
+
+Testresultatene skal kvalitetssikres og sammenlignes med
+resultatene fra de øvrige brukertestene for å identifisere
+gjennomgående mønstre og potensielle forbedringsområder.
+
+Selv om P01 gjennomførte alle oppgavene uten problemer,
+er resultatene fra én deltaker alene ikke tilstrekkelige
+til å generalisere om applikasjonens samlede brukervennlighet.
 
 ## 1. Deltaker
 
-| Felt      | Verdi                                   |
-| --------- | --------------------------------------- |
-| Mobil     | iPhone                                  |
-| Nettleser | chrome                                  |
-| Studie    | Bachelorstudent, 3. år logistikk, Molde |
-| Dato      | 9.12.2026                               |
-| Testleder | NhatPhong Nguyen                        |
+| Felt | Verdi |
+| --- | --- |
+| Mobil | iPhone |
+| Nettleser | Chrome |
+| Studie | Bachelorstudent i Molde |
+| Dato | 9. desember 2026 |
+| Testleder | NhatPhong Nguyen |
 
 ## 2. Oppgaver
 
-1. Lag en plan for en helg i Bergen for to personer, med et budsjett på 5 000 kr.
+1. Planlegg en helg i Bergen for to personer med et budsjett på 5 000 kr.
 2. Finn ut hva turen koster, og om den holder seg innenfor budsjettet.
 3. Finn et sted å bo i Lofoten for to netter.
 
-## 3. Resultat
+## 3. Resultater
 
-Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
-
-| Oppgave                | Resultat |
-| ---------------------- | -------- |
-| Oppgave 1: Plan        | Klarte   |
-| Oppgave 2: Budsjett    | Klarte   |
-| Oppgave 3: Overnatting | Klarte   |
+| Oppgave | Resultat |
+| --- | --- |
+| 1. Reiseplan | Klarte uten hjelp |
+| 2. Budsjett | Klarte uten hjelp |
+| 3. Overnatting | Klarte uten hjelp |
 
 ## 4. Observasjoner
 
-- **Nølte eller gjorde feil:** Nei. Løste alle tre oppgavene uten hint eller hjelp.
-- **Sa underveis:** Ikke notert.
-- **Lettest:** Syntes appen var enkel og oversiktlig. Fant raskt hva turen kostet.
-- **Vanskeligst:** Ingenting nevnt.
-- **Ville brukt appen:** Ja.
+- Testlederen observerte ingen nøling eller feil under oppgavene.
+- P01 syntes appen var enkel og oversiktlig og fant raskt prisen på turen.
+- P01 nevnte ingen spesielle vanskeligheter og oppga at hen ville brukt appen selv.
+- Testlederen noterte ingen direkte sitater underveis.
 
 ## 5. Skjermbilder
 
-Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
+Skjermbildene fra testen ligger i mappen `bilder/`.
 
-**test-planlegging-p01.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+### Planlegging
 
-![P01: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p01.png)
+![Reisebeskrivelse og utfylt planleggingsskjema](bilder/test-planlegging-p01.png)
 
-**dag-1.png** – Reiseplanen, dag 1
+### Reiseplan for Bergen
 
-![P01: Reiseplanen, dag 1](bilder/dag-1-bergen.png)
+![Reiseplan for dag 1 i Bergen](bilder/dag-1-bergen.png)
 
-**dag-2.png** – Reiseplanen, dag 2
+![Reiseplan for dag 2 i Bergen](bilder/dag-2-bergen.png)
 
-![P01: Reiseplanen, dag 2](bilder/dag-2-bergen.png)
+![Reiseplan for dag 3 i Bergen](bilder/dag-3-bergen.png)
 
-**dag-3.png** – Reiseplanen, dag 3
+### Kart og budsjett
 
-![P01: Reiseplanen, dag 3](bilder/dag-3-bergen.png)
+![Kart og budsjettstatus for turen](bilder/kart-budsjett.png)
 
-**kart-budsjett.png** – Kart og budsjettstatus
+### Overnatting i Lofoten
 
-![P01: Kart og budsjettstatus](bilder/kart-budsjett.png)
-
-**Hotell-p01.png** – Overnatting (hotell og bookinglenker)
-
-![P01: Overnatting (hotell og bookinglenker)](bilder/Hotell-p01.png)
+![Hotell og lenker til bestilling](bilder/Hotell-p01.png)
 
 ## 6. Kort vurdering
 
-Resultatet viser hvordan P01 løste kjerneoppgavene i TripWeaver. Observasjonene skal brukes sammen med hovedrapporten for å identifisere mønstre på tvers av deltakerne.
+P01 gjennomførte alle tre oppgavene uten hjelp. Deltakeren fant raskt reisekostnaden, noe som tyder på at budsjettinformasjonen var lett å finne for P01. I hovedrapporten bør resultatene sammenlignes med de øvrige testene for å se om andre deltakere også fant kostnadene like enkelt.
