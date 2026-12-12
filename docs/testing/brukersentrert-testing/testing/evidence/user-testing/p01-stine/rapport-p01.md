@@ -4,12 +4,9 @@ Denne testen er en del av [hovedrapporten](../../../physical-user-testing.md). D
 
 ## Sammendrag og teststatus
 
-Den 9. desember 2026 ble det gjennomført en fysisk brukertest
-av TripWeaver Norway for å evaluere applikasjonens
-brukervennlighet, navigasjon og sentrale funksjonalitet.
+Den 9. desember 2026 ble det gjennomført en fysisk brukertest av TripWeaver Norway for å evaluere applikasjonens brukervennlighet, navigasjon og sentrale funksjonalitet.
 
-Deltakeren (P01) gjennomførte testen på en iPhone med
-Google Chrome og løste følgende tre oppgaver uten hjelp:
+P01 gjennomførte testen på testlederens MacBook med Google Chrome og løste følgende tre oppgaver uten hjelp:
 
 - Planlegging av en helgetur til Bergen for to personer.
 - Kontroll av reisekostnader innenfor et budsjett på 5 000 kr.
@@ -31,20 +28,16 @@ Google Chrome og løste følgende tre oppgaver uten hjelp:
 
 ### Videre arbeid
 
-Testresultatene skal kvalitetssikres og sammenlignes med
-resultatene fra de øvrige brukertestene for å identifisere
-gjennomgående mønstre og potensielle forbedringsområder.
+Testresultatene skal kvalitetssikres og sammenlignes med resultatene fra de øvrige brukertestene for å identifisere gjennomgående mønstre og potensielle forbedringsområder.
 
-Selv om P01 gjennomførte alle oppgavene uten problemer,
-er resultatene fra én deltaker alene ikke tilstrekkelige
-til å generalisere om applikasjonens samlede brukervennlighet.
+Selv om P01 gjennomførte alle oppgavene uten problemer, er resultatene fra én deltaker alene ikke tilstrekkelige til å generalisere om applikasjonens samlede brukervennlighet.
 
 ## 1. Deltaker
 
 | Felt | Verdi |
 | --- | --- |
-| Mobil | iPhone |
-| Nettleser | Chrome |
+| Enhet | Testlederens MacBook |
+| Nettleser | Google Chrome |
 | Studie | Bachelorstudent i Molde |
 | Dato | 9. desember 2026 |
 | Testleder | NhatPhong Nguyen |
@@ -97,3 +90,4 @@ Skjermbildene fra testen ligger i mappen `bilder/`.
 ## 6. Kort vurdering
 
 P01 gjennomførte alle tre oppgavene uten hjelp. Deltakeren fant raskt reisekostnaden, noe som tyder på at budsjettinformasjonen var lett å finne for P01. I hovedrapporten bør resultatene sammenlignes med de øvrige testene for å se om andre deltakere også fant kostnadene like enkelt.
+
