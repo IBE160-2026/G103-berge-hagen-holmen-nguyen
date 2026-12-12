@@ -107,10 +107,86 @@ Alle radene nedenfor er planlagte tester. Meldingsforslagene er eksempler på ø
 
 ## 5. Testlogg
 
-Kopier raden for hver kontroll og hver skjermstørrelse. Ved avvik legges det ved før- og etterbilder og lenke til rettingen.
+Testingen ble gjennomført for å evaluere responsivt design,
+brukervennlighet, tilgjengelighet og navigasjon i TripWeaver Norway.
 
-| ID  | Dato og commit | Enhet, nettleser og størrelse | Faktisk resultat | Status     | Bevis | Retest |
-| --- | -------------- | ----------------------------- | ---------------- | ---------- | ----- | ------ |
-|     |                |                               |                  | Ikke kjørt |       |        |
+Testene ble gjennomført av NhatPhong Nguyen på en MacBook
+med Google Chrome, Chrome DevTools og Lighthouse.
 
-Registrer «Bestått» først etter gjennomført kontroll. Bruk «Avvik» hvis resultatet ikke samsvarer med forventningen. Oppgi hva som hindret testen dersom den ikke kunne gjennomføres.
+### 5.1 Gjennomførte kontroller
+
+| ID | Dato | Testområde | Faktisk resultat | Status | Dokumentasjon |
+| --- | --- | --- | --- | --- | --- |
+| UX-01 | 12.12.2026 | Mobil – 390 × 844 | Mobilvisning dokumentert med skjermbilder. | Dokumentert | [Mobil](../ux/iphone-ipad-desktop/) |
+| UX-02 | 12.12.2026 | Nettbrett – 768 × 1024 | Nettbrettvisning dokumentert med skjermbilder. | Dokumentert | [Nettbrett](../ux/iphone-ipad-desktop/) |
+| UX-03 | 12.12.2026 | Desktop – 1440 × 900 | Desktopvisning dokumentert med skjermbilder. | Dokumentert | [Desktop](../ux/iphone-ipad-desktop/) |
+| UX-04 | 12.12.2026 | Lighthouse mobil | 96/100 i tilgjengelighet. Gjennomsnittlig ytelse på 74,2/100. | Gjennomført | [Lighthouse](accessibility-testing/accessibility-testing.md) |
+| UX-05 | 12.12.2026 | Lighthouse desktop | 96/100 i tilgjengelighet. Gjennomsnittlig ytelse på 95,4/100. | Gjennomført | [Lighthouse](accessibility-testing/accessibility-testing.md) |
+| UX-06 | 12.12.2026 | Tastaturnavigasjon | Tab, Shift + Tab, Enter og Escape fungerte ifølge den manuelle testen. | Bestått | [Tastaturtest](Manuell%20tastaturnavigasjon/accessibility-testing.md) |
+| UX-07 | 12.12.2026 | Synlig fokus | Blå fokusmarkering ble observert rundt aktive elementer. | Bestått i testede deler | [Video](Manuell%20tastaturnavigasjon/tap-test.mov) |
+| UX-08 | 12.12.2026 | Fokusrekkefølge | Logisk fokusrekkefølge ble observert i testede deler. | Bestått i testede deler | [Video](Manuell%20tastaturnavigasjon/tap-test.mov) |
+| UX-09 | 12.12.2026 | Tekstkontrast | Lighthouse identifiserte utilstrekkelig kontrast på hjelpetekst og navigasjonselementer. | Avvik | [A11Y-01](accessibility-testing/accessibility-testing.md) |
+| UX-10 | 12.12.2026 | Lenketekster | Tre reiselenker med identisk tekst og ulike destinasjonsadresser ble registrert. | Må undersøkes | [A11Y-02](accessibility-testing/accessibility-testing.md) |
+| UX-11 | 09.12.2026 | Fysisk brukertesting | P01–P03 gjennomførte alle tre oppgavene uten hjelp. P04 og P05 har skjermbildedokumentasjon. | Dokumentert | [Brukertesting](brukersentrert-testing/testing/physical-user-testing.md) |
+
+### 5.2 Identifiserte forbedringsområder
+
+| ID | Funn | Prioritet | Foreslått tiltak | Status |
+| --- | --- | --- | --- | --- |
+| UX-B01 | Utilstrekkelig tekstkontrast | Høy | Justere tekstfarger og måle kontrast på nytt. | Åpen |
+| UX-B02 | Identiske lenketekster | Middels | Undersøke behovet for mer beskrivende lenkenavn. | Åpen |
+| UX-B03 | Lavere ytelse på mobil | Middels | Undersøke ressursbruk og optimalisering av bilder og JavaScript. | Åpen |
+| UX-B04 | Behov for introduksjon for nye brukere | Lav | Vurdere en kort, valgfri introduksjon basert på tilbakemeldingen fra P03. | Åpen |
+
+### 5.3 Gjenstående kontroller
+
+- [x] Dokumentasjon av mobilvisning.
+- [x] Dokumentasjon av nettbrettvisning.
+- [x] Dokumentasjon av desktopvisning.
+- [x] Lighthouse-testing på mobil og desktop.
+- [x] Manuell tastaturnavigasjon.
+- [x] Synlig fokus og fokusrekkefølge i testede deler.
+- [x] Dokumentasjon av identifiserte tilgjengelighetsavvik.
+- [x] Fysisk brukertesting.
+- [ ] Manuell kontroll av kontrastforhold.
+- [ ] Manuell kontroll av alternativ tekst og tilgjengelige navn.
+- [ ] Kontroll av fokus etter lukking av dialoger.
+- [ ] Dokumentasjon av feilmeldinger og tomtilstander.
+- [ ] Retesting etter gjennomførte feilrettinger.
+
+### 5.4 Retesting og sporbarhet
+
+Ved gjennomføring av feilrettinger skal berørte funksjoner
+testes på nytt under tilsvarende testforhold.
+
+| ID | Opprinnelig resultat | Retting | Commit | Retest |
+| --- | --- | --- | --- | --- |
+| UX-B01 | Utilstrekkelig kontrast | Avventer retting | – | Ikke gjennomført |
+| UX-B02 | Identiske lenketekster | Avventer vurdering | – | Ikke gjennomført |
+| UX-B03 | Mobil ytelse 74,2/100 | Avventer vurdering | – | Ikke gjennomført |
+| UX-B04 | Tilbakemelding fra P03 | Avventer vurdering | – | Ikke gjennomført |
+
+Den nøyaktige commit-ID-en for den testede versjonen er
+ikke bekreftet. Ved neste test registreres commit-ID
+sammen med dato og testresultat.
+
+### 5.5 Samlet vurdering
+
+Testresultatene viser at TripWeaver Norway oppnådde
+stabile tilgjengelighetsresultater i Lighthouse, med
+96 av 100 poeng i samtlige ti kjøringer.
+
+Den manuelle tastaturtesten dokumenterte synlig fokus
+og en logisk fokusrekkefølge i de undersøkte delene
+av applikasjonen.
+
+Brukertestingen viste samtidig at nye brukere kan ha
+behov for en kort introduksjon til applikasjonens
+funksjoner.
+
+De viktigste forbedringsområdene er tekstkontrast,
+mobil ytelse og tydeligere lenketekster.
+
+Videre arbeid bør prioritere dokumenterte feilrettinger
+og retesting, slik at effekten av endringene kan
+etterprøves.
