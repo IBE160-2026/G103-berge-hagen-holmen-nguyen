@@ -1,3 +1,4 @@
+
 # Brukertest P05 – TripWeaver Norway
 
 Denne testen er en del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren omtales som P05.
@@ -8,24 +9,24 @@ Den 9. desember 2026 testet P05 TripWeaver Norway på en MacBook med Google Chro
 
 TripWeaver foreslo to dagsplaner og én overnatting på Thon Hotel Stavanger. **Det er usikkert om turen holder seg innenfor budsjettet.** Appens anslag varierer fra 1 420 kr under budsjettet til 3 160 kr over.
 
-| Målepunkt | Resultat |
-| --- | --- |
-| Anslått totalkostnad | 4 580–9 160 kr |
-| Budsjettstatus i appen | «Tight» (stramt budsjett) |
-| Dokumentasjon | Fem skjermbilder |
-| Oppgaver løst uten hjelp | Ikke registrert |
-| Deltakerens vurdering | Ikke registrert |
+| Målepunkt                | Resultat                  |
+| ------------------------ | ------------------------- |
+| Anslått totalkostnad     | 4 580–9 160 kr            |
+| Budsjettstatus i appen   | «Tight» (stramt budsjett) |
+| Dokumentasjon            | Fem skjermbilder          |
+| Oppgaver løst uten hjelp | Ikke registrert           |
+| Deltakerens vurdering    | Ikke registrert           |
 
 ## 1. Deltaker og testoppsett
 
-| Felt | Verdi |
-| --- | --- |
-| Deltaker | P05 |
-| Enhet | MacBook |
-| Nettleser | Google Chrome |
-| Studie | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
-| Testdato | 9. desember 2026 |
-| Testleder | NhatPhong Nguyen |
+| Felt      | Verdi                                                   |
+| --------- | ------------------------------------------------------- |
+| Deltaker  | P05                                                     |
+| Enhet     | MacBook                                                 |
+| Nettleser | Google Chrome                                           |
+| Studie    | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
+| Testdato  | 9. desember 2026                                        |
+| Testleder | NhatPhong Nguyen                                        |
 
 ## 2. Oppgaver
 
@@ -37,11 +38,11 @@ Oppgavene er formulert ut fra reisen som vises på skjermbildene.
 
 ## 3. Resultater
 
-| Oppgave | Dokumentert i skjermbildene |
-| --- | --- |
-| 1. Lage en reiseplan | Reiseplanen viser riktig by, datoer og antall reisende. Begge dagene inneholder forslag til måltider og aktiviteter. |
-| 2. Kontrollere budsjettet | Budsjettfeltet viser prisintervallet 4 580–9 160 kr sammen med grensen på 6 000 kr. |
-| 3. Finne overnatting | Hotelloversikten viser Thon Hotel Stavanger, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
+| Oppgave                   | Dokumentert i skjermbildene                                                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1. Lage en reiseplan      | Reiseplanen viser riktig by, datoer og antall reisende. Begge dagene inneholder forslag til måltider og aktiviteter.          |
+| 2. Kontrollere budsjettet | Budsjettfeltet viser prisintervallet 4 580–9 160 kr sammen med grensen på 6 000 kr.                                           |
+| 3. Finne overnatting      | Hotelloversikten viser Thon Hotel Stavanger, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
 
 Skjermbildene viser hvilke resultater appen presenterte. Det er ikke registrert hvordan P05 tolket prisanslaget, eller om hun åpnet noen av bestillingslenkene.
 
@@ -54,27 +55,27 @@ Skjermbildene viser hvilke resultater appen presenterte. Det er ikke registrert 
 
 ## 5. Skjermbilder
 
-### Planlegging
+Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-![Reisebeskrivelse og skjema for to personer i Stavanger med et budsjett på 6 000 kr](bilder/test-planlegging-p05.webp)
+**test-planlegging-p05.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
-### Reiseplan for Stavanger
+![P05: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p05.png)
 
-**Dag 1 – søndag 3. januar**
+**dag-1-stavanger.png** – Reiseplanen, dag 1
 
-![Ankomst, bagasjelevering på Thon Hotel Stavanger og forslag til lunsj og middag](bilder/dag-1-stavanger.webp)
+![P05: Reiseplanen, dag 1](bilder/dag-1-stavanger.png)
 
-**Dag 2 – mandag 4. januar**
+**dag-2-stavanger.png** – Reiseplanen, dag 2
 
-![Forslag til måltider og aktiviteter på turens siste dag](bilder/dag-2-stavanger.webp)
+![P05: Reiseplanen, dag 2](bilder/dag-2-stavanger.png)
 
-### Kart og budsjett
+**kart-budsjett-stavanger.png** – Kart og budsjettstatus
 
-![Kart over Stavanger, valg for å endre planen og et prisanslag på 4 580–9 160 kr](bilder/kart-budsjett-stavanger.webp)
+![P05: Kart og budsjettstatus](bilder/kart-budsjett-stavanger.png)
 
-### Overnatting
+**Hotell-p05.png** – Overnatting (hotell og bookinglenker)
 
-![Thon Hotel Stavanger med pris per rom, bestillingslenker og tre alternative hoteller](bilder/Hotell-p05.webp)
+![P05: Overnatting (hotell og bookinglenker)](bilder/Hotell-p05.png)
 
 ## 6. Kort vurdering
 
