@@ -1,114 +1,124 @@
 ---
-title: "TripWeaver Norway – Fysisk brukertesting på mobil"
-version: "1.0"
-status: "Ferdig"
-updated: "2026-12-10"
+title: "TripWeaver Norway – Fysisk brukertesting på MacBook"
+version: "2.1"
+status: "Revidert – delvis dokumenterte oppgaveresultater"
+updated: "2026-12-12"
 course: "IBE160 – Programmering med KI"
 team: "G103 – Team Alpha Omega"
-responsible: "Bjørnar Berge","NhatPhong Nguyen"
+responsible:
+  - "NhatPhong Nguyen"
 ---
 
-# TripWeaver Norway – Fysisk brukertesting på mobil
+# TripWeaver Norway – Fysisk brukertesting på MacBook
 
-## 1. Formål
+## 1. Sammendrag
 
-Vi vil se hvordan ekte brukere bruker TripWeaver på sin egen mobil. Testleder sitter sammen med hver deltaker, observerer hva de gjør og noterer hvor de stopper opp eller blir usikre.
+Den 9. desember 2026 undersøkte vi hvordan studenter i Molde brukte [TripWeaver Norway](https://tripweaver-vercel.vercel.app/) til å planlegge en tur, vurdere kostnadene og finne overnatting.
 
-## 2. Oppsett
+**P01, P02 og P03 gjennomførte alle tre oppgavene uten hjelp.** For P04 og P05 viser skjermbildene reiseplan, budsjett og hotellforslag. Det er ikke registrert om de fikk hjelp.
 
-- **App:** https://tripweaver-vercel.vercel.app/
-- **Enhet:** deltakerens egen mobil. Alle tre brukte iPhone med Safari.
-- **Sted:** Molde, ansikt til ansikt med hver deltaker
-- **Dato:** 9. desember 2026
-- **Antall deltakere:** 3
-- **Testleder:** Bjørnar Berge
-- **Varighet:** ca. 10 minutter per deltaker
+Det viktigste spørsmålet videre er om brukeren kan avgjøre **hva en tur vil koste i forhold til budsjettet**. P03 oppdaget at turen til Lofoten ble for dyr. For Trondheim og Stavanger lå budsjettgrensen mellom laveste og høyeste prisanslag. I slike tilfeller må brukeren vurdere hvor stor risikoen er for å gå over budsjettet.
 
-Testleder hjelper ikke med en gang. Står deltakeren fast, venter testleder minst 30 sekunder før han gir et hint, og det noteres at deltakeren fikk hjelp.
+## 2. Formål og metode
 
-## 3. Oppgaver
+Vi undersøkte tre spørsmål.
 
-1. Lag en plan for en helg i Bergen for to personer, med et budsjett på 5 000 kr.
-2. Finn ut hva turen koster, og om den holder seg innenfor budsjettet.
-3. Finn et sted å bo i Lofoten for to netter.
+1. Kan brukeren lage en reiseplan med riktig reisemål, antall reisende og budsjett?
+2. Kan brukeren finne prisanslaget og forklare om turen holder seg innenfor budsjettet?
+3. Kan brukeren finne et overnattingssted og se hvor det kan bestilles?
 
-Spørsmål etter testen:
-- Hva var lettest?
-- Hva var vanskeligst?
-- Ville du brukt denne appen? Hvorfor eller hvorfor ikke?
+Vi skiller mellom **å finne informasjon** og **å nå reisemålet innenfor budsjettet**. En deltaker kan for eksempel lese budsjettvarslet riktig selv om reiseforslaget er for dyrt.
 
-## 4. Deltakere
+| Testoppsett | Detaljer |
+| --- | --- |
+| Ansvarlig og testleder | NhatPhong Nguyen |
+| Antall deltakere | 5 (P01–P05) |
+| Sted og dato | Molde, 9. desember 2026 |
+| Enhet og nettleser | MacBook med Google Chrome |
+| Dokumentasjon | Fem deltakerrapporter med skjermbilder |
+| Varighet og ventetid før hint | Ikke registrert |
 
-Deltakerne er anonymisert som P01–P03. Fullt navn er bare kjent for gruppa.
+## 3. Oppgaver og deltakere
 
-| ID | Mobil | Nettleser | Studie / alder | Dato |
-| --- | --- | --- | --- | --- |
-| P01 | iPhone | Safari | Bachelorstudent, 1. år logistikk, Molde | 9.12.2026 |
-| P02 | iPhone | Safari | Student, politikk, jus og administrasjon, Molde | 9.12.2026 |
-| P03 | iPhone | Safari | Bachelorstudent, 1. år logistikk, Molde | 9.12.2026 |
+1. Lag en reiseplan for det oppgitte reisemålet, antallet reisende og budsjettet.
+2. Finn prisanslaget og vurder om turen holder seg innenfor budsjettet.
+3. Finn overnatting på stedet og for antallet netter som er angitt i tabellen.
 
-## 5. Resultater per oppgave
+Deltakerne arbeidet med ulike turer. For P04 og P05 er oppgavene rekonstruert fra skjermbildene. Reisedatoene i appen må skilles fra datoen brukertesten ble gjennomført.
 
-Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
+| ID | Studiebakgrunn | Reiseplan | Reisende | Budsjett | Overnatting |
+| --- | --- | --- | ---: | ---: | --- |
+| P01 | Bachelorstudent i Molde | Bergen, helg | 2 | 5 000 kr | Lofoten, 2 netter |
+| P02 | Bachelor i informasjonsteknologi | Tromsø, helg | 2 | 9 000 kr | Tromsø, 2 netter |
+| P03 | Tredje år på bachelor i logistikk | Lofoten, helg | 2 | 12 000 kr | Lofoten, 2 netter |
+| P04 | Tredje år på bachelor i logistikk | Trondheim, 29.–31. desember 2026 | 1 | 7 500 kr | Trondheim, 2 netter |
+| P05 | Tredje år på bachelor i logistikk | Stavanger, 3.–4. januar 2027 | 2 | 6 000 kr | Stavanger, 1 natt |
 
-| ID | Oppgave 1: Plan | Oppgave 2: Budsjett | Oppgave 3: Overnatting |
+## 4. Resultater per oppgave
+
+«Uten hjelp» betyr at deltakeren gjennomførte oppgaven uten hint. «Ukjent» betyr at gjennomføringen ikke kan vurderes fra materialet. Vi teller ikke ukjente resultater som vellykkede eller mislykkede forsøk.
+
+| ID | Lage plan | Vurdere budsjett | Finne overnatting |
 | --- | --- | --- | --- |
-| P01 | Klarte | Klarte | Klarte |
-| P02 | Klarte | Klarte | Klarte |
-| P03 | Klarte (brukte litt lengre tid) | Klarte | Klarte |
+| P01 | Uten hjelp | Uten hjelp | Uten hjelp |
+| P02 | Uten hjelp | Uten hjelp | Uten hjelp |
+| P03 | Uten hjelp | Uten hjelp | Uten hjelp |
+| P04 | Ukjent | Ukjent | Ukjent |
+| P05 | Ukjent | Ukjent | Ukjent |
 
-## 6. Observasjoner
+Av 15 oppgaver er ni dokumentert gjennomført uten hjelp. For de øvrige seks mangler opplysninger om hjelpebehov. Vi kan derfor ikke beregne hvor stor andel av alle oppgavene deltakerne løste på egen hånd.
 
-### P01
-- **Nølte eller gjorde feil:** Nei. Løste alle tre oppgavene uten hint eller hjelp.
-- **Sa underveis:** Ikke notert.
-- **Lettest:** Syntes appen var enkel og oversiktlig. Fant raskt hva turen kostet.
-- **Vanskeligst:** Ingenting nevnt.
-- **Ville brukt appen:** Ja.
-- **Skjermbilder:** Ingen tatt for denne deltakeren.
+## 5. Observasjoner og tilbakemeldinger
 
-### P02
-- **Nølte eller gjorde feil:** Nei. Syntes ingenting var vanskelig.
-- **Sa underveis:** Likte at han ser hva han trenger å pakke, været og alt annet på ett sted.
-- **Lettest:** At all informasjonen om turen er samlet på ett sted.
-- **Vanskeligst:** Ingenting.
-- **Ville brukt appen:** Likte appen. Spørsmålet ble ikke stilt direkte.
-- **Skjermbilder:** `evidence/user-testing/p02/tester-p02-itinerary.jpg` (ferdig reiseplan, 2 dager i Lofoten). Bildet viser også at «Change»-knappen dekker en del av dagslys-feltet, se problem 1.
+- **P01** fant raskt reisekostnaden og oppga at appen var enkel å bruke. Testlederen registrerte ingen nøling eller feil.
+- **P02** satte pris på at værvarsel og pakkeliste var samlet. Deltakeren ville brukt reiseplanen som inspirasjon og undersøkt alternativene videre på egen hånd.
+- **P03** fant totalprisen og så at forslaget for Lofoten oversteg 12 000 kr. Han fant også overnatting og bestillingslenker. Han ønsket en kort innføring for å få oversikt over appen.
+- **P04 og P05** har ingen registrerte svar om hva som var lettest eller vanskeligst, eller om de ville brukt appen igjen. Vurderingene nedenfor bygger på det som er synlig på skjermbildene.
 
-  <img src="evidence/user-testing/p02/tester-p02-itinerary.jpg" alt="P02: ferdig reiseplan for 2 dager i Lofoten på iPhone" width="300">
+## 6. Hva budsjettvisningen forteller
 
-### P03
-- **Nølte eller gjorde feil:** Brukte litt lengre tid på oppgave 1. Planen for Bergen fikk en høyere kostnad enn budsjettet på 5 000 kr. Trengte ingen hint eller hjelp.
-- **Sa underveis:** Så at Bergen-turen var over budsjettet, og hva den kostet. Fant overnatting i Lofoten med lenker til Booking.com og andre.
-- **Lettest:** Å finne overnatting med bookinglenker, og å se prisen og om turen holdt budsjettet.
-- **Vanskeligst:** Ønsket en liten forklaring på hvor i appen man gjør hva, for å få oversikt over hvor ting er.
-- **Ville brukt appen:** Kunne tenkt seg å bruke den og likte ideen, men reiser ikke så mye.
-- **Skjermbilder:** `evidence/user-testing/p03/tester-p03-budget.jpg` (Budget-fanen: 14 785 kr typisk, «Over budget» mot 5 000 kr).
+P03 oppdaget at turen til Lofoten oversteg budsjettet på 12 000 kr. For P04 og P05 viste appen «Tight». I begge tilfeller lå budsjettet mellom det laveste og det høyeste prisanslaget.
 
-  <img src="evidence/user-testing/p03/tester-p03-budget.jpg" alt="P03: Budget-fanen med 14 785 kr typisk og varselet Over budget" width="300">
+| Tur | Budsjett | Anslag i budsjettfeltet | Ved laveste pris | Ved høyeste pris |
+| --- | ---: | ---: | ---: | ---: |
+| Trondheim, P04 | 7 500 kr | 6 210–11 270 kr | 1 290 kr til overs | 3 770 kr over |
+| Stavanger, P05 | 6 000 kr | 4 580–9 160 kr | 1 420 kr til overs | 3 160 kr over |
 
-## 7. Problemer funnet
+For begge turene kan den faktiske prisen havne innenfor budsjettet. Skjermbildene gir ikke grunnlag for å si hvor sannsynlig det er. De viser heller ikke om deltakerne forsto «Tight».
 
-| # | Problem | Antall deltakere | Alvorlighet | Forslag til løsning |
-| --- | --- | --- | --- | --- |
-| 1 | Den flytende «Change»-knappen i reiseplanen dekker innhold under seg (dagslys-feltet og værlinjen). Deltakerne la ikke merke til det selv, men det ses på skjermbildet. | Sett på skjermbildet til P02, og i testleders egen mobiltest | Lav | Legg til luft nederst i reiseplanen tilsvarende knappens høyde, eller gjør knappen mindre når man scroller. |
-| 2 | Nye brukere savner en kort forklaring på hvor i appen man gjør hva. | 1 (P03) | Lav | En kort introduksjon første gang appen åpnes, eller en hjelpetekst under menyen, som forklarer Plan, Trips, Explore, Now og More. |
+Et konkret forslag er å vise beløpet ved siden av statusen. For Stavanger kan teksten være «Turen kan koste opptil 3 160 kr mer enn budsjettet for dere to». Deretter kan brukeren velge et rimeligere hotell og se hvordan totalanslaget endres.
 
-## 8. Konklusjon
+## 7. Sammenheng med spørreundersøkelsen
 
-Alle tre deltakerne løste de tre oppgavene uten hint eller hjelp. Én brukte litt lengre tid på den første oppgaven. Ingen sa at noe var vanskelig, og alle tre likte appen. To sa at de ville brukt den, og den tredje likte ideen, men reiser lite.
+Gruppens spørreundersøkelse, dokumentert i `user-survey-result.md`, hadde 43 respondenter. Undersøkelsen sier noe om hvilke behov respondentene oppga. Brukertestene viser hvordan enkelte deltakere løste konkrete oppgaver.
 
-**Det som fungerte best:**
-- **Oversikt på ett sted.** Deltakerne trakk fram at pakkeliste, vær, pris og overnatting er samlet på ett sted. Det samme ønsket kom fram i spørreundersøkelsen, der 38 % sa at informasjonen er spredt på for mange nettsider.
-- **Budsjett.** Alle fant hva turen kostet, og «Over budget»-varselet ble forstått uten forklaring. Budsjett var den viktigste funksjonen i spørreundersøkelsen (77 %).
-- **Overnatting.** Bookinglenkene til Booking.com og andre ble funnet uten problemer.
+| Funn fra undersøkelsen | Hva brukertestene tilfører |
+| --- | --- |
+| 77 % hadde budsjett blant sine tre viktigste funksjoner. 57 % oppga at det vanskeligste var å holde budsjettet. | P03 fant budsjettoverskridelsen. Om brukeren klarer å justere turen til ønsket pris, gjenstår å teste. |
+| 38 % opplevde at informasjon var spredt på for mange nettsider. | P02 trakk frem verdien av å ha vær og pakkeliste samlet. |
+| 46 % hadde overnatting blant sine tre viktigste funksjoner. | Deltakerne med dokumentert gjennomføring fant overnatting. En fullført bestilling inngikk ikke i oppgavene. |
 
-**Det som bør forbedres:**
-1. «Change»-knappen dekker innhold i reiseplanen (problem 1). Det er en liten layoutfeil, og den er lett å rette.
-2. En kort forklaring på hvor i appen man gjør hva (problem 2), slik at nye brukere raskere får oversikt.
+## 8. Prioriterte forbedringer og ny test
 
-**Begrensninger:** Tre deltakere er et lite utvalg. Alle var studenter i Molde, og alle brukte iPhone med Safari, så Android og Chrome er ikke testet med ekte brukere. Det ble bare tatt skjermbilder hos to av deltakerne.
+Prioriteringene er gruppens foreslåtte rekkefølge for videre arbeid. De bygger på hvor viktig funksjonen er for reiseplanleggingen og hva som fortsatt er usikkert.
 
-## 9. Personvern
+| Prioritet | Grunnlag | Foreslått endring | Slik kan vi teste endringen |
+| --- | --- | --- | --- |
+| 1. Forklar «Tight» | Prisintervallene for Trondheim og Stavanger krysser budsjettgrensen. Mulig misforståelse er ikke bekreftet av deltakerne. | Vis mulig overskridelse i kroner og bruk samme avrunding i oversikten og budsjettfeltet. | Be deltakeren forklare om 6 000 kr er nok i Stavanger, og hvor stor overskridelsen kan bli. Registrer svaret før første hint. |
+| 2. Vis konsekvensen av et hotellbytte | P03 identifiserte en for dyr tur. Det er ukjent om deltakeren kunne redusere prisen. | Vis totalanslaget før og etter hotellbyttet. | Be brukeren velge et rimeligere hotell og forklare om den nye planen holder budsjettet. |
+| 3. Gjør det lettere å komme i gang | P03 ønsket bedre veiledning. | Prøv en kort, valgfri introduksjon til reiseplan, budsjett og overnatting. | La nye brukere starte med og uten introduksjon. Registrer tid til første plan, feilvalg og hint. |
 
-Deltakerne ga muntlig samtykke til at observasjonene og skjermbildene brukes i prosjektet. Repoet er offentlig, og derfor brukes ID-ene P01–P03 i stedet for navn. Skjermbildene viser ingen personopplysninger.
+I neste runde bør alle få minst én identisk oppgave. Bruk samme regel for hint for alle deltakerne og registrer første svar, tidsbruk og eventuelle hint per oppgave. Legg til en oppfølgingsoppgave der brukeren skal redusere en for dyr reise og forklare hva som ble billigere.
+
+## 9. Begrensninger og personvern
+
+Alle fem var studenter og brukte samme type enhet og nettleser. Resultatene sier derfor lite om andre brukergrupper eller plattformer. Ulike reisemål og budsjetter gjør det også vanskelig å sammenligne oppgavene direkte. For P04 og P05 mangler deltakernes egne vurderinger.
+
+Rapporten bruker deltaker-ID-ene P01–P05. Før offentlig publisering bør gruppen bekrefte at samtykket dekker deling av testnotater og skjermbilder, kontrollere bildene for personopplysninger og fjerne deltakernavn fra filstier.
+
+## 10. Konklusjon
+
+P01, P02 og P03 fant reiseplan, pris og overnatting uten hint. Det tydeligste forbedringsbehovet fra en deltaker var en kort innføring i hvor funksjonene ligger.
+
+Den viktigste oppfølgingsoppgaven er å undersøke hva brukerne gjør når en tur kan bli for dyr. En ny test bør følge dem fra første prisanslag til en justert plan og dokumentere om de kan forklare hva de har endret, og om budsjettet nå holder.
+
