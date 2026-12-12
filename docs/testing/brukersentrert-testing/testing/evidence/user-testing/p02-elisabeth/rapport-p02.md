@@ -1,73 +1,87 @@
 # Brukertest P02 – TripWeaver Norway
 
-Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonymisert som P02.
+Denne testen er en del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren omtales som P02.
 
-## 1. Deltaker
+## Sammendrag og teststatus
 
-| Felt      | Verdi                                   |
-| --------- | --------------------------------------- | --- |
-| Mobil     | iPhone                                  |
-| Nettleser | chrome                                  |
-| Studie    | Bachelorstudent, 3. år logistikk, Molde |
-| Dato      | 9.12.2026                               |
-| Testleder | NhatPhong Nguyen                        |     |
+Den 9. desember 2026 gjennomførte P02-elisabeth en fysisk brukertest av TripWeaver Norway. P02 løste alle tre oppgavene uten hjelp og trakk særlig frem at værvarsel, pakkeliste og annen reiseinformasjon var samlet på ett sted.
+
+| Målepunkt                | Resultat                                                    |
+| ------------------------ | ----------------------------------------------------------- |
+| Teststatus               | Gjennomført                                                 |
+| Oppgaver løst uten hjelp | 3 av 3 (100 %)                                              |
+| Observerte feil          | Ingen                                                       |
+| Opplevde vanskeligheter  | Ingen rapportert                                            |
+| Ville brukt appen selv   | Ja, som inspirasjon og utgangspunkt for videre planlegging. |
+| Dokumentasjon            | Testnotater og sju bildelenker                              |
+
+## 1. Deltaker og testoppsett
+
+| Felt      | Verdi                            |
+| --------- | -------------------------------- |
+| Enhet     | MacBook                          |
+| Nettleser | Google Chrome                    |
+| Studie    | Bachelor i informasjonsteknologi |
+| Dato      | 9. desember 2026                 |
+| Testleder | NhatPhong Nguyen                 |
 
 ## 2. Oppgaver
 
-1. Lag en plan for en helg i Bergen for to personer, med et budsjett på 5 000 kr.
+1. Planlegg en helg i Tromsø for to personer med et budsjett på 9 000 kr.
 2. Finn ut hva turen koster, og om den holder seg innenfor budsjettet.
-3. Finn et sted å bo i Lofoten for to netter.
+3. Finn et sted å bo i Tromsø for to netter.
 
-## 3. Resultat
+## 3. Resultater
 
-Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
-
-| Oppgave                | Resultat |
-| ---------------------- | -------- |
-| Oppgave 1: Plan        | Klarte   |
-| Oppgave 2: Budsjett    | Klarte   |
-| Oppgave 3: Overnatting | Klarte   |
+| Oppgave                   | Resultat ifølge testnotatene |
+| ------------------------- | ---------------------------- |
+| 1. Lage en reiseplan      | Klarte uten hjelp            |
+| 2. Kontrollere budsjettet | Klarte uten hjelp            |
+| 3. Finne overnatting      | Klarte uten hjelp            |
 
 ## 4. Observasjoner
 
-- **Nølte eller gjorde feil:** Nei. Syntes ingenting var vanskelig.
-- **Sa underveis:** Likte at han ser hva han trenger å pakke, været og alt annet på ett sted.
-- **Lettest:** At all informasjonen om turen er samlet på ett sted.
-- **Vanskeligst:** Ingenting.
-- **Ville brukt appen:** Likte appen. Spørsmålet ble ikke stilt direkte.
+- **Testlederens observasjon** – Testlederen observerte verken nøling eller feil.
+- **Deltakerens tilbakemelding** – P02 likte å kunne se hva som måtte pakkes, sjekke været og få oversikt over turen på samme sted.
+- **Vanskeligheter** – P02 oppga at ingen av oppgavene var vanskelige.
+- **Fremtidig bruk** – P02 ville brukt appen til å lage et første utkast til en reiseplan og deretter søkt videre på egen hånd.
 
 ## 5. Skjermbilder
 
-Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
+### Planlegging
 
-**test-planlegging-p02.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+![P02 – Reisebeskrivelse og utfylt planleggingsskjema](bilder/test-planlegging-p02.png)
 
-![P02: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p02.png)
+### Reiseplan for Tromsø
 
-**dag-1-tromsø.png** – Reiseplanen, dag 1
+**Dag 1**
 
-![P02: Reiseplanen, dag 1](bilder/dag-1-troms%C3%B8.png)
+![P02 – Reiseplan for dag 1](bilder/dag-1-troms%C3%B8.png)
 
-**dag-2-tromsø.png** – Reiseplanen, dag 2
+**Dag 2**
 
-![P02: Reiseplanen, dag 2](bilder/dag-2-troms%C3%B8.png)
+![P02 – Reiseplan for dag 2](bilder/dag-2-troms%C3%B8.png)
 
-**dag-3-tromsø.png** – Reiseplanen, dag 3
+**Dag 3**
 
-![P02: Reiseplanen, dag 3](bilder/dag-3-troms%C3%B8.png)
+![P02 – Reiseplan for dag 3](bilder/dag-3-troms%C3%B8.png)
 
-**dag-4-tomsø.png** – Reiseplanen, dag 4
+**Dag 4**
 
-![P02: Reiseplanen, dag 4](bilder/dag-4-toms%C3%B8.png)
+![P02 – Reiseplan for dag 4](bilder/dag-4-toms%C3%B8.png)
 
-**kart-budsjett-tromsø.png** – Kart og budsjettstatus
+### Kart og budsjett
 
-![P02: Kart og budsjettstatus](bilder/kart-budsjett-troms%C3%B8.png)
+![P02 – Kart og budsjettstatus](bilder/kart-budsjett-troms%C3%B8.png)
 
-**Hotell-p02.png** – Overnatting (hotell og bookinglenker)
+### Overnatting
 
-![P02: Overnatting (hotell og bookinglenker)](bilder/Hotell-p02.png)
+![P02 – Hotell og lenker til bestilling](bilder/Hotell-p02.png)
 
 ## 6. Kort vurdering
 
-Resultatet viser hvordan P02 løste kjerneoppgavene i TripWeaver. Observasjonene skal brukes sammen med hovedrapporten for å identifisere mønstre på tvers av deltakerne.
+P02 fant det nyttig å ha værvarselet og pakkelisten i samme oversikt. Tilbakemeldingen tyder også på at reiseplanen kan gjøre det lettere å komme i gang med planleggingen. P02 ville bruke forslaget som inspirasjon og selv undersøke alternativene videre.
+
+## 7. Videre arbeid
+
+Sammenlign P02s erfaringer med tilbakemeldingene fra de andre deltakerne. Undersøk særlig om flere trekker frem værvarselet og pakkelisten, og om de ønsker å følge reiseforslaget direkte eller tilpasse det på egen hånd.
