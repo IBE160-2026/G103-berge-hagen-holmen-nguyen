@@ -1,12 +1,12 @@
 ---
 title: "TripWeaver Norway – Fysisk brukertesting på MacBook"
-version: "2.1"
-status: "Revidert – delvis dokumenterte oppgaveresultater"
+version: "2.2"
+status: "Revidert"
 updated: "2026-12-12"
 course: "IBE160 – Programmering med KI"
 team: "G103 – Team Alpha Omega"
 responsible:
-  - "NhatPhong Nguyen"
+  - "NhatPhong Nguyen","Bjørnar"
 ---
 
 # TripWeaver Norway – Fysisk brukertesting på MacBook
@@ -15,7 +15,7 @@ responsible:
 
 Den 9. desember 2026 undersøkte vi hvordan studenter i Molde brukte [TripWeaver Norway](https://tripweaver-vercel.vercel.app/) til å planlegge en tur, vurdere kostnadene og finne overnatting.
 
-**P01, P02 og P03 gjennomførte alle tre oppgavene uten hjelp.** For P04 og P05 viser skjermbildene reiseplan, budsjett og hotellforslag. Det er ikke registrert om de fikk hjelp.
+**P01, P02 og P03 gjennomførte alle tre oppgavene uten hjelp.** For P04 og P05 viser skjermbildene reiseplan, budsjett og hotellforslag. Skjermbildene viser ikke om de fikk hjelp.
 
 Det viktigste spørsmålet videre er om brukeren kan avgjøre **hva en tur vil koste i forhold til budsjettet**. P03 oppdaget at turen til Lofoten ble for dyr. For Trondheim og Stavanger lå budsjettgrensen mellom laveste og høyeste prisanslag. I slike tilfeller må brukeren vurdere hvor stor risikoen er for å gå over budsjettet.
 
@@ -36,7 +36,7 @@ Vi skiller mellom **å finne informasjon** og **å nå reisemålet innenfor buds
 | Sted og dato | Molde, 9. desember 2026 |
 | Enhet og nettleser | MacBook med Google Chrome |
 | Dokumentasjon | Fem deltakerrapporter med skjermbilder |
-| Varighet og ventetid før hint | Ikke registrert |
+| Datagrunnlag | Testnotater og skjermbilder for P01–P03, skjermbilder for P04–P05 |
 
 ## 3. Oppgaver og deltakere
 
@@ -56,15 +56,15 @@ Deltakerne arbeidet med ulike turer. For P04 og P05 er oppgavene rekonstruert fr
 
 ## 4. Resultater per oppgave
 
-«Uten hjelp» betyr at deltakeren gjennomførte oppgaven uten hint. «Ukjent» betyr at gjennomføringen ikke kan vurderes fra materialet. Vi teller ikke ukjente resultater som vellykkede eller mislykkede forsøk.
+Tabellen viser hva vi har dokumentert for hver deltaker. **Registrert** betyr at skjermbildene viser resultatet i appen. Bare testnotatene kan bekrefte om deltakeren løste oppgaven uten hjelp.
 
-| ID | Lage plan | Vurdere budsjett | Finne overnatting |
-| --- | --- | --- | --- |
-| P01 | Uten hjelp | Uten hjelp | Uten hjelp |
-| P02 | Uten hjelp | Uten hjelp | Uten hjelp |
-| P03 | Uten hjelp | Uten hjelp | Uten hjelp |
-| P04 | Ukjent | Ukjent | Ukjent |
-| P05 | Ukjent | Ukjent | Ukjent |
+| ID | Reiseplan | Budsjett | Overnatting | Grunnlag for å vurdere hjelpebehov |
+| --- | --- | --- | --- | --- |
+| P01 | Bergen | 5 000 kr | Lofoten | Alle tre uten hjelp |
+| P02 | Tromsø | 9 000 kr | Tromsø | Alle tre uten hjelp |
+| P03 | Lofoten | Over 12 000 kr | Lofoten | Alle tre uten hjelp |
+| P04 | Registrert – Trondheim | Registrert – «Tight» | Registrert – Thon Hotel Trondheim | Kun skjermbilder |
+| P05 | Registrert – Stavanger | Registrert – «Tight» | Registrert – Thon Hotel Stavanger | Kun skjermbilder |
 
 Av 15 oppgaver er ni dokumentert gjennomført uten hjelp. For de øvrige seks mangler opplysninger om hjelpebehov. Vi kan derfor ikke beregne hvor stor andel av alle oppgavene deltakerne løste på egen hånd.
 
@@ -73,7 +73,8 @@ Av 15 oppgaver er ni dokumentert gjennomført uten hjelp. For de øvrige seks ma
 - **P01** fant raskt reisekostnaden og oppga at appen var enkel å bruke. Testlederen registrerte ingen nøling eller feil.
 - **P02** satte pris på at værvarsel og pakkeliste var samlet. Deltakeren ville brukt reiseplanen som inspirasjon og undersøkt alternativene videre på egen hånd.
 - **P03** fant totalprisen og så at forslaget for Lofoten oversteg 12 000 kr. Han fant også overnatting og bestillingslenker. Han ønsket en kort innføring for å få oversikt over appen.
-- **P04 og P05** har ingen registrerte svar om hva som var lettest eller vanskeligst, eller om de ville brukt appen igjen. Vurderingene nedenfor bygger på det som er synlig på skjermbildene.
+- **P04** – Skjermbildene viser en tredagers tur til Trondheim for én person. Hotellforslaget gjelder to netter. Ved høyeste anslåtte rompris gjenstår 1 300 kr av budsjettet til andre utgifter.
+- **P05** – Skjermbildene viser en todagerstur til Stavanger for to personer. Hotellet oppgir pris per rom, mens budsjettet gjelder begge reisende samlet. Hvis de deler ett rom, gjenstår 3 600–4 500 kr til andre utgifter.
 
 ## 6. Hva budsjettvisningen forteller
 
@@ -121,4 +122,5 @@ Rapporten bruker deltaker-ID-ene P01–P05. Før offentlig publisering bør grup
 P01, P02 og P03 fant reiseplan, pris og overnatting uten hint. Det tydeligste forbedringsbehovet fra en deltaker var en kort innføring i hvor funksjonene ligger.
 
 Den viktigste oppfølgingsoppgaven er å undersøke hva brukerne gjør når en tur kan bli for dyr. En ny test bør følge dem fra første prisanslag til en justert plan og dokumentere om de kan forklare hva de har endret, og om budsjettet nå holder.
+
 
