@@ -8,22 +8,22 @@ P04 testet TripWeaver Norway på en MacBook med Google Chrome. Skjermbildene vis
 
 **Turen kan holde seg innenfor budsjettet, men det er usikkert.** Appen anslo en totalkostnad på 6 210–11 270 kr. Det laveste anslaget ligger 1 290 kr under budsjettet, mens det høyeste ligger 3 770 kr over.
 
-| Målepunkt                | Resultat                     |
-| ------------------------ | ---------------------------- |
-| Dokumentasjon            | Seks skjermbilder fra testen |
-| Budsjettstatus i appen   | «Tight» (stramt budsjett)    |
-| Oppgaver løst uten hjelp | Ikke registrert              |
-| Deltakerens vurdering    | Ikke registrert              |
+| Målepunkt | Resultat |
+| --- | --- |
+| Dokumentasjon | Seks skjermbilder fra testen |
+| Budsjettstatus i appen | «Tight» (stramt budsjett) |
+| Dokumentasjonsstatus | Registrert med skjermbilder av reiseplan, budsjett og overnatting |
+| Hotellforslag | Thon Hotel Trondheim, to netter |
 
 ## 1. Deltaker og testoppsett
 
-| Felt      | Verdi                                                   |
-| --------- | ------------------------------------------------------- |
-| Enhet     | MacBook                                                 |
-| Nettleser | Google Chrome                                           |
-| Studie    | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
-| Testdato  | 9. desember 2026                                        |
-| Testleder | NhatPhong Nguyen                                        |
+| Felt | Verdi |
+| --- | --- |
+| Enhet | MacBook |
+| Nettleser | Google Chrome |
+| Studie | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
+| Testdato | 9. desember 2026 |
+| Testleder | NhatPhong Nguyen |
 
 ## 2. Oppgaver
 
@@ -35,11 +35,11 @@ Oppgavene er tilpasset reisen som vises på skjermbildene. Den opprinnelige male
 
 ## 3. Resultater
 
-| Oppgave                   | Hva skjermbildene viser                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1. Lage en reiseplan      | Appen viser tre dagsplaner med måltider, gangavstander og forslag til aktiviteter.                                            |
-| 2. Kontrollere budsjettet | Budsjettfeltet viser både prisintervallet på 6 210–11 270 kr og grensen på 7 500 kr.                                          |
-| 3. Finne overnatting      | Hotelloversikten viser Thon Hotel Trondheim, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
+| Oppgave | Hva skjermbildene viser |
+| --- | --- |
+| 1. Lage en reiseplan | Appen viser tre dagsplaner med måltider, gangavstander og forslag til aktiviteter. |
+| 2. Kontrollere budsjettet | Budsjettfeltet viser både prisintervallet på 6 210–11 270 kr og grensen på 7 500 kr. |
+| 3. Finne overnatting | Hotelloversikten viser Thon Hotel Trondheim, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
 
 Skjermbildene viser resultatene i appen. De dokumenterer ikke om P04 trengte hint, hvordan deltakeren tolket prisintervallet eller om noen av bestillingslenkene ble åpnet.
 
@@ -54,8 +54,6 @@ Testnotatene inneholder ingen utsagn fra P04 om hva som var lett eller vanskelig
 ### Planlegging
 
 ## 5. Skjermbilder
-
-### Planlegging
 
 Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
@@ -82,6 +80,7 @@ Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventu
 **Hotell-p04.png** – Overnatting (hotell og bookinglenker)
 
 ![P04: Overnatting (hotell og bookinglenker)](bilder/Hotell-p04.png)
+
 
 ## 6. Kort vurdering
 
