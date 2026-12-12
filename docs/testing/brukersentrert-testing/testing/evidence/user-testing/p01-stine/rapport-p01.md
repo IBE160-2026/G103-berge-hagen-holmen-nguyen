@@ -46,15 +46,15 @@ Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventu
 
 **dag-1.png** – Reiseplanen, dag 1
 
-![P01: Reiseplanen, dag 1](bilder/dag-1.png)
+![P01: Reiseplanen, dag 1](bilder/dag-1-bergen.png)
 
 **dag-2.png** – Reiseplanen, dag 2
 
-![P01: Reiseplanen, dag 2](bilder/dag-2.png)
+![P01: Reiseplanen, dag 2](bilder/dag-2-bergen.png)
 
 **dag-3.png** – Reiseplanen, dag 3
 
-![P01: Reiseplanen, dag 3](bilder/dag-3.png)
+![P01: Reiseplanen, dag 3](bilder/dag-3-bergen.png)
 
 **kart-budsjett.png** – Kart og budsjettstatus
 
