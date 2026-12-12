@@ -40,9 +40,6 @@ Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
 
 Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-**tester-p03-budget.jpg**
-
-![P03: tester-p03-budget.jpg](tester-p03-budget.jpg)
 
 **test-planlegging-p03.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
