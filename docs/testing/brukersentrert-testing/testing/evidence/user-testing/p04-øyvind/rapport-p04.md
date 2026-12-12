@@ -1,76 +1,95 @@
 # Brukertest P04 – TripWeaver Norway
 
-Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonymisert som P04.
+Denne testen er en del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren omtales som P04.
 
-> **Status:** Må fylles ut etter at den faktiske brukertesten er gjennomført. Ikke fyll inn resultater som ikke er observert.
+## Sammendrag og teststatus
 
-## 1. Deltaker
+Skjermbildene fra P04 viser en tredagers tur til Trondheim for én person fra 29. til 31. desember 2026. Budsjettet var 7 500 kr. TripWeaver foreslo en dagsplan for hver av de tre dagene og overnatting på Thon Hotel Trondheim i to netter.
 
-| Felt      | Verdi                                   |
-| --------- | --------------------------------------- |
-| Mobil     | iPhone                                  |
-| Nettleser | chrome                                  |
-| Studie    | Bachelorstudent, 3. år logistikk, Molde |
-| Dato      | 9.12.2026                               |
-| Testleder | NhatPhong Nguyen                        |
+**Turen kan holde seg innenfor budsjettet, men det er usikkert.** Appen anslo en totalkostnad på 6 210–11 270 kr. Det laveste anslaget ligger 1 290 kr under budsjettet, mens det høyeste ligger 3 770 kr over.
+
+| Målepunkt | Resultat |
+| --- | --- |
+| Dokumentasjon | Seks skjermbilder fra testen |
+| Budsjettstatus i appen | «Tight» (stramt budsjett) |
+| Oppgaver løst uten hjelp | Ikke registrert |
+| Deltakerens vurdering | Ikke registrert |
+
+## 1. Deltaker og testoppsett
+
+| Felt | Verdi |
+| --- | --- |
+| Enhet | iPhone |
+| Nettleser | Google Chrome |
+| Studie | Tredjeårsstudent på bachelorstudiet i informasjonsteknologi i Molde |
+| Testdato | 9. desember 2026 |
+| Testleder | NhatPhong Nguyen |
 
 ## 2. Oppgaver
 
-1. Lag en plan for en helg i Bergen for to personer, med et budsjett på 5 000 kr.
-2. Finn ut hva turen koster, og om den holder seg innenfor budsjettet.
-3. Finn et sted å bo i Lofoten for to netter.
+Oppgavene er tilpasset reisen som vises på skjermbildene. Den opprinnelige malen omtaler Bergen og Lofoten.
 
-## 3. Resultat
+1. Planlegg en tur til Trondheim for én person fra 29. til 31. desember med et budsjett på 7 500 kr.
+2. Finn prisanslaget og vurder om turen kan gjennomføres innenfor budsjettet.
+3. Finn et sted å bo i Trondheim i to netter, og undersøk hvor du kan bestille rom.
 
-Klarte = uten hjelp · Hjelp = klarte med hint · Nei = klarte ikke
+## 3. Resultater
 
-| Oppgave                | Resultat |
-| ---------------------- | -------- |
-| Oppgave 1: Plan        | TODO     |
-| Oppgave 2: Budsjett    | TODO     |
-| Oppgave 3: Overnatting | TODO     |
+| Oppgave | Hva skjermbildene viser |
+| --- | --- |
+| 1. Lage en reiseplan | Appen viser tre dagsplaner med måltider, gangavstander og forslag til aktiviteter. |
+| 2. Kontrollere budsjettet | Budsjettfeltet viser både prisintervallet på 6 210–11 270 kr og grensen på 7 500 kr. |
+| 3. Finne overnatting | Hotelloversikten viser Thon Hotel Trondheim, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
+
+Skjermbildene viser resultatene i appen. De dokumenterer ikke om P04 trengte hint, hvordan deltakeren tolket prisintervallet eller om noen av bestillingslenkene ble åpnet.
 
 ## 4. Observasjoner
 
-- **Nølte eller gjorde feil:** TODO
-- **Sa underveis:** TODO
-- **Lettest:** TODO
-- **Vanskeligst:** TODO
-- **Ville brukt appen:** TODO
-- **Forbedringsforslag fra deltakeren:** TODO
+- **Reiseplanen** – Første dag starter med et forslag om å sette fra seg bagasjen på hotellet kl. 08.20. Appen opplyser samtidig om at innsjekking vanligvis starter kl. 15.00.
+- **Prisvisningen** – Øverst i reiseplanen står det avrundede anslaget 6 200–11 300 kr. Budsjettfeltet viser 6 210–11 270 kr. Rapporten bruker tallene fra budsjettfeltet.
+- **Overnatting** – Appen anslår 1 950–3 100 kr per rom per natt. For to netter tilsvarer det 3 900–6 200 kr. Ved høyeste hotellpris gjenstår 1 300 kr av budsjettet til resten av turen.
+
+Testnotatene inneholder ingen utsagn fra P04 om hva som var lett eller vanskelig, hva deltakeren ville forbedret, eller om P04 ville brukt appen igjen.
 
 ## 5. Skjermbilder
 
-Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
+### Planlegging
 
-**test-planlegging-p04.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+![Utfylt skjema for tre dager i Trondheim, én reisende og 7 500 kr i budsjett](bilder/test-planlegging-p04.webp)
 
-![P04: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p04.png)
+### Reiseplan for Trondheim
 
-**dag-1-trondheim.png** – Reiseplanen, dag 1
+**Dag 1 – 29. desember**
 
-![P04: Reiseplanen, dag 1](bilder/dag-1-trondheim.png)
+![Ankomstdagen med bagasjelevering, lunsj og middag](bilder/dag-1-trondheim.webp)
 
-**dag-2-trondheim.png** – Reiseplanen, dag 2
+**Dag 2 – 30. desember**
 
-![P04: Reiseplanen, dag 2](bilder/dag-2-trondheim.png)
+![Fridag med forslag til spisesteder og aktiviteter i Trondheim](bilder/dag-2-trondheim.webp)
 
-**dag-3-trondheim.png** – Reiseplanen, dag 3
+**Dag 3 – 31. desember**
 
-![P04: Reiseplanen, dag 3](bilder/dag-3-trondheim.png)
+![Siste dag med forslag til lunsj og middag](bilder/dag-3-trondheim.webp)
 
-**kart-budsjett-trondheim.png** – Kart og budsjettstatus
+### Kart og budsjett
 
-![P04: Kart og budsjettstatus](bilder/kart-budsjett-trondheim.png)
+![Kart, valg for å endre planen og budsjettstatusen Tight med anslaget 6 210–11 270 kr](bilder/kart-budsjett-trondheim.webp)
 
-**Hotell-p04.png** – Overnatting (hotell og bookinglenker)
+### Overnatting
 
-![P04: Overnatting (hotell og bookinglenker)](bilder/Hotell-p04.png)
+![Thon Hotel Trondheim med pris per natt, bestillingslenker og tre alternative hoteller](bilder/Hotell-p04.webp)
 
 ## 6. Kort vurdering
 
-**Hva fungerte godt:** TODO
+Budsjettfeltet viser hvor mye turen kan koste, men brukeren må selv regne ut hvor stor overskridelsen kan bli. En kort forklaring ved siden av «Tight» kan gjøre det lettere å vurdere om planen bør endres.
 
-**Hva bør forbedres:** TODO
+> Turen kan koste opptil 3 770 kr mer enn budsjettet ditt. Vil du se etter et rimeligere hotell?
 
-**Trengte deltakeren hjelp:** TODO
+Dette er et forslag til ny tekst i appen. Det bygger på prisanslaget og er ikke en uttalelse fra P04.
+
+## 7. Videre arbeid
+
+1. Be neste deltaker forklare med egne ord hva «Tight» betyr for denne turen. Registrer om deltakeren oppfatter at prisen kan havne både over og under budsjettet.
+2. Be deltakeren prøve valget «Cheaper hotel». Observer om deltakeren finner funksjonen uten hjelp, og om det nye prisanslaget gjør det lettere å ta en beslutning.
+3. Registrer for hver oppgave om deltakeren klarte den uten hjelp, med hint eller ikke fullførte. Spør til slutt hva som var vanskeligst, og om deltakeren ville brukt appen igjen.
+
