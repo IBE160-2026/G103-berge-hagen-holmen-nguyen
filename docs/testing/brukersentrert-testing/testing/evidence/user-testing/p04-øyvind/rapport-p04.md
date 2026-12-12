@@ -4,26 +4,26 @@ Denne testen er en del av [hovedrapporten](../../../physical-user-testing.md). D
 
 ## Sammendrag og teststatus
 
-Skjermbildene fra P04 viser en tredagers tur til Trondheim for én person fra 29. til 31. desember 2026. Budsjettet var 7 500 kr. TripWeaver foreslo en dagsplan for hver av de tre dagene og overnatting på Thon Hotel Trondheim i to netter.
+P04 testet TripWeaver Norway på en MacBook med Google Chrome. Skjermbildene viser en tredagers tur til Trondheim for én person fra 29. til 31. desember 2026. Budsjettet var 7 500 kr. TripWeaver foreslo en dagsplan for hver av de tre dagene og overnatting på Thon Hotel Trondheim i to netter.
 
 **Turen kan holde seg innenfor budsjettet, men det er usikkert.** Appen anslo en totalkostnad på 6 210–11 270 kr. Det laveste anslaget ligger 1 290 kr under budsjettet, mens det høyeste ligger 3 770 kr over.
 
-| Målepunkt | Resultat |
-| --- | --- |
-| Dokumentasjon | Seks skjermbilder fra testen |
-| Budsjettstatus i appen | «Tight» (stramt budsjett) |
-| Oppgaver løst uten hjelp | Ikke registrert |
-| Deltakerens vurdering | Ikke registrert |
+| Målepunkt                | Resultat                     |
+| ------------------------ | ---------------------------- |
+| Dokumentasjon            | Seks skjermbilder fra testen |
+| Budsjettstatus i appen   | «Tight» (stramt budsjett)    |
+| Oppgaver løst uten hjelp | Ikke registrert              |
+| Deltakerens vurdering    | Ikke registrert              |
 
 ## 1. Deltaker og testoppsett
 
-| Felt | Verdi |
-| --- | --- |
-| Enhet | iPhone |
-| Nettleser | Google Chrome |
-| Studie | Tredjeårsstudent på bachelorstudiet i informasjonsteknologi i Molde |
-| Testdato | 9. desember 2026 |
-| Testleder | NhatPhong Nguyen |
+| Felt      | Verdi                                                   |
+| --------- | ------------------------------------------------------- |
+| Enhet     | MacBook                                                 |
+| Nettleser | Google Chrome                                           |
+| Studie    | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
+| Testdato  | 9. desember 2026                                        |
+| Testleder | NhatPhong Nguyen                                        |
 
 ## 2. Oppgaver
 
@@ -35,11 +35,11 @@ Oppgavene er tilpasset reisen som vises på skjermbildene. Den opprinnelige male
 
 ## 3. Resultater
 
-| Oppgave | Hva skjermbildene viser |
-| --- | --- |
-| 1. Lage en reiseplan | Appen viser tre dagsplaner med måltider, gangavstander og forslag til aktiviteter. |
-| 2. Kontrollere budsjettet | Budsjettfeltet viser både prisintervallet på 6 210–11 270 kr og grensen på 7 500 kr. |
-| 3. Finne overnatting | Hotelloversikten viser Thon Hotel Trondheim, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
+| Oppgave                   | Hva skjermbildene viser                                                                                                       |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1. Lage en reiseplan      | Appen viser tre dagsplaner med måltider, gangavstander og forslag til aktiviteter.                                            |
+| 2. Kontrollere budsjettet | Budsjettfeltet viser både prisintervallet på 6 210–11 270 kr og grensen på 7 500 kr.                                          |
+| 3. Finne overnatting      | Hotelloversikten viser Thon Hotel Trondheim, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
 
 Skjermbildene viser resultatene i appen. De dokumenterer ikke om P04 trengte hint, hvordan deltakeren tolket prisintervallet eller om noen av bestillingslenkene ble åpnet.
 
@@ -51,33 +51,37 @@ Skjermbildene viser resultatene i appen. De dokumenterer ikke om P04 trengte hin
 
 Testnotatene inneholder ingen utsagn fra P04 om hva som var lett eller vanskelig, hva deltakeren ville forbedret, eller om P04 ville brukt appen igjen.
 
+### Planlegging
+
 ## 5. Skjermbilder
 
 ### Planlegging
 
-![Utfylt skjema for tre dager i Trondheim, én reisende og 7 500 kr i budsjett](bilder/test-planlegging-p04.webp)
+Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
 
-### Reiseplan for Trondheim
+**test-planlegging-p04.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
 
-**Dag 1 – 29. desember**
+![P04: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p04.png)
 
-![Ankomstdagen med bagasjelevering, lunsj og middag](bilder/dag-1-trondheim.webp)
+**dag-1-trondheim.png** – Reiseplanen, dag 1
 
-**Dag 2 – 30. desember**
+![P04: Reiseplanen, dag 1](bilder/dag-1-trondheim.png)
 
-![Fridag med forslag til spisesteder og aktiviteter i Trondheim](bilder/dag-2-trondheim.webp)
+**dag-2-trondheim.png** – Reiseplanen, dag 2
 
-**Dag 3 – 31. desember**
+![P04: Reiseplanen, dag 2](bilder/dag-2-trondheim.png)
 
-![Siste dag med forslag til lunsj og middag](bilder/dag-3-trondheim.webp)
+**dag-3-trondheim.png** – Reiseplanen, dag 3
 
-### Kart og budsjett
+![P04: Reiseplanen, dag 3](bilder/dag-3-trondheim.png)
 
-![Kart, valg for å endre planen og budsjettstatusen Tight med anslaget 6 210–11 270 kr](bilder/kart-budsjett-trondheim.webp)
+**kart-budsjett-trondheim.png** – Kart og budsjettstatus
 
-### Overnatting
+![P04: Kart og budsjettstatus](bilder/kart-budsjett-trondheim.png)
 
-![Thon Hotel Trondheim med pris per natt, bestillingslenker og tre alternative hoteller](bilder/Hotell-p04.webp)
+**Hotell-p04.png** – Overnatting (hotell og bookinglenker)
+
+![P04: Overnatting (hotell og bookinglenker)](bilder/Hotell-p04.png)
 
 ## 6. Kort vurdering
 
@@ -92,4 +96,3 @@ Dette er et forslag til ny tekst i appen. Det bygger på prisanslaget og er ikke
 1. Be neste deltaker forklare med egne ord hva «Tight» betyr for denne turen. Registrer om deltakeren oppfatter at prisen kan havne både over og under budsjettet.
 2. Be deltakeren prøve valget «Cheaper hotel». Observer om deltakeren finner funksjonen uten hjelp, og om det nye prisanslaget gjør det lettere å ta en beslutning.
 3. Registrer for hver oppgave om deltakeren klarte den uten hjelp, med hint eller ikke fullførte. Spør til slutt hva som var vanskeligst, og om deltakeren ville brukt appen igjen.
-
