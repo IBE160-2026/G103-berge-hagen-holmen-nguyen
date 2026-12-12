@@ -4,19 +4,19 @@ Denne mappen organiserer brukertestbevis per anonymisert deltaker. Hver deltaker
 
 ```text
 user-testing/
-├── p01/
+├── p01-stine/
 │   ├── rapport-p01.md
 │   └── bilder/
-├── p02/
+├── p02-elisabeth/
 │   ├── rapport-p02.md
 │   └── bilder/
-├── p03/
+├── p03-arran/
 │   ├── rapport-p03.md
 │   └── bilder/
-├── p04/
+├── p04-øyvind/
 │   ├── rapport-p04.md
 │   └── bilder/
-└── p05/
+└── p05-bertine/
     ├── rapport-p05.md
     └── bilder/
 ```
