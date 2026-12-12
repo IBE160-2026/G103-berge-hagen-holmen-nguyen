@@ -2,7 +2,6 @@
 
 Del av [hovedrapporten](../../../physical-user-testing.md). Deltakeren er anonymisert som P05.
 
-> **Status:** Må fylles ut etter at den faktiske brukertesten er gjennomført. Ikke fyll inn resultater som ikke er observert.
 
 ## 1. Deltaker
 
