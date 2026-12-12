@@ -5,7 +5,7 @@ status: "Ferdig"
 updated: "2026-12-10"
 course: "IBE160 – Programmering med KI"
 team: "G103 – Team Alpha Omega"
-responsible: "Bjørnar Berge"
+responsible: "Bjørnar Berge","NhatPhong Nguyen"
 ---
 
 # TripWeaver Norway – Fysisk brukertesting på mobil
