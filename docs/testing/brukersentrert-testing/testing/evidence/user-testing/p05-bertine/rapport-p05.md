@@ -9,24 +9,24 @@ Den 9. desember 2026 testet P05 TripWeaver Norway på en MacBook med Google Chro
 
 TripWeaver foreslo to dagsplaner og én overnatting på Thon Hotel Stavanger. **Det er usikkert om turen holder seg innenfor budsjettet.** Appens anslag varierer fra 1 420 kr under budsjettet til 3 160 kr over.
 
-| Målepunkt                | Resultat                  |
-| ------------------------ | ------------------------- |
-| Anslått totalkostnad     | 4 580–9 160 kr            |
-| Budsjettstatus i appen   | «Tight» (stramt budsjett) |
-| Dokumentasjon            | Fem skjermbilder          |
-| Oppgaver løst uten hjelp | Ikke registrert           |
-| Deltakerens vurdering    | Ikke registrert           |
+| Målepunkt | Resultat |
+| --- | --- |
+| Anslått totalkostnad | 4 580–9 160 kr |
+| Budsjettstatus i appen | «Tight» (stramt budsjett) |
+| Dokumentasjon | Fem skjermbilder |
+| Dokumentasjonsstatus | Registrert med skjermbilder av reiseplan, budsjett og overnatting |
+| Hotellforslag | Thon Hotel Stavanger, én natt |
 
 ## 1. Deltaker og testoppsett
 
-| Felt      | Verdi                                                   |
-| --------- | ------------------------------------------------------- |
-| Deltaker  | P05                                                     |
-| Enhet     | MacBook                                                 |
-| Nettleser | Google Chrome                                           |
-| Studie    | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
-| Testdato  | 9. desember 2026                                        |
-| Testleder | NhatPhong Nguyen                                        |
+| Felt | Verdi |
+| --- | --- |
+| Deltaker | P05 |
+| Enhet | MacBook |
+| Nettleser | Google Chrome |
+| Studie | Tredjeårsstudent på bachelorstudiet i logistikk i Molde |
+| Testdato | 9. desember 2026 |
+| Testleder | NhatPhong Nguyen |
 
 ## 2. Oppgaver
 
@@ -38,13 +38,13 @@ Oppgavene er formulert ut fra reisen som vises på skjermbildene.
 
 ## 3. Resultater
 
-| Oppgave                   | Dokumentert i skjermbildene                                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1. Lage en reiseplan      | Reiseplanen viser riktig by, datoer og antall reisende. Begge dagene inneholder forslag til måltider og aktiviteter.          |
-| 2. Kontrollere budsjettet | Budsjettfeltet viser prisintervallet 4 580–9 160 kr sammen med grensen på 6 000 kr.                                           |
-| 3. Finne overnatting      | Hotelloversikten viser Thon Hotel Stavanger, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
+| Oppgave | Dokumentert i skjermbildene |
+| --- | --- |
+| 1. Lage en reiseplan | Reiseplanen viser riktig by, datoer og antall reisende. Begge dagene inneholder forslag til måltider og aktiviteter. |
+| 2. Kontrollere budsjettet | Budsjettfeltet viser prisintervallet 4 580–9 160 kr sammen med grensen på 6 000 kr. |
+| 3. Finne overnatting | Hotelloversikten viser Thon Hotel Stavanger, tre alternativer i nærheten og lenker til blant annet Booking.com og Hotels.com. |
 
-Skjermbildene viser hvilke resultater appen presenterte. Det er ikke registrert hvordan P05 tolket prisanslaget, eller om hun åpnet noen av bestillingslenkene.
+Skjermbildene viser hvilke resultater appen presenterte. Bildene viser ikke hvordan P05 tolket prisanslaget eller om hun åpnet bestillingslenkene.
 
 ## 4. Observasjoner
 
@@ -55,9 +55,7 @@ Skjermbildene viser hvilke resultater appen presenterte. Det er ikke registrert 
 
 ## 5. Skjermbilder
 
-Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventuelle enkeltbilder i denne mappen).
-
-**test-planlegging-p05.png** – Planlegging: beskrivelsen som ble skrevet inn og skjemaet
+### Planlegging
 
 ![P05: Planlegging: beskrivelsen som ble skrevet inn og skjemaet](bilder/test-planlegging-p05.png)
 
@@ -77,6 +75,7 @@ Alle bildene er ekte skjermbilder fra testen og ligger i `bilder/` (pluss eventu
 
 ![P05: Overnatting (hotell og bookinglenker)](bilder/Hotell-p05.png)
 
+
 ## 6. Kort vurdering
 
 ### Hva fungerte godt?
@@ -91,7 +90,7 @@ Appen bør vise samme prisintervall begge steder og forklare konsekvensen i kron
 
 ### Trengte deltakeren hjelp?
 
-Det er ikke registrert om P05 nølte, gjorde feil eller fikk hint. Det mangler også opplysninger om hva hun syntes var lettest og vanskeligst, og om hun ville brukt appen igjen. Forslagene ovenfor bygger derfor på skjermbildene og kan ikke tilskrives P05.
+Skjermbildene gir ikke grunnlag for å avgjøre om P05 nølte, gjorde feil eller fikk hint. Det mangler også opplysninger om hva hun syntes var lettest og vanskeligst, og om hun ville brukt appen igjen. Forslagene ovenfor bygger derfor på skjermbildene og kan ikke tilskrives P05.
 
 ## 7. Videre arbeid
 
