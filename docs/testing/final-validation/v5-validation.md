@@ -30,3 +30,6 @@ The verified V5 app tree from `TripWeaver-Vercel/` was moved to `TripWeaver-Norw
 
 ## Updated web preview
 The group supplied a new V5 web preview URL: https://tripweaver-vercelv5.vercel.app/. This supersedes the earlier preview address for current instructions. Historical browser and usability test results retain their original deployment context. The updated URL is not evidence of a new deployment or browser test performed for this report. Local startup from GitHub remains the primary assessment path.
+
+## Additional PC verification
+Lars reported that V5 was tested and worked well on another PC. This is a group-reported successful check, not an independently executed test. The exact startup method, Node.js version and individual test cases were not specified; no new automated test count or comprehensive browser coverage is claimed.
