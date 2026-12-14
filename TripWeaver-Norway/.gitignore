@@ -1,0 +1,10 @@
+# Local keys, runtime data and deployment metadata
+config/settings.json
+data/
+.env
+.env.*
+!.env.example
+.vercel/
+node_modules/
+runtime/
+*.log

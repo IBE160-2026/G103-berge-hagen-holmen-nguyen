@@ -1,10 +1,10 @@
 // Trip page: the itinerary day by day, a map of the selected day, chat edits, bookings and costs.
-import { api, follow } from '../api.js';
+import { loadTrip, refineTrip, improveTrip, tripFeature, builtinFeature, setPacking, setBooking, downloadCalendar, exportTrip, tripLink, hosted, serverCopies } from '../tripstore.js';
 import { html, raw, mount, $, $$, hhmm, dur, fmtDate, nok, kr, range, toast, isoToLocalHHMM, confPill, plural } from '../ui.js';
 import { icon, wx } from '../icons.js';
 import { lightBand, daylightText } from '../lightband.js';
 import { createMap } from '../map.js';
-import { aiOn, aiLabel, researchLog, runAI, sourceLinks, urlChips, aiMeta, aiAction } from '../ai.js';
+import { aiOn, aiLabel, researchLog, sourceLinks, urlChips, aiMeta, aiAction } from '../ai.js';
 
 const KIND_ICON = { transport: null, meal: null, hotel: 'checkin', rest: 'rest' };
 const MODE_LABEL = { rail: 'Train', bus: 'Bus', coach: 'Coach', water: 'Boat', air: 'Flight', tram: 'Tram', metro: 'Metro', foot: 'Walk' };
@@ -15,7 +15,12 @@ let trip, map, selected = 0, tab = 'plan', mainEl;
 export async function render(main, [id], query) {
   tab = query.get('tab') || 'plan';
   mount(main, html`<div class="page"><div class="skel" style="height:44px;width:50%"></div><div class="skel" style="height:18px;width:70%;margin-top:14px"></div><div class="skel" style="height:420px;margin-top:24px"></div></div>`);
-  trip = await api(`/api/trips/${id}`);
+  try { trip = await loadTrip(id); }
+  catch (e) {
+    if (e.status !== 404 || !hosted()) throw e;
+    mount(main, html`<div class="page"><div class="empty"><h3>This trip is not in this browser</h3><p>${serverCopies() ? 'It may have been deleted. ' : ''}Trips are kept in the browser they were planned in. On the device that has it, open the trip and choose Export, then use Import on My trips here.</p><p style="margin-top:14px" class="row" ><a class="btn" href="#/trips">My trips</a><a class="btn ghost" href="#/">Plan a trip</a></p></div></div>`);
+    return;
+  }
   selected = 0; mainEl = main;
   draw(main);
   return () => { map?.destroy?.(); map = null; };
@@ -79,7 +84,7 @@ function dayHTML(d) {
   const w = d.weather;
   const [, m, dd] = d.date.split('-');
   return html`<article class="day ${d.index === selected ? 'selected' : ''}" id="day-${d.index}" data-day="${d.index}">
-    <div class="day-head" role="button" tabindex="0" aria-label="Show ${d.weekday} on the map">
+    <div class="day-head" role="button" tabindex="0" title="Show ${d.weekday} on the map">
       <div class="day-num"><b>${+dd}</b><span>${fmtDate(d.date).split(' ')[2]}</span></div>
       <div><h3>${d.weekday}: ${d.title}</h3><div class="where">${d.destName}, ${t.main === 'Polar night' ? 'polar night' : `daylight ${t.sub}`}</div></div>
       ${w ? html`<div class="wx">${wx(w.symbol)}<div><div class="temps">${w.tMax}°<span> / ${w.tMin}°</span></div><div class="conf">${w.symbol?.label || ''}</div></div></div>` : ''}
@@ -92,9 +97,15 @@ function dayHTML(d) {
   </article>`;
 }
 
+// What the planner assumed or had to change in the request (a date that does not exist, a trip longer than 14 days)
+function notesHTML() {
+  if (!trip.notes?.length) return '';
+  return html`<div class="issue info notes" role="note">${icon('info')}<div><b>How your request was read</b><ul>${trip.notes.map(n => html`<li>${n}</li>`)}</ul></div></div>`;
+}
+
 function issuesHTML() {
-  if (!trip.issues?.length) return '';
-  return html`<div class="issues">${trip.issues.map(i => html`<div class="issue ${i.severity}">
+  if (!trip.issues?.length && !trip.notes?.length) return '';
+  return html`<div class="issues">${notesHTML()}${(trip.issues || []).map(i => html`<div class="issue ${i.severity}">
     ${icon(i.severity === 'info' ? 'info' : 'alert')}
     <div><b>${i.title}</b><p>${i.text}</p>
     ${i.suggestions?.length ? html`<div class="row">${i.suggestions.map((s, k) => s.op ? html`<button class="btn small ghost" data-op="${encodeURIComponent(JSON.stringify(s.op))}" data-label="${s.label}">${s.label}</button>` : html`<span class="quiet small">${s.label}</span>`)}</div>` : ''}
@@ -119,7 +130,9 @@ function headHTML() {
       </div>
     </div>
     <div class="row">
-      <a class="btn ghost" href="/api/trips/${trip.id}/ics" download>${icon('calendar')}Add to calendar</a>
+      <button class="btn ghost" id="ics" type="button">${icon('calendar')}Add to calendar</button>
+      ${hosted() && serverCopies() ? html`<button class="btn ghost" id="share" type="button">${icon('link')}Copy link</button>` : ''}
+      ${hosted() ? html`<button class="btn ghost" id="export" type="button" title="Save the trip as a file to open in another browser">${icon('download')}Export</button>` : ''}
       <button class="btn ghost" id="print" type="button">Print</button>
     </div>
   </header>
@@ -129,9 +142,17 @@ function headHTML() {
 }
 
 function draw(main) {
-  mount(main, html`<div class="page">${headHTML()}<section id="tabBody"></section></div>`);
+  const TAB_NAME = { plan: 'Itinerary', guide: 'Guide', weather: 'Weather', costs: 'Budget', packing: 'Packing', bookings: 'Bookings', stays: 'Hotels' };
+  mount(main, html`<div class="page">${headHTML()}<h2 class="sr">${TAB_NAME[tab] || 'Itinerary'}</h2><section id="tabBody"></section></div>`);
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; history.replaceState(null, '', `#/trip/${trip.id}?tab=${tab}`); draw(main); }));
   $('#print').addEventListener('click', () => window.print());
+  $('#ics').addEventListener('click', () => downloadCalendar(trip).catch(e => toast(e.message, 'bad')));
+  $('#export')?.addEventListener('click', () => exportTrip(trip));
+  $('#share')?.addEventListener('click', async () => {
+    const url = tripLink(trip);
+    try { await navigator.clipboard.writeText(url); toast('Link copied. Anyone with it can open and change this trip.'); }
+    catch { prompt('Copy this link', url); }
+  });
   map?.destroy?.(); map = null;
   if (tab === 'plan') drawPlan(main);
   else if (tab === 'bookings') drawBookings(main);
@@ -200,9 +221,8 @@ async function refine(main, message, ops = null) {
   log.scrollTop = log.scrollHeight;
   $$('#chatForm input, #chatForm button').forEach(x => x.disabled = true);
   try {
-    const { jobId } = await api(`/api/trips/${trip.id}/refine`, { method: 'POST', body: { message, ops } });
-    const r = await follow(jobId, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}${d.detail && d.tool ? `: ${d.detail}` : ''}`; } });
-    trip = await api(`/api/trips/${trip.id}`);
+    const r = await refineTrip(trip, message, ops, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}${d.detail && d.tool ? `: ${d.detail}` : ''}`; } });
+    trip = r.trip || await loadTrip(trip.id);
     draw(main);
     $('#chatLog')?.scrollTo({ top: 1e6 });
     toast(r.answered ? 'Answered' : r.changes?.length ? `Updated: ${r.changes.length} change${r.changes.length > 1 ? 's' : ''}` : 'Plan checked: nothing needed to move');
@@ -219,9 +239,8 @@ async function improve(main) {
   log.scrollTop = log.scrollHeight;
   $$('#chatForm input, #chatForm button, #improve').forEach(x => x.disabled = true);
   try {
-    const { jobId } = await api(`/api/trips/${trip.id}/improve`, { method: 'POST' });
-    const r = await follow(jobId, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}${d.detail && d.tool ? `: ${d.detail}` : ''}`; } });
-    trip = await api(`/api/trips/${trip.id}`);
+    const r = await improveTrip(trip, { step: d => { const s = $('#workStep'); if (s) s.textContent = ` ${d.label.toLowerCase()}${d.detail && d.tool ? `: ${d.detail}` : ''}`; } });
+    trip = r.trip || await loadTrip(trip.id);
     draw(main);
     $('#chatLog')?.scrollTo({ top: 1e6 });
     toast(r.changes?.length ? `Improved: ${r.changes.length} change${r.changes.length > 1 ? 's' : ''}` : 'The AI found nothing to change');
@@ -314,7 +333,7 @@ function drawBookings(main) {
       </div>`;
     })}</div>`);
   const save = async (id, status, ref) => {
-    try { const r = await api(`/api/trips/${trip.id}/bookings`, { method: 'PATCH', body: { id, status, ref } }); trip.bookingState = r.bookingState; }
+    try { await setBooking(trip, { id, status, ref }); }
     catch (e) { toast(e.message, 'bad'); }
   };
   $$('[data-status]').forEach(sel => sel.addEventListener('change', async () => { const id = sel.dataset.status; await save(id, sel.value, $(`[data-ref="${CSS.escape(id)}"]`).value); draw(main); }));
@@ -329,16 +348,16 @@ async function aiTab(f) {
   const data = trip.ai?.[f.feature];
   mount($('#tabBody'), html`<div id="aiTop">${aiAction({ title: f.title, text: f.text, button: data ? f.again : f.button, id: 'aiGo', done: !!data, stale: data?.stale })}</div><div id="aiLog"></div><div id="aiBody"><div class="skel" style="height:240px"></div></div>`);
   let shown = data;
-  if (!shown) { try { shown = await api(`/api/trips/${trip.id}/builtin/${f.feature}`); } catch (e) { mount($('#aiBody'), html`<div class="empty"><p>${e.message}</p></div>`); } }
+  if (!shown) { try { shown = await builtinFeature(trip, f.feature); } catch (e) { mount($('#aiBody'), html`<div class="empty"><p>${e.message}</p></div>`); } }
   if (shown && tab === f.tab) f.render($('#aiBody'), shown, !!data);
   $('#aiGo')?.addEventListener('click', async () => {
     const btn = $('#aiGo'); btn.disabled = true;
     const log = researchLog($('#aiLog'), f.working);
     $('#aiLog').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     try {
-      await runAI(`/api/trips/${trip.id}/ai/${f.feature}`, {}, log);
+      const r = await tripFeature(trip, f.feature, { step: d => log.step(d), warn: d => log.warn(d) });
       log.done();
-      trip = await api(`/api/trips/${trip.id}`);
+      trip = r.trip || await loadTrip(trip.id);
       if (tab === f.tab) draw(mainEl);
       toast(f.doneToast);
     } catch (e) { log.warn({ label: 'Stopped', detail: e.message }); btn.disabled = false; toast(e.message, 'bad'); }
@@ -435,8 +454,9 @@ function renderBudget(el, b, isAI) {
         <table class="cost-lines" style="margin-top:8px"><tbody>${c.lines.map(l => html`<tr><td>${l.label}${l.verified ? html` <span class="pill good" title="Price checked on the provider's site">Checked</span>` : ''}<span class="note">${l.basis || ''}${l.source ? html` ${urlChips([l.source])}` : ''}</span></td><td>${range(l.low, l.high)}</td></tr>`)}</tbody></table></section>`)}
     </div>
     <aside class="grid" style="gap:16px;align-content:start">
-      <section class="panel"><h3>By day</h3><p class="sub">Typical spend, including that night’s hotel.</p>
-        <div class="day-bars">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row" title="${d.note || ''}"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}</div></section>
+      <section class="panel"><h3>By day</h3><p class="sub">Typical spend each day: that night’s hotel, travel that day, activities and meals, and a share of local transport. The days add up to the total.</p>
+        <div class="day-bars">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row" title="${d.note || ''}"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}
+        <div class="db-row db-total"><span>Total</span><span></span><span class="num">${kr(b.perDay.reduce((t, d) => t + (d.typical || 0), 0))}</span></div></div></section>
       ${b.savings?.length ? html`<section class="panel"><h3>Ways to save</h3><ul class="plain-list">${b.savings.map(x => html`<li>${x.tip}${x.saves ? html` <span class="pill good">${x.saves}</span>` : ''}</li>`)}</ul></section>` : ''}
       ${b.forgotten?.length ? html`<section class="panel"><h3>Easy to forget</h3><ul class="plain-list">${b.forgotten.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
       ${b.payment?.length ? html`<section class="panel"><h3>Paying in Norway</h3><ul class="plain-list">${b.payment.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
@@ -473,7 +493,7 @@ function renderPacking(el, p, isAI) {
       ${sourceLinks(p.sources)}
     </aside>
   </div>`);
-  const save = async body => { try { const r = await api(`/api/trips/${trip.id}/packing`, { method: 'PATCH', body }); trip.packing = r.packing; } catch (e) { toast(e.message, 'bad'); } };
+  const save = async body => { try { await setPacking(trip, body); } catch (e) { toast(e.message, 'bad'); } };
   $$('[data-pack]', el).forEach(cb => cb.addEventListener('change', async () => {
     trip.packing = trip.packing || { checked: {}, extra: [] }; trip.packing.checked[cb.dataset.pack] = cb.checked;
     const n = $$('[data-pack]', el).filter(x => x.checked).length, t = $$('[data-pack]', el).length;

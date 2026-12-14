@@ -5,6 +5,8 @@ import { icon } from '../icons.js';
 import { lightBand, daylightText, legend } from '../lightband.js';
 import { state } from '../state.js';
 import { locationButton, locationNow } from '../location.js';
+import { listTrips, hosted } from '../tripstore.js';
+import { newPlan } from '../planrun.js';
 
 const researchPref = () => { try { return localStorage.getItem('tw-research') !== 'off'; } catch { return true; } };
 const EXAMPLES = [
@@ -37,7 +39,7 @@ export async function render(main) {
         <label class="field"><span>Start date</span><input class="input" type="date" name="startDate" value="${start}" min="${today()}"></label>
         <label class="field"><span>Days</span><input class="input" type="number" name="days" value="4" min="1" max="14"></label>
         <label class="field"><span>Travellers</span><input class="input" type="number" name="travelers" value="2" min="1" max="12"></label>
-        <label class="field"><span>Budget (optional)</span><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="input" type="number" name="budget" min="0" step="500" placeholder="Total" style="width:100%"><select class="input" name="currency" style="width:96px;padding:0 8px"><option>NOK</option><option>EUR</option><option>USD</option><option>GBP</option><option>SEK</option><option>DKK</option></select></span></label>
+        <label class="field"><span>Budget (optional)</span><span class="row" style="gap:6px;flex-wrap:nowrap"><input class="input" type="number" name="budget" min="1" step="500" placeholder="Total" style="width:100%"><select class="input" name="currency" style="width:96px;padding:0 8px"><option>NOK</option><option>EUR</option><option>USD</option><option>GBP</option><option>SEK</option><option>DKK</option></select></span></label>
         <button class="btn big" type="submit" id="go">${icon('sparkle')}Plan my trip</button>
       </div>
       ${ai?.enabled ? html`<div class="ai-mode"><label class="switch"><input type="checkbox" id="research" ${researchPref() ? raw('checked') : ''}><span class="track"></span>Research online first</label><span>${ai.webSearch ? 'The AI searches the web, reads operators’ pages and checks forecasts, timetables and events, then plans. It can add any place in Norway. Takes 1–3 minutes.' : 'The AI checks forecasts, places and timetables with the app’s data tools before planning (web search is off in Settings).'}</span></div>` : ''}
@@ -64,7 +66,7 @@ export async function render(main) {
           <div>${icon('ticket')}<b>You book</b><p>Each booking opens the provider’s own site, prefilled. You mark it booked and keep the reference.</p></div>
         </div>
       </section>
-      <section class="panel"><h3>Recent trips</h3><p class="sub">Saved on this PC.</p><div class="recent" id="recent">${[1, 2].map(() => html`<div class="skel" style="height:54px"></div>`)}</div></section>
+      <section class="panel"><h3>Recent trips</h3><p class="sub">${hosted() ? 'Saved in this browser.' : 'Saved on this PC.'}</p><div class="recent" id="recent">${[1, 2].map(() => html`<div class="skel" style="height:54px"></div>`)}</div></section>
     </div>
   </div>`);
 
@@ -83,15 +85,18 @@ export async function render(main) {
     const fd = new FormData(form);
     const text = (fd.get('text') || '').toString().trim();
     if (text.length < 8) { toast('Describe the trip in a sentence or two.'); ta.focus(); return; }
+    const budget = fd.get('budget');
+    if (budget !== '' && budget != null && !(Number(budget) > 0)) { toast('Budget must be more than zero. Leave it empty for no limit.', 'bad'); form.elements.budget.focus(); return; }
+    // say what is wrong instead of quietly changing it
+    const days = Number(fd.get('days')), travelers = Number(fd.get('travelers')), startDate = String(fd.get('startDate') || '');
+    if (!Number.isInteger(days) || days < 1 || days > 14) { toast(`Trip length must be from 1 to 14 days${fd.get('days') ? `; you entered ${fd.get('days')}` : ''}.`, 'bad'); form.elements.days.focus(); return; }
+    if (!Number.isInteger(travelers) || travelers < 1 || travelers > 12) { toast(`Travellers must be from 1 to 12${fd.get('travelers') ? `; you entered ${fd.get('travelers')}` : ''}.`, 'bad'); form.elements.travelers.focus(); return; }
+    if (startDate && startDate < today()) { toast('The start date has already passed. Pick today or a later date.', 'bad'); form.elements.startDate.focus(); return; }
     $('#go').disabled = true;
-    try {
-      const research = !!$('#research')?.checked;
-      try { if ($('#research')) localStorage.setItem('tw-research', research ? 'on' : 'off'); } catch {}
-      const r = await api('/api/plan', { method: 'POST', body: { text, research, form: { startDate: fd.get('startDate'), days: +fd.get('days'), travelers: +fd.get('travelers'), budget: fd.get('budget') ? +fd.get('budget') : null, currency: fd.get('currency'), from: locationNow() } } });
-      if (r.research) sessionStorage.setItem(`research:${r.jobId}`, '1');
-      sessionStorage.setItem(`req:${r.jobId}`, text);
-      location.hash = `#/plan/${r.jobId}`;
-    } catch (err) { toast(err.message, 'bad'); $('#go').disabled = false; }
+    const research = !!$('#research')?.checked;
+    try { if ($('#research')) localStorage.setItem('tw-research', research ? 'on' : 'off'); } catch {}
+    const id = newPlan({ text, research, form: { startDate: fd.get('startDate'), days: +fd.get('days'), travelers: +fd.get('travelers'), budget: fd.get('budget') ? +fd.get('budget') : null, currency: fd.get('currency'), from: locationNow() } });
+    location.hash = `#/plan/${id}`;
   });
 
   // daylight bands for today, south to north
@@ -103,7 +108,7 @@ export async function render(main) {
     })}`);
   }).catch(() => mount($('#bands'), html`<p style="color:#b9c6d8">Daylight data is not available right now.</p>`));
 
-  api('/api/trips').then(({ trips }) => {
+  listTrips().then(trips => {
     mount($('#recent'), trips.length ? html`${trips.slice(0, 3).map(t => html`<a href="#/trip/${t.id}">${photo(t.cover, t.coverDest)}<div><b>${t.title}</b><div class="quiet small">${fmtDate(t.startDate, { weekday: false })} to ${fmtDate(t.endDate, { weekday: false })}, ${t.destinations.join(', ')}</div></div><span class="quiet small">${t.estimate ? range(Math.round(t.estimate.min / 1000) * 1000, Math.round(t.estimate.max / 1000) * 1000) : ''}</span></a>`)}`
       : html`<p class="quiet">No trips yet. Describe one above, or start from an example.</p>`);
   }).catch(() => mount($('#recent'), html`<p class="quiet">Could not load saved trips.</p>`));

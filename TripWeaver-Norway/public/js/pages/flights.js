@@ -15,7 +15,7 @@ export async function render(main, params, query) {
   let ap = query.get('board') || (MAIN.includes(near) ? near : 'OSL'), dir = 'D';
   const opt = sel => airports.map(a => html`<option value="${a.iata}" ${a.iata === sel ? 'selected' : ''}>${a.city} (${a.iata})</option>`);
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Flights in Norway</h1><p>Live departure and arrival boards from Avinor, which runs Norway’s state airports, and domestic connections from the national timetable.</p></div></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Flights in Norway</h1><h2 class="sr">Boards and connections</h2><p>Live departure and arrival boards from Avinor, which runs Norway’s state airports, and domestic connections from the national timetable.</p></div></div>
     <section class="panel" style="margin-bottom:20px">
       <h3>Find a flight</h3><p class="sub">Scheduled domestic flights, including connections. Prices open on the airline or comparison site.</p>
       <form id="fsearch" class="od" style="grid-template-columns:1fr 1fr 170px 120px auto">

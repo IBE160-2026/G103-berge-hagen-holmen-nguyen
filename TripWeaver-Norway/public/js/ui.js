@@ -90,3 +90,14 @@ export function installPhotoFallback() {
     if (svg) { if (img.className) svg.classList.add(...img.className.split(/\s+/).filter(Boolean)); img.replaceWith(svg); }
   }, true);
 }
+
+// Links in trips come partly from web data and AI answers, and a shared trip can be edited by anyone
+// with its link: only web, mail, phone, download and in-app links may open; anything else (script) is blocked.
+export function installLinkGuard() {
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href]');
+    if (!a) return;
+    const h = (a.getAttribute('href') || '').trim();
+    if (h && !/^(https?:|mailto:|tel:|blob:|#|\/(?!\/))/i.test(h)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+}

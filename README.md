@@ -1,12 +1,14 @@
 # G103 — Team Alpha Omega
 
+**Sensor: [Start her – lokal oppstart og testing](START-HERE.md).**
+
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
 Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing, kvalitetssikring og bruk av KI.
 
 ## Medlemmer
 
-- Bjornar Berge
+- Bjørnar Berge
 - Tomas Hagen
 - Lars Skaufel Holmen
 - Nhatphong Nguyen
@@ -15,9 +17,9 @@ Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, test
 
 # TripWeaver Norway
 
-**Live-applikasjon:**
+**Valgfri nettvisning (V5):**
 
-https://tripweaver-vercel.vercel.app/
+https://tripweaver-vercelv5.vercel.app/
 
 **TripWeaver Norway** er en reiseplanlegger utviklet for å gjøre planlegging av reiser i Norge enklere.
 
@@ -100,7 +102,7 @@ TripWeaver Norway støtter blant annet:
 Frontend ligger hovedsakelig under:
 
 ```text
-TripWeaver-Vercel/public/
+TripWeaver-Norway/public/
 ```
 
 Applikasjonen bruker JavaScript, HTML og CSS med modulbaserte sider.
@@ -124,7 +126,7 @@ Backend kjører på **Node.js 24.x**.
 Hovedfil:
 
 ```text
-TripWeaver-Vercel/server/server.js
+TripWeaver-Norway/server/server.js
 ```
 
 Backend koordinerer frontend, planner-modulene og eksterne datakilder.
@@ -134,7 +136,7 @@ Backend koordinerer frontend, planner-modulene og eksterne datakilder.
 Reiseplanleggingslogikken ligger i:
 
 ```text
-TripWeaver-Vercel/server/planner/
+TripWeaver-Norway/server/planner/
 ```
 
 Viktige moduler inkluderer:
@@ -156,7 +158,7 @@ booking.js
 Eksterne tjenester er skilt ut i egne provider-moduler:
 
 ```text
-TripWeaver-Vercel/server/providers/
+TripWeaver-Norway/server/providers/
 ```
 
 Blant providerne finnes støtte for:
@@ -224,7 +226,7 @@ For lokal kjøring trenger du:
 
 - **Node.js 24.x**
 - npm
-- Git
+- Git (valgfritt dersom du laster ned ZIP)
 - en moderne nettleser
 - internettilkobling for eksterne datakilder
 
@@ -244,29 +246,25 @@ Node.js 24.x
 
 # Installering
 
-Klon repositoryet:
+Last ned repositoryet med **Code → Download ZIP** fra innleveringsbranchen og pakk ut filene, eller klon med Git:
 
 ```bash
 git clone https://github.com/IBE160-2026/G103-berge-hagen-holmen-nguyen.git
 ```
 
-Gå inn i Vercel-versjonen av TripWeaver:
+Gå inn i applikasjonsmappen:
 
 ```bash
-cd G103-berge-hagen-holmen-nguyen/TripWeaver-Vercel
+cd G103-berge-hagen-holmen-nguyen/TripWeaver-Norway
 ```
 
-Installer avhengigheter:
-
-```bash
-npm install
-```
+Ingen eksterne npm-avhengigheter må installeres.
 
 ---
 
 # Starte TripWeaver
 
-Fra `TripWeaver-Vercel`:
+På Windows kan du dobbeltklikke `Start TripWeaver.bat` i applikasjonsmappen etter å ha installert Node.js 24 LTS. Alternativt, fra `TripWeaver-Norway`:
 
 ```bash
 npm start
@@ -284,7 +282,7 @@ Applikasjonen starter lokalt og åpnes normalt på:
 http://localhost:8686
 ```
 
-Hvis nettleseren ikke åpnes automatisk, kan adressen åpnes manuelt.
+Hvis nettleseren ikke åpnes automatisk, kan adressen åpnes manuelt. Bruk `npm.cmd start` / `npm.cmd test` i PowerShell dersom skriptkjøring er blokkert. Stopp applikasjonen med Ctrl+C.
 
 ---
 
@@ -303,7 +301,7 @@ Valgfri KI konfigureres gjennom applikasjonens **Settings**-side.
 Eksempel på miljøkonfigurasjon finnes i:
 
 ```text
-TripWeaver-Vercel/.env.example
+TripWeaver-Norway/.env.example
 ```
 
 Ekte API-nøkler eller andre hemmeligheter skal ikke legges i Git.
@@ -406,25 +404,25 @@ Dette ble brukt for å teste KI-assistert research og kombinasjon med strukturer
 
 # Automatiserte tester
 
-Fra `TripWeaver-Vercel/`:
+Fra `TripWeaver-Norway/`:
 
 ```bash
 npm test
 ```
 
-Testpakken bruker Node.js sin innebygde test runner. Den inkluderer to smoke-tester og 73 tester av parser, kostnader, planlegging, HTTP/API, integrasjon og sikkerhet. Testoppsettet blokkerer ekstern fetch-trafikk (unntatt lokal loopback), bruker midlertidig lagring og simulerte datakilder. Ingen betalte API-nøkler er nødvendige.
+Testpakken bruker Node.js sin innebygde test runner og inneholder 78 tester, inkludert to smoke-tester. Testoppsettet blokkerer ekstern fetch-trafikk (unntatt lokal loopback), bruker midlertidig lagring og simulerte datakilder. Ingen betalte API-nøkler er nødvendige.
 
-Siste lokale integrerte kjøring (10. desember 2026, Node 22.16.0):
+Lokal kjøring av V5-kandidaten (Node.js 22.16.0):
 
 ```text
-tests 75
-pass 71
-fail 4
+tests 78
+pass 78
+fail 0
 skipped 0
-exit code 1
+exit code 0
 ```
 
-De fire avvikene beholdes som feilede tester frem til rettelse eller avklart krav. Se [integrert testrapport](docs/testing/final-validation/integrated-qa-report.md) og [samlet buglogg](docs/testing/bug-log.md). Node 24.x er prosjektets deklarerte kjøremiljø og må retestes før innlevering. Resultatet er ikke en ny produksjonstest.
+Se [V5-valideringen](docs/testing/final-validation/v5-validation.md) for endringer i testene og gjenværende kontroller. Tidligere resultater er bevart i [integrert testrapport](docs/testing/final-validation/integrated-qa-report.md) og [samlet buglogg](docs/testing/bug-log.md). Node 24.x er prosjektets deklarerte kjøremiljø og må retestes. Resultatet er ikke en ny produksjonstest.
 
 ---
 
@@ -566,15 +564,10 @@ For sluttleveransen er de viktigste delene av repositoryet:
 ```text
 G103-berge-hagen-holmen-nguyen/
 ├── README.md
+├── START-HERE.md
 ├── productbrief.md
 │
 ├── TripWeaver-Norway/
-│   ├── api/
-│   ├── public/
-│   ├── server/
-│   └── README.md
-│
-├── TripWeaver-Vercel/
 │   ├── api/
 │   ├── public/
 │   ├── server/
@@ -586,6 +579,7 @@ G103-berge-hagen-holmen-nguyen/
 │   │   ├── smoke.test.cjs
 │   │   └── øvrige QA-tester og setup.cjs
 │   ├── .env.example
+│   ├── Start TripWeaver.bat
 │   ├── package.json
 │   ├── vercel.json
 │   └── README.md
@@ -594,6 +588,7 @@ G103-berge-hagen-holmen-nguyen/
     ├── planning/
     ├── process/
     └── testing/
+        ├── archive/v1.3.1/     # Historisk QA-pakke
         ├── evidence/
         │   ├── TLF-app-bilder/
         │   └── undersøkelser/
@@ -607,7 +602,7 @@ G103-berge-hagen-holmen-nguyen/
         └── user-survey-result.md
 ```
 
-`TripWeaver-Vercel/` er versjonen som brukes for Vercel-deploy og er den enkleste versjonen for sensor å starte lokalt.
+`TripWeaver-Norway/` er den eneste aktive kodebasen. Tidligere kodekopier er fjernet fra den aktive mappestrukturen, men er tilgjengelige i Git-historikken. [Historisk QA-pakke (v1.3.1)](docs/testing/archive/v1.3.1/README-QA.md) og tidligere rapporter er historisk testdokumentasjon. De kan vise til gamle mappenavn. Se [V5-validering](docs/testing/final-validation/v5-validation.md). Nettvisningen på Vercel er et supplement til lokal kjøring; se lenken øverst.
 
 ---
 
@@ -621,7 +616,7 @@ Den nåværende MVP-en har noen kjente begrensninger:
 - svært fremtidige værdata er ikke ekte prognoser
 - fremtidige transporttabeller kan mangle
 - enkelte naturlige språk-formuleringer kan tolkes feil
-- full automatisert testdekning er ikke implementert; fire åpne testavvik og flere manuelle funn er dokumentert
+- full automatisert testdekning er ikke implementert; manuelle funn og gjenstående verifikasjon er dokumentert
 
 TripWeaver viser derfor når data er estimert eller må bekreftes hos leverandøren.
 

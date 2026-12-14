@@ -12,7 +12,7 @@ product: "TripWeaver Norway"
 
 ## Consolidation – 10 December 2026
 
-The original four IDs are retained. The QA-only archive used overlapping IDs; the integrated mapping is old QA BUG-001–008 → current BUG-005–012. Historical files under qa/v1.3.1 retain their original IDs and are not the current log.
+The original four IDs are retained. The QA-only archive used overlapping IDs; the integrated mapping is old QA BUG-001–008 → current BUG-005–012. Historical files under docs/testing/archive/v1.3.1 retain their original IDs and are not the current log.
 
 | Current ID | Finding | Current status |
 |---|---|---|

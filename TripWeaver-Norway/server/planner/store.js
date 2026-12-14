@@ -1,27 +1,54 @@
 'use strict';
-// Saved trips live as JSON files in data/trips on this PC.
+// Saved trips.
+// Windows app: JSON files in data/trips on this PC.
+// Hosted: the browser keeps the visitor's trips and sends the one it works on with each request; this
+// store holds it for that request, hands back what the planner saved, and (when a Redis database is
+// connected) keeps a copy so a trip link opens on any device.
 const fs = require('fs');
 const path = require('path');
 
 const { registerSpec } = require('./custom');
 const D = require('./destinations');
+const { DATA, HOSTED } = require('../lib/paths');
+const context = require('../lib/context');
+const kv = require('../lib/kv');
 
-const DIR = path.join(__dirname, '..', '..', 'data', 'trips');
-fs.mkdirSync(DIR, { recursive: true });
+const DIR = path.join(DATA, 'trips');
+if (!HOSTED) fs.mkdirSync(DIR, { recursive: true });
 const file = id => path.join(DIR, String(id).replace(/[^a-z0-9_-]/gi, '') + '.json');
+const clone = t => JSON.parse(JSON.stringify(t));
 
 function save(trip) {
   trip.updatedAt = new Date().toISOString();
-  fs.writeFileSync(file(trip.id), JSON.stringify(trip));
+  if (!HOSTED) { fs.writeFileSync(file(trip.id), JSON.stringify(trip)); return trip; }
+  const ctx = context.get();
+  if (ctx) {
+    ctx.trips.set(trip.id, clone(trip));
+    ctx.saved = trip.id;
+    if (kv.enabled) ctx.pending.push(kv.setJSON(`trip:${trip.id}`, trip, 60 * 60 * 24 * 400).catch(e => console.error('[kv save]', e.message)));
+  }
   return trip;
 }
 function load(id) {
   let t = null;
-  try { t = JSON.parse(fs.readFileSync(file(id), 'utf8')); } catch { return null; }
+  if (!HOSTED) { try { t = JSON.parse(fs.readFileSync(file(id), 'utf8')); } catch { return null; } }
+  else { const x = context.get()?.trips.get(id); if (!x) return null; t = clone(x); }
   registerSpec(t.spec); // places and activities the AI added
   return t;
 }
-function remove(id) { try { fs.unlinkSync(file(id)); return true; } catch { return false; } }
+function remove(id) {
+  if (HOSTED) { if (kv.enabled) kv.del(`trip:${id}`).catch(() => {}); return true; }
+  try { fs.unlinkSync(file(id)); return true; } catch { return false; }
+}
+
+// Hosted: put a trip in the request's store, from the request body or from the database.
+async function provide(id, fromBody) {
+  const ctx = context.get();
+  if (!HOSTED || !ctx) return !!load(id);
+  if (fromBody && typeof fromBody === 'object' && fromBody.id === id && fromBody.spec && Array.isArray(fromBody.days)) { ctx.trips.set(id, fromBody); return true; }
+  if (kv.enabled) { const t = await kv.getJSON(`trip:${id}`).catch(() => null); if (t) { ctx.trips.set(id, t); return true; } }
+  return false;
+}
 
 // The trip's picture: the first place in it that has a photo; otherwise the app draws a landscape.
 function cover(t) {
@@ -45,6 +72,7 @@ function summary(t) {
 }
 
 function list() {
+  if (HOSTED) return []; // hosted, each browser lists its own trips
   const out = [];
   for (const f of fs.readdirSync(DIR)) {
     if (!f.endsWith('.json')) continue;
@@ -53,4 +81,4 @@ function list() {
   return out.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 }
 
-module.exports = { save, load, remove, list, summary, cover };
+module.exports = { save, load, remove, list, summary, cover, provide };

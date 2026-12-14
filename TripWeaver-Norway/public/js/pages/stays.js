@@ -8,7 +8,7 @@ let map;
 export async function render(main, params, query) {
   const { destinations } = await cachedApi('/api/destinations');
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Places to stay</h1><p>Hotels, guest houses and cabins from OpenStreetMap, sorted by distance from the centre. Each booking site opens with your dates filled in.</p></div></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Places to stay</h1><h2 class="sr">Search and results</h2><p>Hotels, guest houses and cabins from OpenStreetMap, sorted by distance from the centre. Each booking site opens with your dates filled in.</p></div></div>
     <form class="panel od" id="sform" style="grid-template-columns:1.3fr 170px 100px 110px 150px 150px auto;margin-bottom:20px">
       <label class="field"><span>Where</span><select class="input" name="dest">${destinations.map(d => html`<option value="${d.id}" ${d.id === (query.get('dest') || 'bergen') ? 'selected' : ''}>${d.name}</option>`)}</select></label>
       <label class="field"><span>Check in</span><input class="input" type="date" name="checkIn" value="${addDays(today(), 7)}" min="${today()}"></label>
@@ -31,14 +31,14 @@ export async function render(main, params, query) {
         <section class="panel" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><b>${r.name}, ${fmtDate(r.checkIn)} to ${fmtDate(r.checkOut)}</b><p class="small quiet">${r.estimate ? `Typical ${range(r.estimate.min, r.estimate.max)} per room and night at this level (estimate).` : ''} ${r.pricesNote || ''}</p></div></div>
           <div class="links">${r.links.map((l, i) => html`<a class="btn small ${i ? 'quiet' : ''} ext" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`)}</div></section>
         ${list.length ? list.map((p, i) => html`<div class="stay-card" data-i="${i}">
-          <div><h4>${i + 1}. ${p.name}</h4><p class="small quiet">${[p.kind.replace(/_/g, ' '), p.stars ? `${p.stars} stars` : null, `${p.distanceKm} km from the centre`].filter(Boolean).join(', ')}</p>
+          <div><h3>${i + 1}. ${p.name}</h3><p class="small quiet">${[p.kind.replace(/_/g, ' '), p.stars ? `${p.stars} stars` : null, `${p.distanceKm} km from the centre`].filter(Boolean).join(', ')}</p>
             ${p.address ? html`<p class="small">${p.address}</p>` : ''}
             <div class="links">${p.website ? html`<a class="small ext" href="${p.website}" target="_blank" rel="noopener">Website</a>` : ''}${p.phone ? html`<span class="small quiet">${p.phone}</span>` : ''}
               <a class="small ext" href="https://www.booking.com/searchresults.html?ss=${encodeURIComponent(p.name + ', ' + r.name)}&checkin=${r.checkIn}&checkout=${r.checkOut}&group_adults=${r.adults}&no_rooms=${Math.ceil(r.adults / 2)}" target="_blank" rel="noopener">Booking.com</a>
               <a class="small ext" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + ' ' + p.lat + ',' + p.lon)}" target="_blank" rel="noopener">Google Maps</a></div></div>
           <div style="text-align:right">${p.live?.perNight ? html`<b style="font-size:18px">${nok(p.live.perNight)}</b><div class="quiet small">per night, Google Hotels</div>` : ''}</div>
         </div>`) : html`<div class="empty"><h3>No places found</h3><p>Try cabins, or a larger town nearby.</p></div>`}
-        ${r.liveOnly?.length ? html`<h3 style="margin:18px 0 10px">More with live prices</h3>${r.liveOnly.map(x => html`<div class="stay-card"><div><h4>${x.name}</h4><p class="small quiet">${x.stars ? `${x.stars} stars, ` : ''}${x.rating ? `rated ${x.rating}` : ''}</p>${x.link ? html`<a class="small ext" href="${x.link}" target="_blank" rel="noopener">Hotel site</a>` : ''}</div><div style="text-align:right"><b>${nok(x.perNight)}</b><div class="quiet small">per night</div></div></div>`)}` : ''}
+        ${r.liveOnly?.length ? html`<h3 style="margin:18px 0 10px">More with live prices</h3>${r.liveOnly.map(x => html`<div class="stay-card"><div><h3>${x.name}</h3><p class="small quiet">${x.stars ? `${x.stars} stars, ` : ''}${x.rating ? `rated ${x.rating}` : ''}</p>${x.link ? html`<a class="small ext" href="${x.link}" target="_blank" rel="noopener">Hotel site</a>` : ''}</div><div style="text-align:right"><b>${nok(x.perNight)}</b><div class="quiet small">per night</div></div></div>`)}` : ''}
         <p class="source">Places: ${list[0]?.source || 'OpenStreetMap'}. Prices and availability are confirmed only on the booking site.</p>`);
       map.clear();
       map.marker({ id: 'c', lat: r.center.lat, lon: r.center.lon, kind: 'dest', title: r.name });
