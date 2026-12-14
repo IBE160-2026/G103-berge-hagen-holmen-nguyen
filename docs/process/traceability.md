@@ -1304,4 +1304,4 @@ Implementation: main `f8dfdcf` under `TripWeaver-Vercel/`; QA integration `6ed8d
 | NFR-006/008 / T-013 | Smoke and integrated Node 22 run | Partial; final Node 24 clone pending |
 | G-08 / T-015 | QA log, test source and commit history | Evidence added; review pending |
 
-See [integrated report](../testing/final-validation/integrated-qa-report.md), [manual browser results](../testing/final-validation/manual-browser-report.md), [bug log](../testing/bug-log.md) and [AI QA history](../../qa/v1.3.1/docs/process/ai-qa-log.md).
+See [integrated report](../testing/final-validation/integrated-qa-report.md), [manual browser results](../testing/final-validation/manual-browser-report.md), [bug log](../testing/bug-log.md) and [AI QA history](../testing/archive/v1.3.1/docs/process/ai-qa-log.md).

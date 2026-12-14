@@ -590,6 +590,7 @@ G103-berge-hagen-holmen-nguyen/
     ├── planning/
     ├── process/
     └── testing/
+        ├── archive/v1.3.1/     # Historisk QA-pakke
         ├── evidence/
         │   ├── TLF-app-bilder/
         │   └── undersøkelser/
@@ -603,7 +604,7 @@ G103-berge-hagen-holmen-nguyen/
         └── user-survey-result.md
 ```
 
-`TripWeaver-Norway/` er den eneste aktive kodebasen. Tidligere kodekopier er fjernet fra den aktive mappestrukturen, men er tilgjengelige i Git-historikken. `qa/v1.3.1/` og tidligere rapporter er historisk testdokumentasjon. De kan vise til gamle mappenavn. Se [V5-validering](docs/testing/final-validation/v5-validation.md). Hvis nettvisningen skal oppdateres, må Vercels Root Directory settes til `TripWeaver-Norway`.
+`TripWeaver-Norway/` er den eneste aktive kodebasen. Tidligere kodekopier er fjernet fra den aktive mappestrukturen, men er tilgjengelige i Git-historikken. [Historisk QA-pakke (v1.3.1)](docs/testing/archive/v1.3.1/README-QA.md) og tidligere rapporter er historisk testdokumentasjon. De kan vise til gamle mappenavn. Se [V5-validering](docs/testing/final-validation/v5-validation.md). Hvis nettvisningen skal oppdateres, må Vercels Root Directory settes til `TripWeaver-Norway`.
 
 ---
 

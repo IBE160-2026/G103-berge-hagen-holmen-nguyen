@@ -29,7 +29,7 @@ Actual run: 75 tests, 71 pass, 4 fail, 0 skipped/cancelled/todo, exit code 1. Du
 - S03: actual one night, expected zero (BUG-007; contradictory spec).
 - A09: malformed JSON returns HTTP 400 in the current Vercel implementation (original BUG-003 locally retested, pass).
 
-Full unedited terminal output is retained in the separate evidence package as `combined-75-tests.tap`; SHA-256 `e1c43427772ab9449575ec7e99c8765f5751b313e9fb77f65bce6d2433fb190d`. The same unedited output is now available as [combined-75-tests.tap.gz](../evidence/combined-75-tests.tap.gz) (compressed SHA-256 005790654dddf7ccb471c188de383212c6dffd96ea7fc832505bf5c5c34a73dc; verified Git blob fca3e59ef99d85f40bcdd725860ba39c315aaf7b). Browser screenshots remain in the separate evidence package. Historical runner logs remain in `qa/v1.3.1/docs/testing/evidence/`.
+Full unedited terminal output is retained in the separate evidence package as `combined-75-tests.tap`; SHA-256 `e1c43427772ab9449575ec7e99c8765f5751b313e9fb77f65bce6d2433fb190d`. The same unedited output is now available as [combined-75-tests.tap.gz](../evidence/combined-75-tests.tap.gz) (compressed SHA-256 005790654dddf7ccb471c188de383212c6dffd96ea7fc832505bf5c5c34a73dc; verified Git blob fca3e59ef99d85f40bcdd725860ba39c315aaf7b). Browser screenshots remain in the separate evidence package. Historical runner logs remain in `docs/testing/archive/v1.3.1/docs/testing/evidence/`.
 
 The older manual plan states 87 tests passed and references test files absent from main. Those results are not independently verified in the checked-out Vercel tree. Do not add the counts together or claim 87 passed; use the reproducible 75-test baseline above.
 
