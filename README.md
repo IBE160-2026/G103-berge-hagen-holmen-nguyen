@@ -2,7 +2,7 @@
 
 **Sensor: [Start her – lokal oppstart og testing](START-HERE.md).**
 
-> Status: V5 (1.4.0) er samlet i én kodebase, `TripWeaver-Norway/`. Alle 78 automatiserte tester bestod også etter flyttingen ved lokal kjøring med Node.js 22.16.0 og simulerte datakilder. Node.js 24 og manuell nettlesertest på en annen PC gjenstår å verifisere. Vercel er kun en valgfri visning.
+> Status: V5 (1.4.0) er samlet i én kodebase, `TripWeaver-Norway/`. Alle 78 automatiserte tester bestod også etter flyttingen ved lokal kjøring med Node.js 22.16.0 og simulerte datakilder. Node.js 24 og manuell nettlesertest på en annen PC gjenstår å verifisere. Vercel er kun en valgfri visning; nettversjonen V5 er oppgitt av gruppen, men er ikke retestet her.
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
@@ -19,9 +19,9 @@ Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, test
 
 # TripWeaver Norway
 
-**Valgfri nettvisning (kan være en eldre versjon):**
+**Valgfri nettvisning (V5):**
 
-https://tripweaver-vercel.vercel.app/
+https://tripweaver-vercelv5.vercel.app/
 
 **TripWeaver Norway** er en reiseplanlegger utviklet for å gjøre planlegging av reiser i Norge enklere.
 
@@ -604,7 +604,7 @@ G103-berge-hagen-holmen-nguyen/
         └── user-survey-result.md
 ```
 
-`TripWeaver-Norway/` er den eneste aktive kodebasen. Tidligere kodekopier er fjernet fra den aktive mappestrukturen, men er tilgjengelige i Git-historikken. [Historisk QA-pakke (v1.3.1)](docs/testing/archive/v1.3.1/README-QA.md) og tidligere rapporter er historisk testdokumentasjon. De kan vise til gamle mappenavn. Se [V5-validering](docs/testing/final-validation/v5-validation.md). Hvis nettvisningen skal oppdateres, må Vercels Root Directory settes til `TripWeaver-Norway`.
+`TripWeaver-Norway/` er den eneste aktive kodebasen. Tidligere kodekopier er fjernet fra den aktive mappestrukturen, men er tilgjengelige i Git-historikken. [Historisk QA-pakke (v1.3.1)](docs/testing/archive/v1.3.1/README-QA.md) og tidligere rapporter er historisk testdokumentasjon. De kan vise til gamle mappenavn. Se [V5-validering](docs/testing/final-validation/v5-validation.md). Nettvisningen på Vercel er et supplement til lokal kjøring; se lenken øverst.
 
 ---
 

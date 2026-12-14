@@ -107,6 +107,10 @@ Phones get a layout made for one hand; tablets and computers get the desktop lay
 
 ## Optional: put it online (Vercel)
 
+Current V5 web preview: https://tripweaver-vercelv5.vercel.app/
+
+Local startup from GitHub is the primary delivery for assessment.
+
 Set the Vercel project's Root Directory to `TripWeaver-Norway` if you choose to deploy. Hosting is optional for assessment.
 
 The folder deploys to Vercel as it is: no build step and no packages to install. The pages are served from `public/`, and every `/api/...` request goes to one function (`api/index.js`) that runs the same code as the Windows app.

@@ -40,6 +40,6 @@ Se [V5-valideringen](docs/testing/final-validation/v5-validation.md) for testres
 
 ## 4. Valgfri nettvisning
 
-https://tripweaver-vercel.vercel.app/
+https://tripweaver-vercelv5.vercel.app/
 
-Nettversjonen er kun en praktisk visning for gruppen og er ikke nødvendig for vurdering av applikasjonen. Den kan vise en eldre versjon. Bruk den lokale applikasjonen for vurdering. Vercel må eventuelt konfigureres med Root Directory `TripWeaver-Norway`.
+Dette er gruppens oppdaterte V5-nettvisning. Nettversjonen er et supplement og er ikke nødvendig for vurdering av applikasjonen. Bruk den lokale applikasjonen fra GitHub for vurdering.
