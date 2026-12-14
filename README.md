@@ -2,8 +2,6 @@
 
 **Sensor: [Start her – lokal oppstart og testing](START-HERE.md).**
 
-> Status: V5 (1.4.0) er samlet i én kodebase, `TripWeaver-Norway/`. Alle 78 automatiserte tester bestod også etter flyttingen ved lokal kjøring med Node.js 22.16.0 og simulerte datakilder. Lars har i tillegg bekreftet at V5 fungerer bra på en annen PC. Detaljert testomfang og Node.js-versjon for denne kontrollen er ikke dokumentert. Vercel er kun en valgfri visning; nettversjonen V5 er oppgitt av gruppen, men er ikke retestet her.
-
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
 Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing, kvalitetssikring og bruk av KI.
