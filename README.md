@@ -1,5 +1,9 @@
 # G103 — Team Alpha Omega
 
+**Sensor: [Start her – lokal oppstart og testing](START-HERE.md).**
+
+> Status: V5 (1.4.0) er integrert på valideringsbranchen. Alle 78 automatiserte tester bestod ved lokal kjøring med Node.js 22.16.0 og simulerte datakilder. Node.js 24, manuell nettlesertest og Vercel-deploy gjenstår å verifisere. Nettversjonen kan fortsatt være en eldre versjon.
+
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
 Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing, kvalitetssikring og bruk av KI.
@@ -256,11 +260,7 @@ Gå inn i Vercel-versjonen av TripWeaver:
 cd G103-berge-hagen-holmen-nguyen/TripWeaver-Vercel
 ```
 
-Installer avhengigheter:
-
-```bash
-npm install
-```
+Ingen eksterne npm-avhengigheter må installeres.
 
 ---
 
@@ -412,19 +412,19 @@ Fra `TripWeaver-Vercel/`:
 npm test
 ```
 
-Testpakken bruker Node.js sin innebygde test runner. Den inkluderer to smoke-tester og 73 tester av parser, kostnader, planlegging, HTTP/API, integrasjon og sikkerhet. Testoppsettet blokkerer ekstern fetch-trafikk (unntatt lokal loopback), bruker midlertidig lagring og simulerte datakilder. Ingen betalte API-nøkler er nødvendige.
+Testpakken bruker Node.js sin innebygde test runner og inneholder 78 tester, inkludert to smoke-tester. Testoppsettet blokkerer ekstern fetch-trafikk (unntatt lokal loopback), bruker midlertidig lagring og simulerte datakilder. Ingen betalte API-nøkler er nødvendige.
 
-Siste lokale integrerte kjøring (10. desember 2026, Node 22.16.0):
+Lokal kjøring av V5-kandidaten (Node.js 22.16.0):
 
 ```text
-tests 75
-pass 71
-fail 4
+tests 78
+pass 78
+fail 0
 skipped 0
-exit code 1
+exit code 0
 ```
 
-De fire avvikene beholdes som feilede tester frem til rettelse eller avklart krav. Se [integrert testrapport](docs/testing/final-validation/integrated-qa-report.md) og [samlet buglogg](docs/testing/bug-log.md). Node 24.x er prosjektets deklarerte kjøremiljø og må retestes før innlevering. Resultatet er ikke en ny produksjonstest.
+Se [V5-valideringen](docs/testing/final-validation/v5-validation.md) for endringer i testene og gjenværende kontroller. Tidligere resultater er bevart i [integrert testrapport](docs/testing/final-validation/integrated-qa-report.md) og [samlet buglogg](docs/testing/bug-log.md). Node 24.x er prosjektets deklarerte kjøremiljø og må retestes. Resultatet er ikke en ny produksjonstest.
 
 ---
 
@@ -607,7 +607,7 @@ G103-berge-hagen-holmen-nguyen/
         └── user-survey-result.md
 ```
 
-`TripWeaver-Vercel/` er versjonen som brukes for Vercel-deploy og er den enkleste versjonen for sensor å starte lokalt.
+`TripWeaver-Vercel/` er den anbefalte V5-kodebasen for både lokal oppstart og Vercel-deploy. Øvrige kodekopier er beholdt inntil en separat opprydding er verifisert.
 
 ---
 
@@ -621,7 +621,7 @@ Den nåværende MVP-en har noen kjente begrensninger:
 - svært fremtidige værdata er ikke ekte prognoser
 - fremtidige transporttabeller kan mangle
 - enkelte naturlige språk-formuleringer kan tolkes feil
-- full automatisert testdekning er ikke implementert; fire åpne testavvik og flere manuelle funn er dokumentert
+- full automatisert testdekning er ikke implementert; manuelle funn og gjenstående verifikasjon er dokumentert
 
 TripWeaver viser derfor når data er estimert eller må bekreftes hos leverandøren.
 
