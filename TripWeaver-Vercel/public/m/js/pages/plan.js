@@ -30,7 +30,7 @@ export async function render(page) {
   const research = (() => { try { return localStorage.getItem('tw-research') !== 'off'; } catch { return true; } })();
   mount(page, html`
     <header class="m-plan-head">
-      <a class="brand" href="#/" aria-label="TripWeaver Norway"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="rgba(255,255,255,.12)"/><path d="M7 27 L14 17 L19 23 L25 12 L33 27" fill="none" stroke="var(--sun)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 31 H33" stroke="var(--blue-hour-2)" stroke-width="2.6" stroke-linecap="round"/></svg><b>TripWeaver</b><span>Norway</span></a>
+      <a class="brand" href="#/"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="rgba(255,255,255,.12)"/><path d="M7 27 L14 17 L19 23 L25 12 L33 27" fill="none" stroke="var(--sun)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 31 H33" stroke="var(--blue-hour-2)" stroke-width="2.6" stroke-linecap="round"/></svg><b>TripWeaver</b> <span>Norway</span></a>
       <h1>Describe the trip you want</h1>
       <div id="from"></div>
       <div class="m-today" id="today" aria-live="polite"><div class="skel" style="height:16px;opacity:.18"></div><p>&nbsp;</p></div>
@@ -109,9 +109,10 @@ function openDetails(onDone) {
         <div class="field"><span>Travellers</span><div class="m-stepper" data-k="travelers" data-min="1" data-max="12"><button type="button" data-step="-1" aria-label="Fewer travellers">−</button><output>${form.travelers}</output><button type="button" data-step="1" aria-label="More travellers">+</button></div></div>
       </div>
       <div class="two">
-        <label class="field"><span>Budget, total (optional)</span><input class="input" type="number" inputmode="numeric" name="budget" min="0" step="500" value="${form.budget || ''}" placeholder="No limit"></label>
+        <label class="field"><span>Budget, total (optional)</span><input class="input" type="number" inputmode="numeric" name="budget" min="1" step="500" value="${form.budget || ''}" placeholder="No limit" aria-describedby="budErr"></label>
         <label class="field"><span>Currency</span><select class="input" name="currency">${CUR.map(c => html`<option ${c === form.currency ? 'selected' : ''}>${c}</option>`)}</select></label>
       </div>
+      <p class="small" id="budErr" role="alert" hidden style="color:var(--rorbu);margin-top:-4px"></p>
     </div>`,
     foot: html`<button type="button" class="btn" data-ok>Done</button>`,
     onClose: () => save()
@@ -124,11 +125,20 @@ function openDetails(onDone) {
       form[k] = Math.max(+st.dataset.min, Math.min(+st.dataset.max, form[k] + Number(b.dataset.step)));
       st.querySelector('output').textContent = form[k];
     }
-    if (e.target.closest('[data-ok]')) s.close();
+    if (e.target.closest('[data-ok]') && check()) s.close();
   });
+  // a budget of zero or less cannot be planned for: say so instead of quietly dropping it
+  function check(focus = true) {
+    const v = $('[name=budget]', el).value, err = $('#budErr', el);
+    if (v !== '' && !(Number(v) > 0)) { err.textContent = 'Budget must be more than zero. Leave it empty for no limit.'; err.hidden = false; if (focus) $('[name=budget]', el).focus(); return false; }
+    err.hidden = true; return true;
+  }
   function save() {
-    const d = $('[name=startDate]', el).value; if (d && d >= today()) form.startDate = d;
-    const bud = Number($('[name=budget]', el).value); form.budget = bud > 0 ? bud : null;
+    const d = $('[name=startDate]', el).value;
+    if (d && d >= today()) form.startDate = d; else if (d) toast('That start date has passed, so the date was not changed.');
+    const raw = $('[name=budget]', el).value, bud = Number(raw);
+    check(false); // a budget of zero or less is shown as an error next to the field, and left out
+    form.budget = bud > 0 ? bud : null;
     form.currency = $('[name=currency]', el).value;
     onDone();
   }

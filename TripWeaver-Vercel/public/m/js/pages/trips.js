@@ -7,7 +7,7 @@ import { bigTitle, liveTrip, tripDates, skelRows } from '../kit.js';
 
 export async function render(page) {
   const where = !hosted() ? 'Saved on this PC.' : serverCopies() ? 'Saved in this browser, with a copy on the server for your other devices.' : 'Saved in this browser.';
-  mount(page, html`${bigTitle('Trips', where, hosted() ? html`<label class="m-icon-btn" for="imp" aria-label="Import a trip" style="background:var(--paper);border:1px solid var(--frost)">${icon('upload')}</label><input type="file" id="imp" accept=".json,application/json" hidden>` : '')}
+  mount(page, html`${bigTitle('Trips', where, hosted() ? html`<label class="m-icon-btn" for="imp" aria-label="Import a trip" style="background:var(--paper);border:1px solid var(--frost)">${icon('upload')}</label><input type="file" id="imp" accept=".json,application/json" hidden>` : '', 'Saved trips')}
     <div class="m-sec" id="list" style="margin-top:12px">${skelRows(3, 112)}</div>`);
   const draw = async () => {
     let trips = [];

@@ -11,11 +11,11 @@
 
 :root {
   --snow: #f3f5f6; --paper: #ffffff; --ice: #e9eef1; --frost: #dce3e7; --frost-2: #c6d0d6;
-  --granite: #1e272e; --slate: #56636c; --muted: #7d8a93;
+  --granite: #1e272e; --slate: #56636c; --muted: #5f6c75; /* 4.5:1 or better on paper, snow and ice (WCAG AA) */
   --fjord: #0d5c63; --fjord-2: #0a4a50; --fjord-wash: #e3f0f1; --glacier: #bfe0e2;
   --night: #142033; --night-2: #1b2a42; --nautical: #283a5c; --blue-hour: #3f5a8c; --blue-hour-2: #6f8fc4;
   --sun: #f2b14c; --sun-pale: #fbe0ad;
-  --rorbu: #b4372f; --rorbu-wash: #fbebe9; --amber: #a86b00; --amber-wash: #fdf2dc; --moss: #2f7a46; --moss-wash: #e4f2e8;
+  --rorbu: #b4372f; --rorbu-wash: #fbebe9; --amber: #8f5a00; --amber-wash: #fdf2dc; --moss: #2f7a46; --moss-wash: #e4f2e8;
   --rain: #2a78d6;
   --r-lg: 16px; --r-md: 12px; --r-sm: 8px; --r-pill: 999px;
   --shadow: 0 1px 2px rgba(20, 32, 51, .06), 0 8px 24px rgba(20, 32, 51, .08);
@@ -133,7 +133,7 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 
 /* ---------- daylight bands (signature) ---------- */
 .lightband { display: block; width: 100%; height: auto; overflow: visible; }
-.lb-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: inherit; opacity: .85; }
+.lb-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: inherit; }
 .lb-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .lb-legend i { width: 14px; height: 8px; border-radius: 2px; display: inline-block; }
 
@@ -217,6 +217,8 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 .issue b { display: block; }
 .issue p { color: var(--granite); font-size: 14.5px; }
 .issue .row { margin-top: 10px; gap: 8px; }
+.issue ul { margin: 4px 0 0; padding-left: 18px; color: var(--granite); font-size: 14.5px; }
+.issue li + li { margin-top: 3px; }
 .day { background: var(--paper); border: 1px solid var(--frost); border-radius: var(--r-lg); margin-bottom: 16px; overflow: hidden; scroll-margin-top: 16px; transition: border-color .2s, box-shadow .2s; }
 .day.selected { border-color: var(--fjord); box-shadow: 0 0 0 3px var(--fjord-wash); }
 .day-head { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 16px 18px 10px; cursor: pointer; }
@@ -284,7 +286,7 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 .legend-row span { display: inline-flex; align-items: center; gap: 6px; }
 .legend-row i { width: 12px; height: 8px; border-radius: 2px; display: inline-block; }
 .stay-card { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 16px; border: 1px solid var(--frost); border-radius: 14px; background: var(--paper); margin-bottom: 12px; }
-.stay-card h4 { font-size: 17px; }
+.stay-card h3, .stay-card h4 { font-size: 17px; letter-spacing: -.02em; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .links a { font-size: 13.5px; }
 .booking-list { display: flex; flex-direction: column; gap: 10px; }
@@ -556,6 +558,7 @@ textarea.input { height: auto; padding: 12px 14px; resize: vertical; line-height
 .cat-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: 1px; }
 .day-bars { display: flex; flex-direction: column; gap: 7px; }
 .db-row { display: grid; grid-template-columns: 38px 1fr 64px; gap: 10px; align-items: center; font-size: 13.5px; }
+.db-row.db-total { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--frost); font-weight: 680; }
 .db-row .num { text-align: right; }
 .db-track { height: 10px; border-radius: 6px; background: var(--ice); overflow: hidden; }
 .db-track i { display: block; height: 100%; background: var(--fjord); border-radius: 6px; transition: width .6s var(--ease); }

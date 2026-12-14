@@ -115,8 +115,10 @@ export async function setBooking(trip, { id, status, ref }) {
 // ---------- calendar file, sharing, moving trips between browsers ----------
 export async function downloadCalendar(trip) {
   if (!hosted()) { location.href = `/api/trips/${trip.id}/ics`; return; }
-  const res = await fetch(`/api/trips/${trip.id}/ics`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-TW-Client': (await import('./clientprefs.js')).headerValue() }, body: JSON.stringify({ trip }) });
-  if (!res.ok) throw new Error('Could not make the calendar file');
+  let res;
+  try { res = await fetch(`/api/trips/${trip.id}/ics`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-TW-Client': (await import('./clientprefs.js')).headerValue() }, body: JSON.stringify({ trip }) }); }
+  catch { throw new Error(navigator.onLine === false ? 'You are offline. Check your internet connection and try again.' : 'Could not reach TripWeaver to make the calendar file. Check your connection and try again.'); }
+  if (!res.ok) throw new Error('Could not make the calendar file. Try again in a moment.');
   saveFile(await res.blob(), `${trip.title.replace(/[^\w\- ]+/g, '').trim() || 'trip'}.ics`);
 }
 export function exportTrip(trip) {

@@ -24,7 +24,7 @@ export async function render(main) {
   const k = s.keys;
   const keyField = (name, label, ph, show) => html`<label class="field" ${show ? raw(`data-show="${show}"`) : ''}><span>${label} ${k[name]?.set ? html`<span class="pill good">saved ${k[name].masked}</span>` : ''}</span><input class="input" name="${name}" type="password" placeholder="${k[name]?.set ? 'Leave empty to keep' : ph}" autocomplete="off"></label>`;
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Settings</h1><p>Everything works without keys. An AI model adds web research, guides, weather briefings, budgets and packing lists. Keys are saved only on this PC, in config/settings.json.</p></div></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Settings</h1><p>Everything works without keys. An AI model adds web research, guides, weather briefings, budgets and packing lists. Keys are saved only on this PC, in config/settings.json.</p></div></div><h2 class="sr">All settings</h2>
     <div class="settings-grid">
       <form class="panel form-stack" id="aiForm">
         <div><h3>AI model</h3><p class="sub" style="margin:0">Reads requests, researches trips and writes the guide, weather briefing, budget and packing list.</p></div>
@@ -173,7 +173,7 @@ async function renderHosted(main) {
   const provider = myAI.provider || '';
   const web = myAI.webSearch || s.ai.webSearch || 'on', depth = myAI.depth || s.ai.depth || 'standard';
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Settings</h1><p>Everything works without keys. Your settings and any keys you add are kept in this browser only. They go with each request to this site’s server, which uses them for that request and stores nothing.</p></div></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Settings</h1><p>Everything works without keys. Your settings and any keys you add are kept in this browser only. They go with each request to this site’s server, which uses them for that request and stores nothing.</p></div></div><h2 class="sr">All settings</h2>
     <div class="settings-grid">
       <form class="panel form-stack" id="aiForm">
         <div><h3>AI model</h3><p class="sub" style="margin:0">${siteAI ? `This site comes with ${SITE[siteAI]}, paid for by its owner. Add your own key to use another model or your own account.` : 'This site has no AI key of its own. Add yours to get web research, guides, weather briefings, budgets and packing lists.'}</p></div>

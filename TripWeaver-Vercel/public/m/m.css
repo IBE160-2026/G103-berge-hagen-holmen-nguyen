@@ -223,6 +223,8 @@ body.kbd .m-tabs { display: none; } /* hide while the keyboard is up */
 .m-alert.bad { background: var(--rorbu-wash); color: #7d231d; }
 .m-alert.bad svg { color: var(--rorbu); }
 .m-alert.info { background: var(--fjord-wash); color: var(--fjord-2); }
+.m-alert ul { margin: 4px 0 0; padding-left: 18px; }
+.m-alert li + li { margin-top: 3px; }
 .m-alert.info svg { color: var(--fjord); }
 .m-alert b { display: block; }
 .m-alert .row { margin-top: 8px; gap: 8px; }

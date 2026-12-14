@@ -4,6 +4,7 @@
 const U = require('../lib/util');
 const llm = require('../providers/llm');
 const { parseRequest, normalizeSpec } = require('./parse');
+const { fillFreeDays } = require('./context');
 const { gather } = require('./context');
 const { schedule, weatherScore } = require('./schedule');
 const { DESTINATIONS, byId: DEST } = require('./destinations');
@@ -92,7 +93,7 @@ async function aiNarrate(trip, timeout = 90000) {
 
 function templateNarrate(trip) {
   const places = [...new Set(trip.stays.map(s => s.name))];
-  const acts = [...new Set(trip.days.flatMap(d => d.items.filter(i => i.kind === 'activity').map(i => i.title.toLowerCase())))];
+  const acts = [...new Set(trip.days.flatMap(d => d.items.filter(i => i.kind === 'activity').map(i => nameIn(i))))];
   trip.title = `${trip.spec.days} days in ${places.join(' and ') || trip.days[0]?.destName}`;
   const first = trip.days[0], last = trip.days[trip.days.length - 1];
   trip.summary = `${fmtDate(first.date)} to ${fmtDate(last.date)} for ${trip.spec.travelers} ${trip.spec.travelers === 1 ? 'traveller' : 'travellers'}` +
@@ -106,11 +107,29 @@ function templateNarrate(trip) {
     if (d.weather?.confidence === 'climate') notes.push('Too far ahead for a forecast; weather shown is typical for the season.');
     else if (d.weather && (d.weather.precip ?? 0) >= 5) notes.push('Wet day forecast: pack waterproofs.');
     if (d.alerts?.length) notes.push(`Weather warning: ${d.alerts[0].event}.`);
+    const outdoor = d.items.filter(i => i.kind === 'activity' && ACT[i.type] && !ACT[i.type].indoor && ACT[i.type].kind !== 'night');
+    const wet = d.weather && ((d.weather.precip ?? 0) >= 4 || (d.weather.confidence === 'climate' && (d.weather.wetChance ?? 0) >= 55));
+    if (wet && outdoor.length) {
+      // indoor options not already in the trip at this place ("Bergen Aquarium" is the "Akvariet i Bergen" on day 3)
+      const here = trip.days.filter(x => x.destId === d.destId).flatMap(x => x.items);
+      const used = h => { const w = words(h, d.destName); return here.some(i => { const t = words(`${i.title} ${i.place?.name || ''}`, d.destName); return [...w].some(x => t.has(x)); }); };
+      const indoor = [...new Set([...(DEST[d.destId]?.rainy || []), ...(DEST[d.destId]?.highlights || []).filter(h => INDOOR.test(h))])].filter(h => !used(h)).slice(0, 2);
+      notes.push(`Rain plan: if it pours, swap ${nameIn(outdoor[0])} for ${indoor.length ? listText(indoor) : `a museum or café in ${d.destName}`}, and do it on a drier day.`);
+    }
     if (d.skipLunch) notes.push('A full day: bring a packed lunch, there is no slot for a sit-down lunch.');
     d.note = notes.join(' ');
   }
 }
 
+// An activity's name in a sentence: "the fjord cruise", but "Fløibanen", "Bryggen" and "Christmas market"
+const nameIn = i => (i.title === ACT[i.type]?.label && !/^(Christmas|Easter)/.test(i.title) ? i.title.toLowerCase() : i.title);
+// the words that tell places apart, in one language: "Akvariet i Bergen" and "Bergen Aquarium" share "aquarium"
+const SYN = { akvariet: 'aquarium', akvarium: 'aquarium', museet: 'museum', domkirke: 'cathedral', domkirken: 'cathedral', nidarosdomen: 'nidaros', ishavskatedralen: 'arctic' };
+const PLAIN = new Set(['the', 'and', 'of', 'in', 'at', 'museum', 'museums', 'art', 'centre', 'center', 'visit', 'tour']);
+const words = (s, place = '') => new Set(U.fold(String(s).toLowerCase()).split(/[^a-z0-9]+/).map(w => SYN[w] || w).filter(w => w.length > 2 && !PLAIN.has(w) && w !== U.fold(place.toLowerCase())));
+
+// highlights that work in the rain
+const INDOOR = /museum|museet|gallery|aquarium|akvariet|polaria|cathedral|church|kirke|spa|sauna|baths|market hall|science|opera|library|centre|center|kode|munch|fram|kon-tiki/i;
 const fmtDate = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${U.MONTHS[m - 1].slice(0, 3)}`; };
 const listText = a => a.length <= 1 ? (a[0] || '') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 
@@ -141,6 +160,8 @@ function assemble(spec, ctx, res, prev) {
       aurora: d.aurora || null, ideas: d.ideas || [], skipLunch: !!d.skipLunch, items: d.items
     })),
     costs: res.costs, issues: res.issues, sources: [...ctx.sources], warnings: ctx.warnings,
+    // what the planner assumed or had to change in the request, so the traveller is told
+    notes: [...new Set([...(spec.notes || []), ...(ctx.notes || [])])],
     transport: { inbound: ctx.transport.inbound, outbound: ctx.transport.outbound, transfers: ctx.transport.transfers },
     planner: { parsedBy: spec.parsedBy || 'built-in', ai: llm.describe() },
     bookingState: prev?.bookingState || {}, chat: prev?.chat || [], history: prev ? [...(prev.history || []), { version: prev.version, at: prev.updatedAt, title: prev.title }].slice(-10) : []
@@ -193,6 +214,8 @@ async function plan({ text, form = {}, research = false }, emit = () => {}) {
     catch (e) { emit('warn', { label: 'The AI model could not be reached, so the built-in planner took over', detail: e.message }); }
   }
   if (!spec) spec = parseRequest(text, form, today);
+  // the built-in planner fills free days with what each place is known for
+  if (spec.parsedBy === 'built-in') fillFreeDays(spec);
   emit('spec', specSummary(spec));
   const ctx = await gather(spec, emit);
   emit('step', { id: 'schedule', label: 'Arranging the days', detail: 'Fixed days first, then weather, daylight, travel time and pace' });

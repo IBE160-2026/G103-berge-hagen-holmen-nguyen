@@ -63,6 +63,6 @@ export function connectCard(what) {
 
 // The call to action at the top of an AI tab: what it does, and the button.
 export function aiAction({ title, text, button, id, done, stale }) {
-  if (!aiOn()) return connectCard(title.toLowerCase());
+  if (!aiOn()) return connectCard(title.replace(/^AI /, '').replace(/^./, c => c.toLowerCase()));
   return html`<div class="ai-callout ${done ? 'done' : ''}">${icon('sparkle')}<div><b>${title}</b><p>${stale ? 'The plan has changed since this was written. ' : ''}${text}</p></div><button class="btn small ${done ? 'ghost' : ''}" type="button" id="${id}">${icon(done ? 'refresh' : 'sparkle')}${button}</button></div>`;
 }

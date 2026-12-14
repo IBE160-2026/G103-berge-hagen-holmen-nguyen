@@ -13,24 +13,56 @@ const google = require('../providers/google');
 const serpapi = require('../providers/serpapi');
 const { byId: DEST } = require('./destinations');
 const originMod = require('./origin');
-const { byId: ACT, seasonCheck } = require('./catalog');
+const { byId: ACT, seasonCheck, lower } = require('./catalog');
 
+// How many nights at each place. A trip of D days has exactly D - 1 nights: a day trip has none, so no
+// hotel. Every place gets at least one night, nights the request names are kept when they fit, and the rest
+// go where most of the planned activities are. Anything that had to give way is said in notes.
 function allocateDays(spec) {
+  const notes = [];
   const D = spec.days, N = Math.max(0, D - 1);
+  const name = id => DEST[id]?.name || id;
   let dests = spec.destinations.map(d => ({ ...d }));
-  if (N === 0) dests = dests.slice(0, 1);
-  if (dests.length > Math.max(1, N)) dests = dests.slice(0, Math.max(1, N));
+  if (N === 0 && dests.length > 1) { notes.push(`A day trip has time for one place, so the plan covers ${name(dests[0].id)} only.`); dests = dests.slice(0, 1); }
+  else if (N > 0 && dests.length > N) {
+    const left = dests.slice(N).map(d => name(d.id));
+    notes.push(`${D} days give ${N} night${N > 1 ? 's' : ''}, and each place needs at least one, so ${left.join(' and ')} ${left.length > 1 ? 'were' : 'was'} left out.`);
+    dests = dests.slice(0, N);
+  }
   let nights;
-  if (dests.every(d => d.nights)) {
-    nights = dests.map(d => d.nights);
+  if (N === 0) nights = dests.map(() => 0);
+  else {
+    // activities that belong to a place: named for it, or only offered there among the trip's places
+    const tripIds = dests.map(d => d.id);
+    const bound = id => spec.activities.filter(a => a.dest === id || (!a.dest && ACT[a.type]?.where && ACT[a.type].where[id] && Object.keys(ACT[a.type].where).filter(w => tripIds.includes(w)).length === 1)).length;
+    const weight = dests.map(d => 1 + 0.75 * bound(d.id));
+    const fixed = dests.map(d => (d.nights ? Math.max(1, Math.round(d.nights)) : 0));
+    const open = fixed.map(f => !f);
+    nights = fixed.map(f => f || 1);
     let diff = N - nights.reduce((a, b) => a + b, 0);
-    while (diff !== 0) { const i = diff > 0 ? nights.length - 1 : nights.findIndex(n => n > 1); if (i < 0) break; nights[i] += diff > 0 ? 1 : -1; diff += diff > 0 ? -1 : 1; }
-  } else {
-    const base = Math.floor(N / dests.length), rem = N % dests.length;
-    nights = dests.map((_, i) => base + (i < rem ? 1 : 0));
+    if (diff < 0) {
+      // named nights that do not fit: shorten the longest stays, keeping one night at each place
+      while (diff < 0) { let i = -1; for (let k = 0; k < nights.length; k++) if (nights[k] > 1 && (i < 0 || nights[k] > nights[i])) i = k; if (i < 0) break; nights[i]--; diff++; }
+      if (fixed.some(Boolean)) notes.push(`The nights you asked for do not fit in ${D} days, so the stays are ${dests.map((d, k) => `${nights[k]} in ${name(d.id)}`).join(' and ')}.`);
+    } else if (diff > 0) {
+      // spare nights: to the places without a named stay, by how much is planned there; else to the busiest place
+      const pool = open.some(Boolean) ? dests.map((_, k) => k).filter(k => open[k]) : dests.map((_, k) => k);
+      const total = pool.reduce((t, k) => t + weight[k], 0);
+      const share = pool.map(k => ({ k, exact: diff * weight[k] / total }));
+      for (const x of share) nights[x.k] += Math.floor(x.exact);
+      let left = N - nights.reduce((a, b) => a + b, 0);
+      share.sort((a, b) => (b.exact % 1) - (a.exact % 1) || weight[b.k] - weight[a.k] || a.k - b.k);
+      for (let i = 0; left > 0; i = (i + 1) % share.length, left--) nights[share[i].k]++;
+      if (!open.some(Boolean) && fixed.some(Boolean)) notes.push(`The trip is ${D} days, so the stays are ${dests.map((d, k) => `${nights[k]} night${nights[k] > 1 ? 's' : ''} in ${name(d.id)}`).join(' and ')}.`);
+      else if (pool.length > 1) {
+        // say so when one place clearly has the most plans and got more nights for it
+        const most = pool.reduce((a, k) => (weight[k] > weight[a] ? k : a), pool[0]);
+        const unique = pool.every(k => k === most || weight[k] < weight[most]);
+        if (unique && pool.every(k => k === most || nights[k] < nights[most])) notes.push(`${name(dests[most].id)} gets ${nights[most]} of the ${N} nights, since most of your plans are there.`);
+      }
+    }
   }
   const days = [];
-  let di = 0;
   dests.forEach((d, k) => {
     const n = Math.max(nights[k], k === dests.length - 1 ? 0 : 1);
     for (let j = 0; j < n; j++) days.push({ destId: d.id, role: j === 0 ? (k === 0 ? 'arrive' : 'transfer') : 'stay' });
@@ -41,7 +73,8 @@ function allocateDays(spec) {
   if (D > 1 && days[0].role !== 'arrive') days[0].role = 'arrive';
   return {
     stays: dests.map((d, k) => ({ destId: d.id, nights: nights[k] })),
-    days: days.map((d, i) => ({ index: i, date: U.addDays(spec.startDate, i), ...d }))
+    days: days.map((d, i) => ({ index: i, date: U.addDays(spec.startDate, i), ...d })),
+    notes
   };
 }
 
@@ -53,8 +86,10 @@ function pickPattern(patterns, want) {
     const ok = patterns.filter(p => local(p.end) <= 14 * 60).sort((a, b) => a.minutes - b.minutes || a.end.localeCompare(b.end));
     return ok[0] || [...patterns].sort((a, b) => a.end.localeCompare(b.end))[0];
   }
-  const ok = patterns.filter(p => local(p.start) >= 14 * 60).sort((a, b) => a.start.localeCompare(b.start));
-  return ok[0] || patterns[patterns.length - 1];
+  // home the same evening after a day trip, or in the afternoon on the last day of a longer trip
+  const from = want === 'depart-evening' ? 17 * 60 : 14 * 60;
+  const ok = patterns.filter(p => local(p.start) >= from).sort((a, b) => a.start.localeCompare(b.start));
+  return ok[0] || [...patterns].sort((a, b) => a.start.localeCompare(b.start))[patterns.length - 1];
 }
 
 async function journey(opts) {
@@ -76,7 +111,7 @@ function flightFromAbroad({ from, to, date, want, km }) {
   // flights from abroad mostly land at the big airports; elsewhere expect a change of plane, usually in Oslo
   const change = ap && !['OSL', 'BGO', 'SVG', 'TRD'].includes(ap.iata) ? 75 : 0;
   const minutes = flight + change + 120 + ground; // check-in and security, then the trip from the Norwegian airport
-  const start = want === 'arrive-early' ? 7 * 60 : 12 * 60 + 30;
+  const start = want === 'arrive-early' ? 7 * 60 : want === 'depart-evening' ? 17 * 60 + 30 : 12 * 60 + 30;
   return {
     kind: 'flight-est', estimated: true, from: from.name, to: to.name, date, startMin: start, endMin: start + minutes, minutes, km: Math.round(km),
     airport: ap ? { iata: ap.iata, name: ap.name, city: ap.city, lat: ap.lat, lon: ap.lon, km: ap.km } : null, inbound, flightMinutes: flight, changeMinutes: change, groundMinutes: ground,
@@ -94,7 +129,7 @@ async function journeyInner({ from, to, date, want, mode, emit, label, earliest 
     try {
       const r = await osrm.route([from, to], 'car');
       if (r.durationMin <= 11 * 60) {
-        const dep = want === 'arrive-early' ? Math.max(8 * 60, earliest || 0) : 13 * 60;
+        const dep = want === 'arrive-early' ? Math.max(8 * 60, earliest || 0) : want === 'depart-evening' ? 17 * 60 + 30 : 13 * 60;
         return { kind: 'drive', from: from.name, to: to.name, date, startMin: dep, endMin: dep + r.durationMin + Math.round(r.durationMin / 120) * 15, minutes: r.durationMin, km: r.distanceKm, ferry: r.ferry, geometry: r.geometry, source: r.source };
       }
     } catch (e) { emit?.('warn', { label: `${label}: driving route unavailable`, detail: e.message }); }
@@ -102,7 +137,7 @@ async function journeyInner({ from, to, date, want, mode, emit, label, earliest 
   try {
     const search = (d, at) => entur.trip({
       from: { name: from.name, lat: from.lat, lon: from.lon }, to: { name: to.name, lat: to.lat, lon: to.lon },
-      dateTime: `${d}T${at || (want === 'arrive-early' ? U.hhmm(Math.max(6 * 60 + 30, (earliest || 0) - 15)) : '13:30')}:00${U.offsetString(U.osloOffsetMinutes(U.osloInstant(d, 720)))}`, num: 8, modes: mode === 'public-no-air' ? 'no-air' : 'all'
+      dateTime: `${d}T${at || (want === 'arrive-early' ? U.hhmm(Math.max(6 * 60 + 30, (earliest || 0) - 15)) : want === 'depart-evening' ? '17:00' : '13:30')}:00${U.offsetString(U.osloOffsetMinutes(U.osloInstant(d, 720)))}`, num: 8, modes: mode === 'public-no-air' ? 'no-air' : 'all'
     });
     let patterns = await search(date);
     let sample = null;
@@ -135,7 +170,7 @@ async function journeyInner({ from, to, date, want, mode, emit, label, earliest 
   // Last resort: a road estimate so the plan still shows something honest.
   try {
     const r = await osrm.route([from, to], 'car');
-    const dep = want === 'arrive-early' ? 8 * 60 : 13 * 60;
+    const dep = want === 'arrive-early' ? 8 * 60 : want === 'depart-evening' ? 17 * 60 + 30 : 13 * 60;
     return { kind: 'drive', estimated: true, from: from.name, to: to.name, date, startMin: dep, endMin: dep + r.durationMin, minutes: r.durationMin, km: r.distanceKm, ferry: r.ferry, geometry: r.geometry, source: r.source };
   } catch { return { kind: 'unknown', from: from.name, to: to.name, date, km: Math.round(km) }; }
 }
@@ -186,6 +221,57 @@ async function refineHike(dest, month, short = false) {
   return h;
 }
 
+// Free days: the built-in planner fills them with what each place is known for at that time of year.
+// Days already busy with what the traveller asked for are left alone; the suggestions are marked, so they
+// are dropped quietly if they do not fit, and the chat can remove them.
+const PER_DAY = { relaxed: 1, balanced: 1.5, packed: 2 };
+function fillFreeDays(spec) {
+  if (!spec.destinations?.length) return [];
+  const alloc = allocateDays(spec);
+  const ids = [...new Set(alloc.days.map(d => d.destId))];
+  const perDay = PER_DAY[spec.prefs?.pace] || 1.5;
+  const none = !spec.activities.some(a => ACT[a.type] && ACT[a.type].kind !== 'meal');
+  const added = [];
+  for (const id of ids) {
+    const dest = DEST[id]; if (!dest?.suggest) continue;
+    const here = alloc.days.filter(d => d.destId === id);
+    const room = here.reduce((s, d) => s + (d.role === 'stay' || d.role === 'single' ? 1 : 0.5), 0);
+    // what the traveller asked for that will happen here (an activity with no place is shared between the places it can happen)
+    const expected = spec.activities.reduce((s, a) => {
+      const act = ACT[a.type];
+      if (!act || act.kind === 'meal' || ['cafe', 'bar', 'shopping'].includes(a.type)) return s;
+      if (a.dest) return s + (a.dest === id ? 1 : 0);
+      const where = act.where ? ids.filter(x => act.where[x]) : ids;
+      return s + (where.includes(id) ? 1 / where.length : 0);
+    }, 0);
+    let want = Math.min(4, Math.round(room * perDay - expected));
+    // with children: aquariums, parks, cable cars and boat trips before art museums
+    const KIDS = ['zoo', 'viewpoint', 'beach', 'scenic-train', 'fjord-cruise', 'christmas-market', 'dog-sledding', 'swimming'];
+    const pool = spec.prefs?.family ? [...dest.suggest].sort((x, y) => (KIDS.includes(y.type) - KIDS.includes(x.type)) || (/art|kunst/i.test(x.label) - /art|kunst/i.test(y.label))) : dest.suggest;
+    for (const sg of pool) {
+      if (want <= 0) break;
+      const act = ACT[sg.type]; if (!act) continue;
+      const date = here[0].date, month = U.monthOf(date);
+      if (sg.months && !sg.months.includes(month)) continue;
+      const sc = seasonCheck(act, dest, month, date);
+      if (!sc.ok && !sc.soft) continue; // "few options" does not apply: the place is known for it
+      // the traveller already asked for one of these here, or it is already suggested
+      if (spec.activities.some(a => a.type === sg.type && (!a.dest || a.dest === id))) continue;
+      if (spec.prefs?.family && ['bar'].includes(sg.type)) continue;
+      spec.activities.push({ key: `${sg.type}-s${spec.activities.length + 1}`, type: sg.type, label: sg.label, text: sg.label, constraints: {}, cuisine: [], dest: id, named: sg.place || null, ...(sg.minutes ? { minutes: sg.minutes } : {}), suggested: true });
+      added.push(ids.length > 1 ? `${sg.label} (${dest.name})` : sg.label);
+      want--;
+    }
+  }
+  const list = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0];
+  if (added.length) {
+    spec.notes = [...(spec.notes || []), none
+      ? `You named no activities, so the plan suggests what the trip is known for at this time of year: ${list(added)}. Remove or swap them in the chat.`
+      : `Free time is filled with suggestions: ${list(added)}. Remove them in the chat if you would rather keep the time free.`];
+  }
+  return added;
+}
+
 async function gather(spec, emit = () => {}, opts = {}) {
   const s = settings.get();
   const today = U.osloDate();
@@ -197,7 +283,7 @@ async function gather(spec, emit = () => {}, opts = {}) {
   if (!spec.from && typeof spec.origin !== 'string') spec.from = originMod.clean(origin);
   const ctx = { today, spec, origin: U.pick(origin, ['id', 'name', 'label', 'lat', 'lon', 'country', 'source', 'abroad', 'inDest']), ...alloc,
     weather: {}, sun: {}, alerts: {}, kp: null, venues: {}, hikes: {}, hotels: {}, hotelPrices: {}, restaurants: {}, cafes: {},
-    transport: { inbound: null, transfers: [], outbound: null }, fx: null, sources: new Set(), warnings: [] };
+    transport: { inbound: null, transfers: [], outbound: null }, fx: null, sources: new Set(), warnings: [], notes: [...(alloc.notes || [])] };
   const warn = (label, detail) => { ctx.warnings.push({ label, detail }); emit('warn', { label, detail }); };
   const step = (id, label, detail) => emit('step', { id, label, detail });
 
@@ -271,13 +357,16 @@ async function gather(spec, emit = () => {}, opts = {}) {
       }
       const sc = seasonCheck(act, d, month);
       if (!sc.ok && !sc.soft && act.where) { ctx.venues[id][a.type] = []; continue; }
-      step(`venues-${id}-${a.type}`, `Finding ${act.label.toLowerCase()} options near ${d.name}`, google.hasKey() ? 'Google Places and OpenStreetMap' : 'OpenStreetMap');
+      step(`venues-${id}-${a.type}`, `Finding ${lower(act.label)} options near ${d.name}`, google.hasKey() ? 'Google Places and OpenStreetMap' : 'OpenStreetMap');
       ctx.venues[id][a.type] = await venuesFor(a.type, d, spec, emit);
       // a request that names a specific place ("Fløibanen", "KODE") gets that place first
+      // or the place a town is known for (Bergen's Christmas market is at Festplassen)
       const named = spec.activities.find(x => x.type === a.type && x.named && (!x.dest || x.dest === id))?.named;
-      if (named) {
+      const known = !named && act.venues?.[id] ? act.venues[id] : null;
+      if (named || known) {
         try {
-          const p = await osm.namedPlace(named, d.lat, d.lon);
+          let p = await osm.namedPlace(named || known, d.lat, d.lon);
+          if (p && known) p = { ...p, named: undefined, known: true };
           const list = ctx.venues[id][a.type] || [];
           if (p && (a.type === 'dinner' || a.type === 'lunch') && !/restaurant|cafe|pub|bar|fast_food|food_court/.test(p.kind)) {
             // "dinner at Bryggen": an area, not a restaurant, so prefer restaurants close to it
@@ -326,9 +415,13 @@ async function gather(spec, emit = () => {}, opts = {}) {
     step(`transfer-${day.index}`, `Planning ${a.name} to ${b.name}`, mode === 'car' ? 'OSRM road routing' : 'Entur journey planner');
     ctx.transport.transfers.push({ dayIndex: day.index, ...(await journey({ from: asPt(a), to: asPt(b), date: day.date, want: 'arrive-early', mode, emit, label: 'Transfer', earliest: spec.prefs.dayStart }) || {}) });
   }
-  if (spec.days > 1 && away(lastDest)) {
-    step('outbound', `Planning the journey home to ${origin.name}`, via);
-    ctx.transport.outbound = await journey({ from: asPt(lastDest), to: asPt(origin), date: spec.endDate, want: 'depart-afternoon', mode, emit, label: 'Return journey' });
+  // the way home: on the last afternoon, or the same evening after a day trip
+  if (away(lastDest)) {
+    const dayTrip = spec.days === 1;
+    step('outbound', dayTrip ? `Planning the evening journey home to ${origin.name}` : `Planning the journey home to ${origin.name}`, via);
+    ctx.transport.outbound = await journey({ from: asPt(lastDest), to: asPt(origin), date: spec.endDate, want: dayTrip ? 'depart-evening' : 'depart-afternoon', mode, emit, label: 'Return journey' });
+    const there = ctx.transport.inbound?.minutes;
+    if (dayTrip && there > 200) ctx.notes.push(`${firstDest.name} is about ${Math.round(there / 60)} hours away each way, which leaves little time there on a day trip. One night makes it easier: write "one night" or set 2 days.`);
   }
   for (const t of [ctx.transport.inbound, ctx.transport.outbound, ...ctx.transport.transfers]) if (t?.source) ctx.sources.add(t.source);
 
@@ -337,4 +430,4 @@ async function gather(spec, emit = () => {}, opts = {}) {
   return ctx;
 }
 
-module.exports = { gather, allocateDays, journey, venuesFor, venuePlace };
+module.exports = { fillFreeDays, gather, allocateDays, journey, venuesFor, venuePlace };

@@ -24,7 +24,7 @@ export async function render(main, [id]) {
     <section class="dest-hero">
       ${photo(d.image, d, { alt: d.name, lazy: false })}
       ${c ? html`<span class="credit">Photo: ${c.artist || 'Wikimedia Commons'}${c.license ? `, ${c.license}` : ''} ${c.descUrl ? html`<a href="${c.descUrl}" target="_blank" rel="noopener">source</a>` : ''}</span>` : ''}
-      <div class="tx"><div><span style="color:#cfd9e6">${d.region}, ${d.area}</span><h1>${d.name}</h1><p class="tag">${d.tagline}</p></div>
+      <div class="tx"><div><span style="color:#cfd9e6">${d.region}, ${d.area}</span><h1>${d.name}</h1><h2 class="sr">About ${d.name}</h2><p class="tag">${d.tagline}</p></div>
         <button class="btn big" id="planHere">${icon('sparkle')}Plan a trip here</button></div>
     </section>
     <div class="dest-grid">

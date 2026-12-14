@@ -84,7 +84,7 @@ function dayHTML(d) {
   const w = d.weather;
   const [, m, dd] = d.date.split('-');
   return html`<article class="day ${d.index === selected ? 'selected' : ''}" id="day-${d.index}" data-day="${d.index}">
-    <div class="day-head" role="button" tabindex="0" aria-label="Show ${d.weekday} on the map">
+    <div class="day-head" role="button" tabindex="0" title="Show ${d.weekday} on the map">
       <div class="day-num"><b>${+dd}</b><span>${fmtDate(d.date).split(' ')[2]}</span></div>
       <div><h3>${d.weekday}: ${d.title}</h3><div class="where">${d.destName}, ${t.main === 'Polar night' ? 'polar night' : `daylight ${t.sub}`}</div></div>
       ${w ? html`<div class="wx">${wx(w.symbol)}<div><div class="temps">${w.tMax}°<span> / ${w.tMin}°</span></div><div class="conf">${w.symbol?.label || ''}</div></div></div>` : ''}
@@ -97,9 +97,15 @@ function dayHTML(d) {
   </article>`;
 }
 
+// What the planner assumed or had to change in the request (a date that does not exist, a trip longer than 14 days)
+function notesHTML() {
+  if (!trip.notes?.length) return '';
+  return html`<div class="issue info notes" role="note">${icon('info')}<div><b>How your request was read</b><ul>${trip.notes.map(n => html`<li>${n}</li>`)}</ul></div></div>`;
+}
+
 function issuesHTML() {
-  if (!trip.issues?.length) return '';
-  return html`<div class="issues">${trip.issues.map(i => html`<div class="issue ${i.severity}">
+  if (!trip.issues?.length && !trip.notes?.length) return '';
+  return html`<div class="issues">${notesHTML()}${(trip.issues || []).map(i => html`<div class="issue ${i.severity}">
     ${icon(i.severity === 'info' ? 'info' : 'alert')}
     <div><b>${i.title}</b><p>${i.text}</p>
     ${i.suggestions?.length ? html`<div class="row">${i.suggestions.map((s, k) => s.op ? html`<button class="btn small ghost" data-op="${encodeURIComponent(JSON.stringify(s.op))}" data-label="${s.label}">${s.label}</button>` : html`<span class="quiet small">${s.label}</span>`)}</div>` : ''}
@@ -136,7 +142,8 @@ function headHTML() {
 }
 
 function draw(main) {
-  mount(main, html`<div class="page">${headHTML()}<section id="tabBody"></section></div>`);
+  const TAB_NAME = { plan: 'Itinerary', guide: 'Guide', weather: 'Weather', costs: 'Budget', packing: 'Packing', bookings: 'Bookings', stays: 'Hotels' };
+  mount(main, html`<div class="page">${headHTML()}<h2 class="sr">${TAB_NAME[tab] || 'Itinerary'}</h2><section id="tabBody"></section></div>`);
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; history.replaceState(null, '', `#/trip/${trip.id}?tab=${tab}`); draw(main); }));
   $('#print').addEventListener('click', () => window.print());
   $('#ics').addEventListener('click', () => downloadCalendar(trip).catch(e => toast(e.message, 'bad')));
@@ -447,8 +454,9 @@ function renderBudget(el, b, isAI) {
         <table class="cost-lines" style="margin-top:8px"><tbody>${c.lines.map(l => html`<tr><td>${l.label}${l.verified ? html` <span class="pill good" title="Price checked on the provider's site">Checked</span>` : ''}<span class="note">${l.basis || ''}${l.source ? html` ${urlChips([l.source])}` : ''}</span></td><td>${range(l.low, l.high)}</td></tr>`)}</tbody></table></section>`)}
     </div>
     <aside class="grid" style="gap:16px;align-content:start">
-      <section class="panel"><h3>By day</h3><p class="sub">Typical spend, including that night’s hotel.</p>
-        <div class="day-bars">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row" title="${d.note || ''}"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}</div></section>
+      <section class="panel"><h3>By day</h3><p class="sub">Typical spend each day: that night’s hotel, travel that day, activities and meals, and a share of local transport. The days add up to the total.</p>
+        <div class="day-bars">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row" title="${d.note || ''}"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}
+        <div class="db-row db-total"><span>Total</span><span></span><span class="num">${kr(b.perDay.reduce((t, d) => t + (d.typical || 0), 0))}</span></div></div></section>
       ${b.savings?.length ? html`<section class="panel"><h3>Ways to save</h3><ul class="plain-list">${b.savings.map(x => html`<li>${x.tip}${x.saves ? html` <span class="pill good">${x.saves}</span>` : ''}</li>`)}</ul></section>` : ''}
       ${b.forgotten?.length ? html`<section class="panel"><h3>Easy to forget</h3><ul class="plain-list">${b.forgotten.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}
       ${b.payment?.length ? html`<section class="panel"><h3>Paying in Norway</h3><ul class="plain-list">${b.payment.map(x => html`<li>${x}</li>`)}</ul></section>` : ''}

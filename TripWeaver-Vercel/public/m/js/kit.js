@@ -9,7 +9,8 @@ export function topBar({ title = '', back = '#/', actions = '', dark = false, so
     ${back ? html`<a class="m-icon-btn" href="${back}" data-back aria-label="Back">${icon('back')}</a>` : html`<span></span>`}
     <h1>${title}</h1><div class="acts">${actions}</div></header>`;
 }
-export const bigTitle = (title, sub = '', side = '') => html`<header class="m-title"><div><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : ''}</div>${side}</header>`;
+// "group" names what the page lists below the title, as a heading for screen readers (the cards use h3)
+export const bigTitle = (title, sub = '', side = '', group = '') => html`<header class="m-title"><div><h1>${title}</h1>${sub ? html`<p>${sub}</p>` : ''}</div>${side}</header>${group ? html`<h2 class="sr">${group}</h2>` : ''}`;
 export const secHead = (title, side = '') => html`<div class="m-sec-head"><h2>${title}</h2>${side}</div>`;
 
 // Is the trip happening now? Then pages open on today.

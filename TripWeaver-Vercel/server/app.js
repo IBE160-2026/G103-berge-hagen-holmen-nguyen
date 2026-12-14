@@ -11,6 +11,7 @@ const context = require('./lib/context');
 const kv = require('./lib/kv');
 const settings = require('./lib/settings');
 const U = require('./lib/util');
+const V = require('./lib/validate');
 const { cached } = require('./lib/cache');
 const met = require('./providers/met');
 const openmeteo = require('./providers/openmeteo');
@@ -37,7 +38,7 @@ const aiSearch = require('./ai/search');
 const features = require('./ai/features');
 const builtin = require('./ai/builtin');
 
-const VERSION = '1.3.1';
+const VERSION = '1.4.0';
 const IMG_CACHE = path.join(DATA, 'cache', 'img');
 const CREDITS = (() => { try { return JSON.parse(fs.readFileSync(path.join(PUBLIC, 'img', 'destinations', 'credits.json'), 'utf8')); } catch { return {}; } })();
 // Hosted only: when set (in Vercel's environment variables), every visitor needs this code.
@@ -211,7 +212,9 @@ route('GET', '/api/destinations/:id', async (req, res, q, p) => {
 });
 
 route('GET', '/api/daylight', async (req, res, q) => {
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : U.osloDate();
+  const dv = V.dateValue(q.get('date'), { fallback: U.osloDate(), past: true });
+  if (dv.error) return fail(res, 400, dv.error);
+  const date = dv.value;
   const ids = (q.get('ids') || D.LIGHT_STRIP.join(',')).split(',').filter(id => D.byId[id]);
   const rows = await U.pool(ids, 4, async id => { const d = D.byId[id]; const s = await met.sun(d.lat, d.lon, date); return { id, name: id === 'svalbard' ? 'Longyearbyen' : id === 'nordkapp' ? 'Honningsvåg' : d.name, lat: d.lat, ...s }; });
   ok(res, { date, now: U.osloMinutes(new Date()), today: U.osloDate(), rows });
@@ -224,7 +227,10 @@ route('GET', '/api/weather', async (req, res, q) => {
 });
 route('GET', '/api/outlook', async (req, res, q) => okShared(res, { days: await openmeteo.outlook(num(q.get('lat')), num(q.get('lon'))) }, 3600));
 route('GET', '/api/sun', async (req, res, q) => {
-  const lat = num(q.get('lat')), lon = num(q.get('lon')); const date = q.get('date') || U.osloDate(); const days = U.clamp(num(q.get('days'), 1), 1, 31);
+  const lat = num(q.get('lat')), lon = num(q.get('lon'));
+  const dv = V.dateValue(q.get('date'), { fallback: U.osloDate(), past: true });
+  if (dv.error) return fail(res, 400, dv.error);
+  const date = dv.value; const days = U.clamp(num(q.get('days'), 1), 1, 31);
   okShared(res, { days: await met.sunRange(lat, lon, date, days) }, 86400);
 });
 route('GET', '/api/alerts', async (req, res, q) => {
@@ -307,8 +313,11 @@ route('POST', '/api/transit', async (req, res) => {
   const b = await readBody(req);
   const from = b.from?.place ? { place: b.from.place, name: b.from.name } : b.from, to = b.to?.place ? { place: b.to.place, name: b.to.name } : b.to;
   if (!from || !to) return fail(res, 400, 'from and to are required');
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : U.osloDate();
-  const time = /^\d{2}:\d{2}$/.test(b.time || '') ? b.time : '08:00';
+  const dv = V.dateValue(b.date, { fallback: U.osloDate() });
+  if (dv.error) return fail(res, 400, dv.error);
+  const date = dv.value;
+  if (b.time != null && b.time !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time)) return fail(res, 400, 'The time must be written as HH:MM, for example 08:30.');
+  const time = b.time || '08:00';
   const off = U.offsetString(U.osloOffsetMinutes(U.osloInstant(date, 720)));
   const patterns = await entur.trip({ from, to, dateTime: `${date}T${time}:00${off}`, arriveBy: !!b.arriveBy, num: 6, modes: ['all', 'no-air', 'air', 'rail', 'water'].includes(b.modes) ? b.modes : 'all' });
   ok(res, { patterns, links: B.transitLinks({ operators: [...new Set(patterns.flatMap(p => p.legs.map(l => l.operator)).filter(Boolean))], modes: [...new Set(patterns.flatMap(p => p.modes))] }) });
@@ -317,7 +326,9 @@ route('GET', '/api/flights/airports', async (req, res) => okShared(res, { airpor
 route('GET', '/api/flights/board', async (req, res, q) => okShared(res, await avinor.board(q.get('airport') || 'OSL', q.get('direction') === 'A' ? 'A' : 'D', { hoursBack: 1, hoursAhead: U.clamp(num(q.get('hours'), 12), 1, 24) }), 120));
 route('GET', '/api/flights/search', async (req, res, q) => {
   const from = (q.get('from') || '').toUpperCase(), to = (q.get('to') || '').toUpperCase();
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : U.addDays(U.osloDate(), 7);
+  const dv = V.dateValue(q.get('date'), { label: 'The flight date', fallback: U.addDays(U.osloDate(), 7) });
+  if (dv.error) return fail(res, 400, dv.error);
+  const date = dv.value;
   const adults = U.clamp(num(q.get('adults'), 1), 1, 9);
   if (!entur.airport(from) || !entur.airport(to)) return fail(res, 400, 'Choose two Norwegian airports');
   const [flights, prices] = await Promise.all([
@@ -337,7 +348,9 @@ route('GET', '/api/hotels', async (req, res, q) => {
   const pt = dest || latlon(q.get('at'));
   if (!pt) return fail(res, 400, 'dest or at is required');
   const name = dest?.name || q.get('name') || 'Norway';
-  const checkIn = /^\d{4}-\d{2}-\d{2}$/.test(q.get('checkIn') || '') ? q.get('checkIn') : U.addDays(U.osloDate(), 7);
+  const dv = V.dateValue(q.get('checkIn'), { label: 'The check-in date', fallback: U.addDays(U.osloDate(), 7) });
+  if (dv.error) return fail(res, 400, dv.error);
+  const checkIn = dv.value;
   const nights = U.clamp(num(q.get('nights'), 2), 1, 21);
   const checkOut = U.addDays(checkIn, nights);
   const adults = U.clamp(num(q.get('adults'), 2), 1, 12);
@@ -366,10 +379,11 @@ route('POST', '/api/plan', async (req, res) => {
   const b = await readBody(req);
   const text = String(b.text || '').trim().slice(0, 4000);
   if (text.length < 8) return fail(res, 400, 'Describe the trip in a sentence or two.');
+  // every form field is optional, but a filled-in field that cannot be right is refused, never quietly changed
+  const checked = V.planForm(b.form || {});
+  if (checked.errors.length) return fail(res, 400, checked.errors.map(e => e.message).join(' '), { fields: checked.errors });
   const form = {
-    startDate: /^\d{4}-\d{2}-\d{2}$/.test(b.form?.startDate || '') ? b.form.startDate : undefined,
-    days: num(b.form?.days) || undefined, travelers: num(b.form?.travelers) || undefined,
-    budget: num(b.form?.budget) || undefined, currency: /^[A-Z]{3}$/.test(b.form?.currency || '') ? b.form.currency : undefined,
+    ...checked.form,
     origin: D.byId[b.form?.origin] ? b.form.origin : undefined,
     from: origin.clean(b.form?.from) || undefined
   };
@@ -498,7 +512,9 @@ route('POST', '/api/ai/weather', async (req, res) => {
   if (D.byId[b.dest]) { const d = D.byId[b.dest]; place = { name: d.name, lat: d.lat, lon: d.lon }; }
   else if (Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lon)) && inNorwayish({ lat: Number(b.lat), lon: Number(b.lon) })) place = { name: String(b.name || 'Selected place').slice(0, 60), lat: Number(b.lat), lon: Number(b.lon) };
   if (!place) return fail(res, 400, 'Choose a place in Norway');
-  const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from || '') && b.from >= U.osloDate() ? b.from : U.osloDate();
+  const dv = V.dateValue(b.from, { label: 'The first day', fallback: U.osloDate(), ahead: 30 });
+  if (dv.error) return fail(res, 400, dv.error);
+  const from = dv.value;
   const days = U.clamp(num(b.days, 3), 1, 10);
   return stream(res, async emit => {
     emit('step', { id: 'start', label: `Weather briefing for ${place.name}`, detail: llm.describe().label });

@@ -4,15 +4,20 @@ Plan a Norway trip by describing it. TripWeaver reads your request, checks live 
 
 The same folder runs two ways: as a **Windows app** on your PC, or as a **website on Vercel** that you open on any phone, tablet or computer. Phones get their own layout.
 
-## Start it (Windows)
+## Run locally (Windows, macOS or Linux)
 
-1. Unzip the folder anywhere, for example `Documents\TripWeaver-Norway`.
-2. Double-click **Start TripWeaver.bat**.
-3. Your browser opens at `http://localhost:8686`. Keep the black window open while you use the app; close it to stop.
+Use this `TripWeaver-Vercel` directory for local use and deployment. Install Node.js 24 LTS from https://nodejs.org/ (the Git repository does not bundle the Node.js executable).
 
-Nothing needs installing: the folder includes the official Node.js runtime (`runtime\node.exe`, v24 LTS). If Windows asks whether to run the file, choose **Run** or **More info → Run anyway**. If port 8686 is busy, the app picks the next free port and prints it in the window.
+Open a terminal in this directory and run:
 
-On macOS or Linux, install Node.js 18 or newer and run `node server/server.js --open` in this folder.
+```sh
+node --version
+npm start
+```
+
+No npm dependencies need installing. The browser opens at `http://localhost:8686` (or the port printed in the terminal). Keep the terminal open while using the app. Press Ctrl+C to stop.
+
+For automated tests, run `npm test`. See the repository's `START-HERE.md` for sensor instructions.
 
 ## What works without any keys
 
@@ -29,6 +34,18 @@ On macOS or Linux, install Node.js 18 or newer and run `node server/server.js --
 | Destination photos and text | Wikimedia Commons, Wikipedia |
 | Driving routes | OSRM |
 | Place names for your location | OpenStreetMap Nominatim, Entur geocoder |
+
+### The built-in planner
+
+Without an AI key, the built-in planner reads the request itself, in English or Norwegian ("fire dager i Bergen fra 17. desember, to voksne og to barn, budsjett 20 000 kr").
+
+- It understands dates, holidays (jul, påske, vinterferie), trip length, travellers, budget, pace and activities in both languages.
+- What it had to correct or assume is listed on the trip under "How your request was read", for example a 40-day request shortened to 14 days.
+- Free days get what each place is known for at that time of year, marked "Suggestion". Remove them in the chat ("fjern Bryggen").
+- It checks opening hours from the map data, public holidays, daylight and the weather, and gives each wet day a rain plan.
+- Over budget, it tries cheaper hotels first. The cost of each day adds up to the trip total.
+
+Invalid input is refused with a message that says what to fix: a budget of zero or less, a date that does not exist (2027-02-30), a trip longer than 14 days, or more than 12 travellers.
 
 ## Optional keys (Settings page)
 
@@ -62,7 +79,7 @@ Every AI answer lists its sources and says which model wrote it. The app never b
 
 **Grok**: choose "xAI Grok" as the provider and paste an API key from console.x.ai (API Keys, not a management key). A Grok key pasted under OpenAI, or entered as an "OpenAI-compatible server" at `https://api.x.ai/v1`, is detected and also works with web search. The app sends Grok the whole conversation in each round and asks xAI to store nothing, so it also works for teams with zero data retention.
 
-Keys are stored only on this PC in `config\settings.json`. You can also put them in a `.env` file next to the launcher (see `.env.example`).
+Keys are stored only on this PC in `config\settings.json`. You can also put them in a `.env` file in this directory (see `.env.example`).
 
 ## Where trips start
 
@@ -145,8 +162,6 @@ Delete `data\cache` at any time; it refills itself.
 ## Folder layout
 
 ```
-Start TripWeaver.bat   launcher (Windows app)
-runtime\               bundled Node.js (Windows app)
 server\                the planner and its API, shared by both versions
   app.js               every API route; server.js starts it on your PC
   providers\           one file per data service
@@ -166,9 +181,3 @@ vercel.json            Vercel settings: routes, phone or desktop page, function 
 - Photos: Wikimedia Commons authors, listed in `public\img\destinations\CREDITS.md` and shown on each destination page
 - Avalanche warnings: NVE / Varsom (NLOD). Ensemble, marine and seasonal forecasts: Open-Meteo (CC BY 4.0). Web search for local models: Tavily.
 - Weather data: MET Norway (CC BY 4.0). Map data: © OpenStreetMap contributors (ODbL). Transport data: Entur (NLOD). Flight data: Avinor.
-
----
-
-## Quality assurance (10 December 2026)
-
-Run `npm test` from this folder. It runs 75 tests including the two original smoke checks and the QA suite with local fixtures. Latest local result: 71 pass, 4 fail, no skips, Node 22.16.0; retest on declared Node 24.x. Nonzero exit is expected while the documented assertions remain unresolved. See [integrated report](../docs/testing/final-validation/integrated-qa-report.md) and [bug log](../docs/testing/bug-log.md). No external API keys are required.

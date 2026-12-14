@@ -1,6 +1,6 @@
 {
   "name": "tripweaver-norway",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "description": "Plan a Norway trip by describing it: live weather, daylight, timetables, places and booking links. Runs as a Windows app or on Vercel.",
   "license": "UNLICENSED",

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');
 const {allocateDays}=require('../server/planner/context');const {lightWindow,travel,weatherScore}=require('../server/planner/schedule');
-test('S01 four days two destinations, three nights',()=>{const a=allocateDays({days:4,startDate:'2027-01-10',destinations:[{id:'oslo'},{id:'bergen'}]});assert.equal(a.days.length,4);assert.equal(a.stays.reduce((s,x)=>s+x.nights,0),3);assert.equal(a.days[0].role,'arrive');assert.equal(a.days[3].role,'depart');assert.equal(a.days[3].date,'2027-01-13');assert.ok(a.days.some(d=>d.role==='transfer'));});
+test('S01 four days two destinations, three nights',()=>{const a=allocateDays({days:4,startDate:'2027-01-10',activities:[],destinations:[{id:'oslo'},{id:'bergen'}]});assert.equal(a.days.length,4);assert.equal(a.stays.reduce((s,x)=>s+x.nights,0),3);assert.equal(a.days[0].role,'arrive');assert.equal(a.days[3].role,'depart');assert.equal(a.days[3].date,'2027-01-13');assert.ok(a.days.some(d=>d.role==='transfer'));});
 test('S02 one-day trip has zero hotel nights',()=>{const a=allocateDays({days:1,startDate:'2027-01-10',destinations:[{id:'oslo'}]});assert.equal(a.days[0].role,'single');assert.equal(a.stays[0].nights,0);});
 test('S03 one-day trip with explicit nights still has zero hotel nights',()=>{const a=allocateDays({days:1,startDate:'2027-01-10',destinations:[{id:'oslo',nights:1}]});assert.equal(a.stays[0].nights,0);});
 test('S04 midnight sun has full light window',()=>assert.deepEqual(lightWindow({polar:'midnight-sun'}),{start:0,end:1440,len:1440,polar:'midnight-sun'}));

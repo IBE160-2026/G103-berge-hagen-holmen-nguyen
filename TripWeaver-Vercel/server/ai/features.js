@@ -302,7 +302,7 @@ Schema:
  "converted":{"currency":"EUR","rate":11.5,"typical":0}|null,
  "categories":[{"name":"Stays|Transport|Activities|Food and drink|Extras","low":0,"typical":0,"high":0,
    "lines":[{"label":"","low":0,"high":0,"basis":"how the figure was worked out","verified":true,"source":"https://…"|null,"itemId":"<trip item id>"|null}]}],
- "perDay":[{"index":0,"typical":0,"note":"what drives the cost that day"}],
+ "perDay":[{"index":0,"typical":0,"note":"what drives the cost that day"}] (one entry per day; the days must add up to total.typical, with each journey, hotel night and activity on its own day),
  "budgetCheck":{"status":"within|tight|over|none","text":"one or two sentences"},
  "savings":[{"tip":"","saves":"about 600 NOK"}],
  "forgotten":["costs people forget: tolls, ferries, luggage, alcohol, deposits"],
@@ -323,7 +323,8 @@ Schema:
     currency: 'NOK', travelers: trip.spec.travelers, total,
     perPerson: j.perPerson ? triple(j.perPerson) : { low: Math.round(total.low / trip.spec.travelers), typical: Math.round(total.typical / trip.spec.travelers), high: Math.round(total.high / trip.spec.travelers) },
     converted: conv, categories: cats,
-    perDay: trip.days.map(d => { const p = arr(j.perDay, 20).find(x => Number(x?.index) === d.index) || {}; return { index: d.index, typical: numOr(p.typical, 0), note: str(p.note, 240) }; }),
+    // the model's day amounts, scaled so the days add up to its total (the view promises they do)
+    perDay: require('./builtin').spreadToTotal(trip.days.map(d => { const p = arr(j.perDay, 20).find(x => Number(x?.index) === d.index) || {}; return { index: d.index, typical: numOr(p.typical, 0), note: str(p.note, 240) }; }), total.typical),
     budgetCheck: j.budgetCheck ? { status: ['within', 'tight', 'over', 'none'].includes(j.budgetCheck.status) ? j.budgetCheck.status : 'none', text: str(j.budgetCheck.text, 400) } : null,
     savings: arr(j.savings, 8).map(s => ({ tip: str(s?.tip, 300), saves: str(s?.saves, 80) })).filter(s => s.tip),
     forgotten: arr(j.forgotten || j.extrasToExpect, 8).map(s => str(s, 240)).filter(Boolean),

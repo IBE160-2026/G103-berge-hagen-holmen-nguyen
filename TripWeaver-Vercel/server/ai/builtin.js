@@ -148,6 +148,16 @@ function weatherBuiltin(trip) {
 }
 
 // ---------------------------------------------------------------- budget
+// Scale per-day amounts so they add up to the total exactly (whole kroner, largest remainder).
+function spreadToTotal(days, total) {
+  const sum = days.reduce((t, d) => t + Math.max(0, Number(d.typical) || 0), 0);
+  const raw = days.map(d => (sum > 0 ? Math.max(0, Number(d.typical) || 0) * total / sum : total / days.length));
+  const out = raw.map(v => Math.floor(v));
+  let left = Math.round(total) - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => ({ i, r: v - Math.floor(v) })).sort((a, b) => b.r - a.r);
+  for (let k = 0; left > 0 && order.length; k = (k + 1) % order.length, left--) out[order[k].i]++;
+  return days.map((d, i) => ({ ...d, typical: out[i] }));
+}
 function budgetBuiltin(trip) {
   const c = trip.costs; const n = trip.spec.travelers;
   const names = { stay: 'Stays', transport: 'Transport', activity: 'Activities', food: 'Food and drink' };
@@ -157,13 +167,15 @@ function budgetBuiltin(trip) {
     return { name, low, typical: Math.round((low + high) / 2), high, lines };
   }).filter(x => x.lines.length);
   const total = { low: c.total.min, typical: Math.round((c.total.min + c.total.max) / 2), high: c.total.max };
-  const perDay = trip.days.map(d => {
-    let sum = 0;
-    for (const i of d.items) if (i.cost && i.kind !== 'transport') sum += ((i.cost.min + i.cost.max) / 2) * (i.cost.per === 'person' ? n : 1);
-    const stay = trip.stays.find(s => d.date >= s.checkIn && d.date < s.checkOut);
-    if (stay) sum += ((stay.price.min + stay.price.max) / 2) * stay.rooms;
-    return { index: d.index, typical: Math.round(sum / 50) * 50, note: stay ? `Includes a night at ${stay.hotel?.name || 'the hotel'}.` : 'No hotel night.' };
-  });
+  // the planner's own split: every cost on its day, so the days add up to the total
+  const perDay = c.perDay?.length === trip.days.length ? c.perDay.map(d => ({ index: d.index, typical: d.typical, low: d.min, high: d.max, note: d.note }))
+    : spreadToTotal(trip.days.map(d => {
+      let sum = 0;
+      for (const i of d.items) if (i.cost && i.kind !== 'transport') sum += ((i.cost.min + i.cost.max) / 2) * (i.cost.per === 'person' ? n : 1);
+      const stay = trip.stays.find(s => d.date >= s.checkIn && d.date < s.checkOut);
+      if (stay) sum += ((stay.price.min + stay.price.max) / 2) * stay.rooms;
+      return { index: d.index, typical: sum, note: stay ? `Includes a night at ${stay.hotel?.name || 'the hotel'}.` : 'No hotel night.' };
+    }), total.typical);
   const b = c.budget;
   return {
     currency: 'NOK', travelers: n, total, perPerson: { low: Math.round(total.low / n), typical: Math.round(total.typical / n), high: Math.round(total.high / n) },
@@ -220,4 +232,4 @@ function guideBuiltin(trip) {
   };
 }
 
-module.exports = { packingBuiltin, weatherBuiltin, budgetBuiltin, guideBuiltin };
+module.exports = { spreadToTotal, packingBuiltin, weatherBuiltin, budgetBuiltin, guideBuiltin };

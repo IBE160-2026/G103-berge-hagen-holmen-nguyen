@@ -10,7 +10,7 @@ export async function render(main) {
   const draw = async () => {
     const trips = await listTrips();
     mount(main, html`<div class="page">
-      <div class="page-head"><div><h1 style="font-size:40px">My trips</h1><p>${where}</p></div>
+      <div class="page-head"><div><h1 style="font-size:40px">My trips</h1><h2 class="sr">Saved trips</h2><p>${where}</p></div>
         <div class="row">${hosted() ? html`<label class="btn ghost" for="importFile">${icon('upload')}Import a trip</label><input type="file" id="importFile" accept=".json,application/json" hidden>` : ''}<a class="btn" href="#/">${icon('sparkle')}Plan a new trip</a></div></div>
       ${trips.length ? html`<div class="trip-cards">${trips.map(t => {
         const b = t.bookings; const tot = Math.max(1, b.total);

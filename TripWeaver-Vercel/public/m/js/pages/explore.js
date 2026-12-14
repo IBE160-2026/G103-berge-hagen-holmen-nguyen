@@ -12,7 +12,7 @@ const ui = { group: 'all', q: '', nearest: false, map: false };
 let map = null;
 
 export async function render(page) {
-  mount(page, html`${bigTitle('Explore', 'Places worth planning around, from the south coast to Svalbard.', html`<button type="button" class="m-icon-btn" id="mapBtn" aria-pressed="${ui.map}" aria-label="${ui.map ? 'Show the list' : 'Show the map'}" style="background:var(--paper);border:1px solid var(--frost)">${icon(ui.map ? 'list' : 'map')}</button>`)}
+  mount(page, html`${bigTitle('Explore', 'Places worth planning around, from the south coast to Svalbard.', html`<button type="button" class="m-icon-btn" id="mapBtn" aria-pressed="${ui.map}" aria-label="${ui.map ? 'Show the list' : 'Show the map'}" style="background:var(--paper);border:1px solid var(--frost)">${icon(ui.map ? 'list' : 'map')}</button>`, 'Places')}
     <div class="m-search">${icon('search')}<input class="input" id="q" type="search" placeholder="Bergen, fjord, northern lights…" value="${ui.q}" autocomplete="off" enterkeyhint="search" aria-label="Find a place"></div>
     <div class="m-chips" id="filters"></div>
     <div class="m-sec" id="list" style="margin-top:12px">${Array.from({ length: 3 }, () => html`<div class="skel" style="aspect-ratio:16/10;border-radius:20px;margin-bottom:12px"></div>`)}</div>`);

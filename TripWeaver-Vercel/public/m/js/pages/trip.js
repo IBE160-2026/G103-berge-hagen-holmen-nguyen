@@ -102,7 +102,7 @@ function drawDays(v) {
   const t = daylightText(d.sun);
   const w = d.weather;
   mount(v, html`
-    <div class="m-days" id="days" role="tablist" aria-label="Days">${trip.days.map((x, i) => html`<button type="button" role="tab" data-day="${i}" aria-pressed="${i === sel}" class="${x.date === today() ? 'today' : ''}"><small>${x.weekday.slice(0, 3)}</small><b>${+x.date.slice(8)}</b>${x.weather ? html`${wx(x.weather.symbol)}<span>${x.weather.tMax}°</span>` : html`<span>Day ${i + 1}</span>`}</button>`)}</div>
+    <div class="m-days" id="days" role="group" aria-label="Days">${trip.days.map((x, i) => html`<button type="button" data-day="${i}" aria-pressed="${i === sel}" class="${x.date === today() ? 'today' : ''}"><small>${x.weekday.slice(0, 3)}</small><b>${+x.date.slice(8)}</b>${x.weather ? html`${wx(x.weather.symbol)}<span>${x.weather.tMax}°</span>` : html`<span>Day ${i + 1}</span>`}</button>`)}</div>
     <article class="m-day" id="day">
       ${sel === 0 ? issues() : ''}
       <div class="m-day-head"><h2>${d.title}</h2><p>${d.weekday} ${fmtDate(d.date, { weekday: false })}, ${d.destName}${w ? `, ${w.tMax}° / ${w.tMin}°, ${(w.symbol?.label || '').toLowerCase()}` : ''}</p></div>
@@ -148,8 +148,9 @@ function swipe(el, go) {
   }, { passive: true });
 }
 function issues() {
-  if (!trip.issues?.length) return '';
-  return html`${trip.issues.map(i => html`<div class="m-alert ${i.severity === 'info' ? 'info' : i.severity === 'error' ? 'bad' : ''}" style="margin-bottom:10px">${icon(i.severity === 'info' ? 'info' : 'alert')}<div><b>${i.title}</b>${i.text}${i.suggestions?.some(s => s.op) ? html`<div class="row">${i.suggestions.filter(s => s.op).map(s => html`<button class="btn small ghost" type="button" data-op="${encodeURIComponent(JSON.stringify(s.op))}" data-label="${s.label}">${s.label}</button>`)}</div>` : ''}</div></div>`)}`;
+  if (!trip.issues?.length && !trip.notes?.length) return '';
+  const notes = trip.notes?.length ? html`<div class="m-alert info" role="note" style="margin-bottom:10px">${icon('info')}<div><b>How your request was read</b><ul>${trip.notes.map(n => html`<li>${n}</li>`)}</ul></div></div>` : '';
+  return html`${notes}${(trip.issues || []).map(i => html`<div class="m-alert ${i.severity === 'info' ? 'info' : i.severity === 'error' ? 'bad' : ''}" style="margin-bottom:10px">${icon(i.severity === 'info' ? 'info' : 'alert')}<div><b>${i.title}</b>${i.text}${i.suggestions?.some(s => s.op) ? html`<div class="row">${i.suggestions.filter(s => s.op).map(s => html`<button class="btn small ghost" type="button" data-op="${encodeURIComponent(JSON.stringify(s.op))}" data-label="${s.label}">${s.label}</button>`)}</div>` : ''}</div></div>`)}`;
 }
 
 // one stop, in a sheet: what phones are good at first (directions, call, book), then the details
@@ -330,7 +331,8 @@ function budgetView(el, b, isAI) {
       ${isAI ? aiMeta(b.meta) : builtinNote('estimate')}</div>
     ${cats.map(c => html`<div class="m-ai-card"><div class="row" style="justify-content:space-between"><h3>${c.name}</h3><b class="num">${range(c.low, c.high)}</b></div>
       <table class="m-lines"><tbody>${c.lines.map(l => html`<tr><td>${l.label}${l.verified ? html` <span class="pill good">Checked</span>` : ''}<span class="note">${l.basis || ''}${l.source ? html` ${urlChips([l.source])}` : ''}</span></td><td>${range(l.low, l.high)}</td></tr>`)}</tbody></table></div>`)}
-    <div class="m-ai-card"><h3>By day</h3><div class="day-bars" style="margin-top:8px">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}</div></div>
+    <div class="m-ai-card"><h3>By day</h3><p class="m-note" style="margin-top:4px">Hotel, travel, activities and meals each day, plus a share of local transport. The days add up to the total.</p><div class="day-bars" style="margin-top:8px">${b.perDay.map(d => { const day = trip.days[d.index]; return html`<div class="db-row"><span>${day ? day.weekday.slice(0, 3) : ''}</span><span class="db-track"><i style="width:${(d.typical || 0) / maxDay * 100}%"></i></span><span class="num">${kr(d.typical)}</span></div>`; })}
+      <div class="db-row db-total"><span>Total</span><span></span><span class="num">${kr(b.perDay.reduce((t, d) => t + (d.typical || 0), 0))}</span></div></div></div>
     ${b.savings?.length ? html`<div class="m-ai-card"><h3>Ways to save</h3><ul>${b.savings.map(x => html`<li>${x.tip}${x.saves ? html` <span class="pill good">${x.saves}</span>` : ''}</li>`)}</ul></div>` : ''}
     ${b.forgotten?.length ? html`<div class="m-ai-card"><h3>Easy to forget</h3><ul>${b.forgotten.map(x => html`<li>${x}</li>`)}</ul></div>` : ''}
     ${b.payment?.length ? html`<div class="m-ai-card"><h3>Paying in Norway</h3><ul>${b.payment.map(x => html`<li>${x}</li>`)}</ul></div>` : ''}

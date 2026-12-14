@@ -14,9 +14,9 @@ const NAV = [
   { href: '#/flights', label: 'Flights', icon: 'plane', match: /^#\/flights/ },
   { href: '#/stays', label: 'Stays', icon: 'bed', match: /^#\/stays/ },
   { href: '#/transport', label: 'Transport', icon: 'train', match: /^#\/transport/ },
-  { href: '#/conditions', label: 'Conditions', icon: 'cloudsun', match: /^#\/conditions/ },
+  { href: '#/conditions', label: 'Conditions', icon: 'cloudsun', match: /^#\/(conditions|now)/ },
   { href: '#/trips', label: 'My trips', icon: 'suitcase', match: /^#\/trips/ },
-  { href: '#/settings', label: 'Settings', icon: 'sliders', match: /^#\/settings/ }
+  { href: '#/settings', label: 'Settings', icon: 'sliders', match: /^#\/(settings|more)/ }
 ];
 
 const ROUTES = [
@@ -30,7 +30,10 @@ const ROUTES = [
   [/^#\/transport$/, () => import('./pages/transport.js')],
   [/^#\/conditions$/, () => import('./pages/conditions.js')],
   [/^#\/trips$/, () => import('./pages/trips.js')],
-  [/^#\/settings$/, () => import('./pages/settings.js')]
+  [/^#\/settings$/, () => import('./pages/settings.js')],
+  // addresses from the phone layout (a shared link, or a switch of layout)
+  [/^#\/more$/, () => import('./pages/settings.js')],
+  [/^#\/now$/, () => import('./pages/conditions.js')]
 ];
 
 function renderNav() {
@@ -66,7 +69,7 @@ async function route() {
     if (typeof cleanup === 'function') { try { cleanup(); } catch {} }
     cleanup = null;
     destroyMaps();
-    if (!found) { mount(main, errorBox('This page does not exist.')); return; }
+    if (!found) { mount(main, html`<div class="page">${errorBox(`There is no page at ${path}.`)}<p style="margin-top:12px"><a class="btn" href="#/">Go to Plan</a> <a class="btn ghost" href="#/trips">My trips</a></p></div>`); return; }
     const params = found[0].exec(path).slice(1);
     try {
       const mod = await found[1]();
