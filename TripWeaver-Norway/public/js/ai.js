@@ -1,6 +1,6 @@
 // Shared pieces for the AI features: a live research log, running AI jobs, sources and the
 // "who wrote this" line, and the card that points to Settings when no AI model is set up.
-import { api, follow } from './api.js';
+import { stream } from './api.js';
 import { html, raw, mount } from './ui.js';
 import { icon } from './icons.js';
 import { state } from './state.js';
@@ -32,9 +32,9 @@ export function researchLog(el, title = 'Working on it') {
   return { step: d => add('', d), warn: d => add('warn', d), done: () => el.querySelector('.ai-run')?.classList.add('finished') };
 }
 
-export async function runAI(url, body, log) {
-  const { jobId } = await api(url, { method: 'POST', body });
-  return follow(jobId, { step: d => log?.step(d), warn: d => log?.warn(d) });
+// Run an AI task and show its steps in the log; resolves with the task's result.
+export function runAI(url, body, log) {
+  return stream(url, body, { step: d => log?.step(d), warn: d => log?.warn(d) });
 }
 
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
@@ -63,6 +63,6 @@ export function connectCard(what) {
 
 // The call to action at the top of an AI tab: what it does, and the button.
 export function aiAction({ title, text, button, id, done, stale }) {
-  if (!aiOn()) return connectCard(title.toLowerCase());
+  if (!aiOn()) return connectCard(title.replace(/^AI /, '').replace(/^./, c => c.toLowerCase()));
   return html`<div class="ai-callout ${done ? 'done' : ''}">${icon('sparkle')}<div><b>${title}</b><p>${stale ? 'The plan has changed since this was written. ' : ''}${text}</p></div><button class="btn small ${done ? 'ghost' : ''}" type="button" id="${id}">${icon(done ? 'refresh' : 'sparkle')}${button}</button></div>`;
 }

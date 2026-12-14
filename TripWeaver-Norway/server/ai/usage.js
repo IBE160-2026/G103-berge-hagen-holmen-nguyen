@@ -5,7 +5,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const FILE = path.join(__dirname, '..', '..', 'data', 'ai-usage.json');
+const { DATA, HOSTED } = require('../lib/paths');
+const context = require('../lib/context');
+const FILE = path.join(DATA, 'ai-usage.json');
 
 // USD per million tokens [input, output] and per web search. Checked November 2026.
 const PRICES = [
@@ -70,6 +72,8 @@ function record(task) {
   };
   data.recent = [entry, ...data.recent].slice(0, 30);
   save();
+  // hosted: each visitor keeps their own meter in the browser; the request hands the entry back
+  if (HOSTED) context.get()?.usage?.push(entry);
   return entry;
 }
 

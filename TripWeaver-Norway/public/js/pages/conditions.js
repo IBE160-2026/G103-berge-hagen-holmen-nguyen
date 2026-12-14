@@ -12,7 +12,7 @@ const LV = { yellow: '#e8b400', orange: '#e26a00', red: '#c9241c' };
 let map;
 export async function render(main) {
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Conditions now</h1><p>What affects plans across Norway today: official weather warnings, the northern lights outlook for tonight and how much daylight each place gets.</p></div></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Conditions now</h1><h2 class="sr">Today across Norway</h2><p>What affects plans across Norway today: official weather warnings, the northern lights outlook for tonight and how much daylight each place gets.</p></div></div>
     <section class="panel" id="wb" style="margin-bottom:20px">
       <div class="row" style="justify-content:space-between;align-items:flex-end;gap:16px">
         <div style="max-width:52ch"><h3>Weather briefing</h3><p class="sub" style="margin:0">Pick a place and dates. The AI reads MET Norway’s forecast, how sure it is (50-run ensemble), and sea, avalanche and northern lights data, then says what it means for your plans.</p></div>

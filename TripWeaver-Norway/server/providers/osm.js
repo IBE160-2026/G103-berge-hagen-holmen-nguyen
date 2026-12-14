@@ -70,7 +70,8 @@ const CATS = {
   whale: { r: 60000, q: ['nwr["name"~"(whale|hval|marine safari|sea safari|havsafari)",i]["emergency"!~"."]["highway"!~"."]'] },
   safari: { r: 60000, q: ['nwr["name"~"(safari|reindeer|reinsdyr|snowmobile|snøscooter|sami|lavvo)",i]["tourism"]', 'nwr["name"~"(safari|reindeer|reinsdyr|snowmobile|snøscooter)",i]["office"]'] },
   rail: { r: 15000, q: ['nwr["railway"="station"]["name"]'] },
-  ferry: { r: 15000, q: ['nwr["amenity"="ferry_terminal"]["name"]'] }
+  ferry: { r: 15000, q: ['nwr["amenity"="ferry_terminal"]["name"]'] },
+  market: { r: 3000, q: ['nwr["amenity"="marketplace"]["name"]', 'nwr["name"~"(julemarked|christmas market|julebyen)",i]'] }
 };
 
 function normalize(el, cat, center) {
@@ -95,7 +96,7 @@ function normalize(el, cat, center) {
     outdoorSeating: t.outdoor_seating === 'yes', wheelchair: t.wheelchair || null,
     vegetarian: t['diet:vegetarian'] || null, vegan: t['diet:vegan'] || null,
     elevation: t.ele ? Number(t.ele) || null : null, fee: t.fee || null, rooms: t.rooms ? Number(t.rooms) || null : null,
-    description: t.description || null, wikipedia: t.wikipedia || null, operator: t.operator || null,
+    description: t.description || null, wikipedia: t.wikipedia || null, wikidata: t.wikidata || null, operator: t.operator || null,
     source: 'OpenStreetMap', sourceUrl: `https://www.openstreetmap.org/${el.type}/${el.id}`
   };
 }

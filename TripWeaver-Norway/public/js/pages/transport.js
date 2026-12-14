@@ -44,7 +44,7 @@ export async function render(main, params, query) {
   let to = query.get('tlat') ? { name: query.get('to'), lat: +query.get('tlat'), lon: +query.get('tlon') } : { name: 'Bergen stasjon', lat: 60.3904, lon: 5.3330 };
   if (!query.get('tlat') && distanceKm(from, to) < 40) to = { name: 'Oslo S', lat: 59.9111, lon: 10.7528 };
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Getting around</h1><p>Trains, buses, boats and domestic flights from Entur, Norway’s national journey planner, and driving routes with ferry crossings flagged.</p></div></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Getting around</h1><h2 class="sr">Journeys and routes</h2><p>Trains, buses, boats and domestic flights from Entur, Norway’s national journey planner, and driving routes with ferry crossings flagged.</p></div></div>
     <form class="panel od" id="tform" style="margin-bottom:20px">
       <label class="field ac"><span>From</span><input class="input" name="from" value="${from.name}" autocomplete="off"></label>
       <label class="field ac"><span>To</span><input class="input" name="to" value="${to.name}" autocomplete="off"></label>

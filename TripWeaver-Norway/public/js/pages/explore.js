@@ -8,7 +8,7 @@ import { loadLocation, onLocation, distanceKm } from '../location.js';
 let map;
 export async function render(main) {
   mount(main, html`<div class="page">
-    <div class="page-head"><div><h1 style="font-size:40px">Explore Norway</h1><p>Twenty-four places worth planning around, from the south coast to Svalbard. Temperatures and daylight are live.</p></div>
+    <div class="page-head"><div><h1 style="font-size:40px">Explore Norway</h1><h2 class="sr">Places</h2><p>Twenty-four places worth planning around, from the south coast to Svalbard. Temperatures and daylight are live.</p></div>
       <label class="field" style="min-width:240px"><span>Find a place</span><input class="input" id="q" placeholder="Bergen, Lofoten, fjord…"></label></div>
     <div class="filters" id="filters"></div>
     <div class="explore-grid"><div class="dest-list" id="list">${Array.from({ length: 6 }, () => html`<div class="dest-card"><div class="ph skel" style="border-radius:0"></div><div class="tx"><div class="skel" style="width:60%"></div><div class="skel" style="width:90%"></div></div></div>`)}</div>

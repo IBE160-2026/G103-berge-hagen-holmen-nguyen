@@ -1,31 +1,15 @@
+# Secrets and local runtime data
 .env
+.env.*
+!.env.example
 config/settings.json
 data/cache/
 data/trips/
 runtime/node.exe
+TripWeaver-Norway/data/
+TripWeaver-Norway/config/settings.json
+TripWeaver-Norway/runtime/
+.vercel/
+node_modules/
 .DS_Store
 *.log
-
-TripWeaver-Norway/data/cache/
-TripWeaver-Norway/runtime/node.exe
-
-# TripWeaver runtime data
-TripWeaver-Norway/data/cache/
-TripWeaver-Norway/data/trips/
-TripWeaver-Norway/config/settings.json
-
-# TripWeaver generated runtime data
-TripWeaver-Norway/data/cache/
-TripWeaver-Norway/data/trips/
-TripWeaver-Norway/config/settings.json
-
-# TripWeaver generated runtime data
-TripWeaver-Norway/data/cache/
-TripWeaver-Norway/data/trips/
-TripWeaver-Norway/config/settings.json
-
-.DS_Store
-TripWeaver-Norway/data/cache/
-TripWeaver-Norway/data/trips/
-TripWeaver-Norway/config/settings.json
-TripWeaver-Norway/runtime/node.exe

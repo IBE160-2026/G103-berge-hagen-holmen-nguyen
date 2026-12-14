@@ -2,7 +2,7 @@
 
 **Sensor: [Start her – lokal oppstart og testing](START-HERE.md).**
 
-> Status: V5 (1.4.0) er integrert på valideringsbranchen. Alle 78 automatiserte tester bestod ved lokal kjøring med Node.js 22.16.0 og simulerte datakilder. Node.js 24, manuell nettlesertest og Vercel-deploy gjenstår å verifisere. Nettversjonen kan fortsatt være en eldre versjon.
+> Status: V5 (1.4.0) er samlet i én kodebase, `TripWeaver-Norway/`. Alle 78 automatiserte tester bestod også etter flyttingen ved lokal kjøring med Node.js 22.16.0 og simulerte datakilder. Node.js 24 og manuell nettlesertest på en annen PC gjenstår å verifisere. Vercel er kun en valgfri visning.
 
 Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
@@ -10,7 +10,7 @@ Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, test
 
 ## Medlemmer
 
-- Bjornar Berge
+- Bjørnar Berge
 - Tomas Hagen
 - Lars Skaufel Holmen
 - Nhatphong Nguyen
@@ -19,7 +19,7 @@ Repositoryet inneholder gruppens applikasjon og dokumentasjon av utvikling, test
 
 # TripWeaver Norway
 
-**Live-applikasjon:**
+**Valgfri nettvisning (kan være en eldre versjon):**
 
 https://tripweaver-vercel.vercel.app/
 
@@ -104,7 +104,7 @@ TripWeaver Norway støtter blant annet:
 Frontend ligger hovedsakelig under:
 
 ```text
-TripWeaver-Vercel/public/
+TripWeaver-Norway/public/
 ```
 
 Applikasjonen bruker JavaScript, HTML og CSS med modulbaserte sider.
@@ -128,7 +128,7 @@ Backend kjører på **Node.js 24.x**.
 Hovedfil:
 
 ```text
-TripWeaver-Vercel/server/server.js
+TripWeaver-Norway/server/server.js
 ```
 
 Backend koordinerer frontend, planner-modulene og eksterne datakilder.
@@ -138,7 +138,7 @@ Backend koordinerer frontend, planner-modulene og eksterne datakilder.
 Reiseplanleggingslogikken ligger i:
 
 ```text
-TripWeaver-Vercel/server/planner/
+TripWeaver-Norway/server/planner/
 ```
 
 Viktige moduler inkluderer:
@@ -160,7 +160,7 @@ booking.js
 Eksterne tjenester er skilt ut i egne provider-moduler:
 
 ```text
-TripWeaver-Vercel/server/providers/
+TripWeaver-Norway/server/providers/
 ```
 
 Blant providerne finnes støtte for:
@@ -228,7 +228,7 @@ For lokal kjøring trenger du:
 
 - **Node.js 24.x**
 - npm
-- Git
+- Git (valgfritt dersom du laster ned ZIP)
 - en moderne nettleser
 - internettilkobling for eksterne datakilder
 
@@ -248,16 +248,16 @@ Node.js 24.x
 
 # Installering
 
-Klon repositoryet:
+Last ned repositoryet med **Code → Download ZIP** fra innleveringsbranchen og pakk ut filene, eller klon med Git:
 
 ```bash
 git clone https://github.com/IBE160-2026/G103-berge-hagen-holmen-nguyen.git
 ```
 
-Gå inn i Vercel-versjonen av TripWeaver:
+Gå inn i applikasjonsmappen:
 
 ```bash
-cd G103-berge-hagen-holmen-nguyen/TripWeaver-Vercel
+cd G103-berge-hagen-holmen-nguyen/TripWeaver-Norway
 ```
 
 Ingen eksterne npm-avhengigheter må installeres.
@@ -266,7 +266,7 @@ Ingen eksterne npm-avhengigheter må installeres.
 
 # Starte TripWeaver
 
-Fra `TripWeaver-Vercel`:
+På Windows kan du dobbeltklikke `Start TripWeaver.bat` i applikasjonsmappen etter å ha installert Node.js 24 LTS. Alternativt, fra `TripWeaver-Norway`:
 
 ```bash
 npm start
@@ -284,7 +284,7 @@ Applikasjonen starter lokalt og åpnes normalt på:
 http://localhost:8686
 ```
 
-Hvis nettleseren ikke åpnes automatisk, kan adressen åpnes manuelt.
+Hvis nettleseren ikke åpnes automatisk, kan adressen åpnes manuelt. Bruk `npm.cmd start` / `npm.cmd test` i PowerShell dersom skriptkjøring er blokkert. Stopp applikasjonen med Ctrl+C.
 
 ---
 
@@ -303,7 +303,7 @@ Valgfri KI konfigureres gjennom applikasjonens **Settings**-side.
 Eksempel på miljøkonfigurasjon finnes i:
 
 ```text
-TripWeaver-Vercel/.env.example
+TripWeaver-Norway/.env.example
 ```
 
 Ekte API-nøkler eller andre hemmeligheter skal ikke legges i Git.
@@ -406,7 +406,7 @@ Dette ble brukt for å teste KI-assistert research og kombinasjon med strukturer
 
 # Automatiserte tester
 
-Fra `TripWeaver-Vercel/`:
+Fra `TripWeaver-Norway/`:
 
 ```bash
 npm test
@@ -566,15 +566,10 @@ For sluttleveransen er de viktigste delene av repositoryet:
 ```text
 G103-berge-hagen-holmen-nguyen/
 ├── README.md
+├── START-HERE.md
 ├── productbrief.md
 │
 ├── TripWeaver-Norway/
-│   ├── api/
-│   ├── public/
-│   ├── server/
-│   └── README.md
-│
-├── TripWeaver-Vercel/
 │   ├── api/
 │   ├── public/
 │   ├── server/
@@ -586,6 +581,7 @@ G103-berge-hagen-holmen-nguyen/
 │   │   ├── smoke.test.cjs
 │   │   └── øvrige QA-tester og setup.cjs
 │   ├── .env.example
+│   ├── Start TripWeaver.bat
 │   ├── package.json
 │   ├── vercel.json
 │   └── README.md
@@ -607,7 +603,7 @@ G103-berge-hagen-holmen-nguyen/
         └── user-survey-result.md
 ```
 
-`TripWeaver-Vercel/` er den anbefalte V5-kodebasen for både lokal oppstart og Vercel-deploy. Øvrige kodekopier er beholdt inntil en separat opprydding er verifisert.
+`TripWeaver-Norway/` er den eneste aktive kodebasen. Tidligere kodekopier er fjernet fra den aktive mappestrukturen, men er tilgjengelige i Git-historikken. `qa/v1.3.1/` og tidligere rapporter er historisk testdokumentasjon. De kan vise til gamle mappenavn. Se [V5-validering](docs/testing/final-validation/v5-validation.md). Hvis nettvisningen skal oppdateres, må Vercels Root Directory settes til `TripWeaver-Norway`.
 
 ---
 

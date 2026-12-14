@@ -76,7 +76,7 @@ class LeafletEngine {
     const html = `<div class="mk ${m.kind || ''}" data-id="${m.id}">${m.label ?? ''}</div>`;
     const size = m.kind === 'dest' ? 14 : m.html ? null : 30;
     const icon = m.html ? L.divIcon({ className: '', html: `<div class="mk-wrap">${m.html}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) : L.divIcon({ className: '', html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-    const mk = L.marker([m.lat, m.lon], { icon, title: m.title || '', keyboard: true, riseOnHover: true }).addTo(this.map);
+    const mk = L.marker([m.lat, m.lon], { icon, title: m.title || '', keyboard: false, riseOnHover: true }).addTo(this.map);
     if (m.html) { mk.twPill = true; cancelAnimationFrame(this.dc); this.dc = requestAnimationFrame(() => this.declutter()); }
     if (m.popup) mk.bindPopup(m.popup, { maxWidth: 280 });
     if (onClick) mk.on('click', () => onClick(m));

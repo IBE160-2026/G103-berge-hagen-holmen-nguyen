@@ -24,3 +24,6 @@ Node.js 22.16.0 in a Linux sandbox, 14 December 2026.
 
 ## Remaining verification
 The existing setup blocks external fetch traffic except loopback and uses mocked providers. These results are not a Windows or Node.js 24.x run, a browser/UI retest, a live API test, or a Vercel deployment test. Run `npm test` on Node.js 24, manually exercise planning and mobile layout, and check the Vercel preview before merging. Do not delete legacy application copies until the deployment root and references have been verified.
+
+## Consolidation of the application directory
+The verified V5 app tree from `TripWeaver-Vercel/` was moved to `TripWeaver-Norway/`. The original 152 tracked files were matched to the pre-move local tree, and the test suite was run from the new directory on Node.js 22.16.0: 78 passed, 0 failed, 0 skipped. The application code and tests are unchanged. Only the app README, ignore rules and Windows launcher change inside the application folder. Old application copies remain available at commit `4d111b6a5cb85f8590fcfb475f5fd0e76820172e`; historical QA documents keep their original paths and results. Local startup from GitHub is the primary delivery. Vercel is optional and its Root Directory has not been verified or changed. Node.js 24 and the Windows launcher still require a real-PC check.
